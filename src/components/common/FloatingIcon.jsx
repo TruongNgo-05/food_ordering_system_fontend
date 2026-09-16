@@ -1,6 +1,9 @@
 import React from "react";
-import "../../assets/styles/FloatingIcon.css";
-
+import {
+  MessageOutlined,
+  CloseOutlined,
+  ArrowLeftOutlined,
+} from "@ant-design/icons";
 /**
 
  * @param {string} type 
@@ -35,13 +38,11 @@ const FloatingIcon = ({ type = "zalo", label, onClick, className = "" }) => {
 
   if (type === "chat") {
     return (
-      <button
-        className={`${baseClass} ${className}`}
-        onClick={onClick}
-        title="Chat AI"
-      >
+      <button className={`${baseClass} ${className}`} onClick={onClick}>
         <span className="floating-icon-ping" />
-        <span className="floating-icon-content">💬</span>
+        <span className="floating-icon-content">
+          <MessageOutlined />
+        </span>
         {label && <span className="floating-icon-label">{label}</span>}
       </button>
     );

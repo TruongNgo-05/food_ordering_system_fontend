@@ -1,5 +1,4 @@
 import React from "react";
-import "../../assets/styles/Categories.css";
 
 const Categories = ({
   categories = [],

@@ -1,7 +1,6 @@
 import React from "react";
 import { Modal, Form, Input, Select, Row, Col } from "antd";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faEnvelope, faLock } from "@fortawesome/free-solid-svg-icons";
+import { UserOutlined, MailOutlined, LockOutlined } from "@ant-design/icons";
 const UserCreateModal = ({ open, onCancel, onOk, form }) => {
   return (
     <Modal title="Thêm tài khoản" open={open} onCancel={onCancel} onOk={onOk}>
@@ -13,10 +12,7 @@ const UserCreateModal = ({ open, onCancel, onOk, form }) => {
               name="username"
               rules={[{ required: true, message: "Vui lòng nhập username" }]}
             >
-              <Input
-                placeholder="Username"
-                prefix={<FontAwesomeIcon icon={faUser} />}
-              />
+              <Input placeholder="Username" prefix={<UserOutlined />} />
             </Form.Item>
           </Col>
 
@@ -26,10 +22,7 @@ const UserCreateModal = ({ open, onCancel, onOk, form }) => {
               name="fullName"
               rules={[{ required: true, message: "Vui lòng nhập họ và tên" }]}
             >
-              <Input
-                placeholder="Họ và tên"
-                prefix={<FontAwesomeIcon icon={faUser} />}
-              />
+              <Input placeholder="Họ và tên" prefix={<UserOutlined />} />
             </Form.Item>
           </Col>
         </Row>
@@ -42,10 +35,7 @@ const UserCreateModal = ({ open, onCancel, onOk, form }) => {
             { type: "email", message: "Email không hợp lệ" },
           ]}
         >
-          <Input
-            placeholder="Email"
-            prefix={<FontAwesomeIcon icon={faEnvelope} />}
-          />
+          <Input placeholder="Email" prefix={<MailOutlined />} />
         </Form.Item>
 
         <Form.Item
@@ -59,10 +49,7 @@ const UserCreateModal = ({ open, onCancel, onOk, form }) => {
             },
           ]}
         >
-          <Input
-            placeholder="Số điện thoại"
-            prefix={<FontAwesomeIcon icon={faUser} />}
-          />
+          <Input placeholder="Số điện thoại" prefix={<UserOutlined />} />
         </Form.Item>
 
         <Form.Item
@@ -70,10 +57,7 @@ const UserCreateModal = ({ open, onCancel, onOk, form }) => {
           name="password"
           rules={[{ required: true, message: "Vui lòng nhập mật khẩu" }]}
         >
-          <Input.Password
-            placeholder="Mật khẩu"
-            prefix={<FontAwesomeIcon icon={faLock} />}
-          />
+          <Input.Password placeholder="Mật khẩu" prefix={<LockOutlined />} />
         </Form.Item>
 
         <Form.Item
@@ -94,7 +78,7 @@ const UserCreateModal = ({ open, onCancel, onOk, form }) => {
         >
           <Input.Password
             placeholder="Nhập lại mật khẩu"
-            prefix={<FontAwesomeIcon icon={faLock} />}
+            prefix={<LockOutlined />}
           />
         </Form.Item>
 

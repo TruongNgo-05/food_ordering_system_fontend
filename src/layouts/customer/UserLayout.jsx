@@ -1,7 +1,7 @@
 import React from "react";
 import Header from "./Header";
 import { Outlet, useLocation } from "react-router-dom";
-import "../../assets/styles/Layouts.css";
+import "../../assets/styles/layout/Layouts.css";
 const CustomerLayout = () => {
   const location = useLocation();
   const isHomeRoute =

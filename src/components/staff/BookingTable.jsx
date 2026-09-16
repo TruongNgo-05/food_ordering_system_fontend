@@ -30,7 +30,8 @@ const BookingTable = ({ data, loading, onEdit, onView }) => {
     },
     {
       title: "Trạng thái",
-      dataIndex: "status",
+      dataIndex: "statusLabel",
+      render: (text) => text || "-",
     },
     {
       title: "Thao tác",

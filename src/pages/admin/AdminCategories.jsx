@@ -10,7 +10,7 @@ import CategoryCreateAndUpdateModal from "../../components/modal/admin/CategoryC
 import adminCategoriesService from "../../services/admin/adminCategoriesService";
 import { getCategories } from "../../services/userService";
 
-import "../../assets/styles/AdminPages.css";
+import "../../assets/styles/pages/AdminPages.css";
 
 const pageSize = 5;
 

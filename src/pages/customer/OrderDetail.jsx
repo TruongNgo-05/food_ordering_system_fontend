@@ -1,17 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faClock,
-  faBuildingColumns,
-  faMoneyBillWave,
-  faReceipt,
-  faLocationDot,
-  faFileLines,
-  faTags,
-  faRotateRight,
-} from "@fortawesome/free-solid-svg-icons";
+  BankOutlined,
+  ClockCircleOutlined,
+  DollarOutlined,
+  EnvironmentOutlined,
+  FileTextOutlined,
+  ReloadOutlined,
+  TagsOutlined,
+} from "@ant-design/icons";
 
 import UserHeader from "../../components/user/UserHeader";
 import FoodImage from "../../components/common/FoodImage";
@@ -260,8 +258,7 @@ const OrderDetail = () => {
                   color: T.sub,
                 }}
               >
-                <FontAwesomeIcon
-                  icon={faClock}
+                <ClockCircleOutlined
                   style={{
                     marginRight: 6,
                   }}
@@ -280,16 +277,19 @@ const OrderDetail = () => {
                   color: T.sub,
                 }}
               >
-                <FontAwesomeIcon
-                  icon={
-                    detail.payment_method === "ONLINE"
-                      ? faBuildingColumns
-                      : faMoneyBillWave
-                  }
-                  style={{
-                    marginRight: 6,
-                  }}
-                />
+                {detail.payment_method === "ONLINE" ? (
+                  <BankOutlined
+                    style={{
+                      marginRight: 6,
+                    }}
+                  />
+                ) : (
+                  <DollarOutlined
+                    style={{
+                      marginRight: 6,
+                    }}
+                  />
+                )}
 
                 {detail.payment_method === "ONLINE"
                   ? "Online"
@@ -332,8 +332,7 @@ const OrderDetail = () => {
                   color: T.text,
                 }}
               >
-                <FontAwesomeIcon
-                  icon={faReceipt}
+                <FileTextOutlined
                   style={{
                     marginRight: 8,
                   }}
@@ -415,8 +414,7 @@ const OrderDetail = () => {
                   color: T.text,
                 }}
               >
-                <FontAwesomeIcon
-                  icon={faLocationDot}
+                <EnvironmentOutlined
                   style={{
                     marginRight: 8,
                   }}
@@ -448,8 +446,7 @@ const OrderDetail = () => {
                   color: T.text,
                 }}
               >
-                <FontAwesomeIcon
-                  icon={faFileLines}
+                <FileTextOutlined
                   style={{
                     marginRight: 8,
                   }}
@@ -528,8 +525,7 @@ const OrderDetail = () => {
                     color: T.primary,
                   }}
                 >
-                  <FontAwesomeIcon
-                    icon={faTags}
+                  <TagsOutlined
                     style={{
                       marginRight: 6,
                     }}
@@ -574,8 +570,7 @@ const OrderDetail = () => {
                 background: T.primary,
               }}
             >
-              <FontAwesomeIcon
-                icon={faRotateRight}
+              <ReloadOutlined
                 style={{
                   marginRight: 6,
                 }}

@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Form, Input, Button } from "antd";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faLock } from "@fortawesome/free-solid-svg-icons";
+import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
-import "../../assets/styles/Login.css";
+import "../../assets/styles/auth/Login.css";
 import Quenmatkhau from "../../components/modal/auth/Quenmatkhau";
 import BrandLogo from "../../components/common/BrandLogo";
 import { useAuth } from "../../hooks/useAuth";
@@ -113,7 +112,7 @@ const Login = () => {
               ]}
             >
               <Input
-                prefix={<FontAwesomeIcon icon={faUser} />}
+                prefix={<UserOutlined />}
                 placeholder="Email hoặc username"
                 size="large"
               />
@@ -130,7 +129,7 @@ const Login = () => {
               ]}
             >
               <Input.Password
-                prefix={<FontAwesomeIcon icon={faLock} />}
+                prefix={<LockOutlined />}
                 placeholder="Nhập mật khẩu"
                 size="large"
               />

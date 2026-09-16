@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
-import "../../assets/styles/ResetPassword.css";
+import "../../assets/styles/auth/ResetPassword.css";
 import {
   resetPasswordApi,
   sendOtpApi,

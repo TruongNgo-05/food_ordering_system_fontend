@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Modal } from "antd";
 import { toast } from "react-toastify";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLocationDot } from "@fortawesome/free-solid-svg-icons";
+import { EnvironmentOutlined } from "@ant-design/icons";
 
 import addressService from "../../services/customer/addressService";
 import "../../assets/styles/modal/DeliveryAddressModal.css";
@@ -199,7 +198,7 @@ export default function DeliveryAddressModal({ open, onCancel, onSave }) {
     <Modal
       title={
         <span>
-          <FontAwesomeIcon icon={faLocationDot} style={{ marginRight: 8 }} />
+          <EnvironmentOutlined style={{ marginRight: 8 }} />
           Địa chỉ giao hàng
         </span>
       }

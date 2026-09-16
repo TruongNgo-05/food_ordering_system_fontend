@@ -8,7 +8,7 @@ import { EmptyState } from "../../components/customer/SharedUI";
 import MenuItemCard from "../../components/customer/MenuItemCard";
 import Banner from "../../components/customer/Banner";
 import CustomerChatWidget from "../../components/customer/CustomerChatWidget";
-import SectionHeader from "../../components/common/SectionHeader";
+import UserHeader from "../../components/user/UserHeader";
 import Categories from "../../components/common/Categories";
 import Header from "../../layouts/customer/Header";
 import AppPagination from "../../components/common/AppPagination";
@@ -20,7 +20,7 @@ import { useCustomerData } from "../../context/CustomerDataContext";
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import { useAuth } from "../../hooks/useAuth";
 
-import "../../assets/styles/CustomerHome.css";
+import "../../assets/styles/pages/CustomerHome.css";
 
 import Footer from "../../layouts/Footer";
 import CustomerSearch from "../../components/common/CustomerSearch";
@@ -246,7 +246,7 @@ const Home = () => {
       <Banner data={banners} onViewMenu={scrollToMenu} header={<Header />} />
 
       <div id="customer-menu-header" className="customer-home-header-wrap">
-        <SectionHeader
+        <UserHeader
           title="Thực đơn"
           description={`Xin chào ${greetingName} 👋`}
         />

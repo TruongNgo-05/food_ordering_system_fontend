@@ -2,6 +2,17 @@ import React from "react";
 import { Modal, Descriptions, Tag, Spin } from "antd";
 import dayjs from "dayjs";
 
+const getBookingStatusLabel = (status) => {
+  const map = {
+    PENDING: "Chờ xác nhận",
+    CHECKED_IN: "Đã nhận bàn",
+    COMPLETED: "Hoàn thành",
+    CANCELED: "Đã hủy",
+  };
+
+  return map[status] || status || "Không xác định";
+};
+
 const BookingDetailModal = ({ open, onClose, loading, booking }) => {
   return (
     <Modal
@@ -18,33 +29,35 @@ const BookingDetailModal = ({ open, onClose, loading, booking }) => {
       ) : (
         <Descriptions bordered column={2}>
           <Descriptions.Item label="Mã đặt bàn" span={2}>
-            {booking?.reservationCode}
+            {booking?.reservationCode || "-"}
           </Descriptions.Item>
 
           <Descriptions.Item label="Khách hàng" span={2}>
-            {booking?.customerName}
+            {booking?.customerName || "-"}
           </Descriptions.Item>
 
           <Descriptions.Item label="Số điện thoại" span={2}>
-            {booking?.customerPhone}
+            {booking?.customerPhone || "-"}
           </Descriptions.Item>
 
           <Descriptions.Item label="Email" span={2}>
-            {booking?.customerEmail}
+            {booking?.customerEmail || "-"}
           </Descriptions.Item>
 
           <Descriptions.Item label="Bàn" span={2}>
-            {booking?.tableNumber} - Sức chứa {booking?.capacity}
+            {booking?.tableNumber
+              ? `${booking.tableNumber} - Sức chứa ${booking.capacity}`
+              : "-"}
           </Descriptions.Item>
 
           <Descriptions.Item label="Thời gian đặt" span={2}>
             {booking?.reservationTime
-              ? dayjs(booking.reservationTime).format("HH:mm DD/MM/YYYY ")
-              : ""}
+              ? dayjs(booking.reservationTime).format("HH:mm DD/MM/YYYY")
+              : "-"}
           </Descriptions.Item>
 
           <Descriptions.Item label="Trạng thái" span={2}>
-            <Tag>{booking?.status}</Tag>
+            <Tag>{getBookingStatusLabel(booking?.status)}</Tag>
           </Descriptions.Item>
 
           <Descriptions.Item label="Ghi chú" span={2}>

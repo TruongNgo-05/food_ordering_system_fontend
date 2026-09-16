@@ -1,13 +1,12 @@
 import React, { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Dropdown, message } from "antd";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faCog,
-  faKey,
-  faSignOutAlt,
-  faUser,
-} from "@fortawesome/free-solid-svg-icons";
+  SettingOutlined,
+  KeyOutlined,
+  LogoutOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
 import { toast } from "react-toastify";
 import { AuthContext } from "../../context/authContext";
 import {
@@ -91,13 +90,13 @@ const UserProfileMenu = ({
   const menuItems = [
     {
       key: "profile",
-      icon: <FontAwesomeIcon icon={faUser} />,
+      icon: <UserOutlined />,
       label: "Cập nhật thông tin",
       onClick: () => setIsModalOpen(true),
     },
     {
       key: "password",
-      icon: <FontAwesomeIcon icon={faKey} />,
+      icon: <KeyOutlined />,
       label: "Đổi mật khẩu",
       onClick: () => setIsPasswordModalOpen(true),
     },
@@ -106,7 +105,7 @@ const UserProfileMenu = ({
     },
     {
       key: "logout",
-      icon: <FontAwesomeIcon icon={faSignOutAlt} />,
+      icon: <LogoutOutlined />,
       label: "Đăng xuất",
       danger: true,
       onClick: handleLogout,
@@ -138,10 +137,10 @@ const UserProfileMenu = ({
                 }}
               />
             ) : null}
-            {!avatarSrc && <FontAwesomeIcon icon={faUser} />}
+            {!avatarSrc && <UserOutlined />}
           </div>
           <span className="user-name">{displayName}</span>
-          <FontAwesomeIcon icon={faCog} className="dropdown-icon" />
+          <SettingOutlined className="dropdown-icon" />
         </div>
       </Dropdown>
 

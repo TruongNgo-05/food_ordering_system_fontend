@@ -1,75 +1,16 @@
-:root {
-  --admin-support-bg: var(--surface);
-  --admin-support-panel: var(--card);
-  --admin-support-border: var(--border);
-  --admin-support-border-strong: var(--border-2);
-  --admin-support-muted: var(--muted);
-}
-
-
-
-/* ================= Tabs ================= */
-
-.admin-support-tabs {
-  display: flex;
-  gap: 10px;
-  margin: 20px 0;
-}
-
-.admin-tab-btn {
-  position: relative;
-  padding: 10px 20px;
-  border: 1px solid var(--admin-support-border-strong);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  border-radius: 6px;
-  transition: 0.2s;
-}
-
-.admin-tab-btn:hover {
-  border-color: var(--primary);
-}
-
-.admin-tab-btn.active {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
-}
-
-.admin-tab-count {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--primary-600);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-}
-
-/* ================= Section ================= */
-
 .admin-support-section {
-  background: var(--admin-support-panel);
-  border: 1px solid var(--admin-support-border);
-  border-radius: 8px;
   padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
 }
 
 .admin-section-toolbar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  justify-content: space-between;
   gap: 15px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
 }
 
@@ -77,77 +18,45 @@
   margin: 0;
 }
 
-/* ================= Filter ================= */
-
-.admin-filter-group {
+.admin-filter-group,
+.admin-faq-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.admin-filter-btn {
-  padding: 6px 14px;
-  border: 1px solid var(--admin-support-border-strong);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  border-radius: 4px;
-  transition: 0.2s;
-}
-
-.admin-filter-btn:hover {
-  border-color: var(--primary);
-}
-
-.admin-filter-btn.active {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
-}
-
-/* ================= Add Button ================= */
-
-.admin-add-btn {
-  padding: 8px 16px;
-  background: var(--primary);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.admin-add-btn:hover {
-  background: var(--primary-600);
-}
-
-/* ================= Ticket & FAQ ================= */
-
 .admin-ticket-item,
 .admin-faq-item {
-  border: 1px solid var(--admin-support-border-strong);
-  border-radius: 6px;
+  margin-bottom: 12px;
   padding: 15px;
-  margin-bottom: 15px;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
   background: var(--surface);
+}
+
+.admin-ticket-main {
+  cursor: pointer;
 }
 
 .admin-ticket-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 10px;
   margin-bottom: 10px;
 }
 
-.admin-ticket-subject {
+.admin-ticket-subject,
+.admin-faq-question {
   font-weight: 600;
 }
 
 .admin-ticket-meta {
   display: flex;
   gap: 15px;
-  font-size: 14px;
-  color: var(--admin-support-muted);
   margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 14px;
   flex-wrap: wrap;
 }
 
@@ -156,16 +65,7 @@
   color: var(--text);
 }
 
-.admin-ticket-actions,
-.admin-faq-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 15px;
-  flex-wrap: wrap;
-}
-
 .admin-faq-question {
-  font-weight: bold;
   margin-bottom: 8px;
 }
 
@@ -173,185 +73,25 @@
   line-height: 1.6;
 }
 
-/* ================= Buttons ================= */
-
-.admin-action-btn,
-.admin-primary-btn,
-.admin-secondary-btn {
-  padding: 8px 16px;
-  border: none;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: 0.2s;
-}
-
-.admin-primary-btn,
-.admin-action-btn.edit {
-  background: var(--primary);
-  color: white;
-}
-
-.admin-primary-btn:hover,
-.admin-action-btn.edit:hover {
-  background: var(--primary-600);
-}
-
-.admin-secondary-btn {
-  background: var(--admin-support-muted);
-  color: white;
-}
-
-.admin-secondary-btn:hover {
-  opacity: 0.9;
-}
-
-.admin-action-btn.delete {
-  background: var(--danger);
-  color: white;
-}
-
-.admin-action-btn.delete:hover {
-  opacity: 0.9;
-}
-
-/* ================= Modal ================= */
-
-.admin-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.35);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-.admin-modal {
-  width: 650px;
-  max-width: 95%;
-  background: var(--surface);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.admin-modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--admin-support-border-strong);
-  background: rgba(201, 168, 76, 0.08);
-}
-
-.admin-modal-body {
-  padding: 20px;
-}
-
-.admin-modal-footer {
-  padding: 15px 20px;
-  border-top: 1px solid var(--admin-support-border-strong);
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.admin-modal-close {
-  border: none;
-  background: transparent;
-  font-size: 24px;
-  cursor: pointer;
-  color: var(--admin-support-muted);
-}
-
-/* ================= Form ================= */
-
-.form-group {
-  margin-bottom: 15px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 500;
-}
-
-.form-group input,
-.form-group textarea,
-.admin-modal-reply textarea {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid var(--admin-support-border);
-  border-radius: 4px;
-  box-sizing: border-box;
-  resize: vertical;
-  background: var(--surface-2);
-  color: var(--text);
-}
-
-.form-group input::placeholder,
-.form-group textarea::placeholder {
-  color: var(--admin-support-muted);
-}
-
-.form-group input:focus,
-.form-group textarea:focus,
-.admin-modal-reply textarea:focus {
-  outline: none;
-  border-color: var(--primary);
-}
-
-.admin-modal-reply {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.input-error {
-  border-color: var(--danger) !important;
+.admin-empty-state {
+  padding: 30px;
+  color: var(--muted);
+  text-align: center;
 }
 
 .error-text {
+  margin: 4px 0 10px;
   color: var(--danger);
   font-size: 13px;
-  margin-top: 4px;
 }
 
-/* ================= Empty ================= */
-
-.admin-empty-state {
-  text-align: center;
-  padding: 30px;
-  color: var(--admin-support-muted);
+.admin-support-faq-answer {
+  margin-top: 12px;
 }
-
-/* ================= Responsive ================= */
 
 @media (max-width: 768px) {
-  .admin-section-toolbar,
   .admin-ticket-header {
-    flex-direction: column;
     align-items: flex-start;
-  }
-
-  .admin-ticket-actions,
-  .admin-faq-actions {
-    width: 100%;
-  }
-
-  .admin-action-btn {
-    flex: 1;
-  }
-
-  .admin-modal {
-    width: 95%;
-  }
-
-  .admin-modal-footer {
     flex-direction: column;
-  }
-
-  .admin-primary-btn,
-  .admin-secondary-btn {
-    width: 100%;
   }
 }

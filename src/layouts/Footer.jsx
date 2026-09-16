@@ -1,5 +1,5 @@
 import React from "react";
-import "../assets/styles/Footer.css";
+import "../assets/styles/layout/Footer.css";
 import BrandLogo from "../components/common/BrandLogo";
 
 const Footer = () => {

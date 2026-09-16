@@ -1,8 +1,12 @@
 import React from "react";
 import { Form, Input, Button, Row, Col } from "antd";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faLock, faEnvelope } from "@fortawesome/free-solid-svg-icons";
-import "../../assets/styles/Login.css";
+import {
+  LockOutlined,
+  MailOutlined,
+  PhoneOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import "../../assets/styles/auth/Login.css";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { createAccount } from "../../services/userService";
@@ -59,10 +63,7 @@ const Register = () => {
                     { required: true, message: "Vui lòng nhập username" },
                   ]}
                 >
-                  <Input
-                    placeholder="Username"
-                    prefix={<FontAwesomeIcon icon={faUser} />}
-                  />
+                  <Input placeholder="Username" prefix={<UserOutlined />} />
                 </Form.Item>
               </Col>
 
@@ -74,10 +75,7 @@ const Register = () => {
                     { required: true, message: "Vui lòng nhập họ và tên" },
                   ]}
                 >
-                  <Input
-                    placeholder="Họ và tên"
-                    prefix={<FontAwesomeIcon icon={faUser} />}
-                  />
+                  <Input placeholder="Họ và tên" prefix={<UserOutlined />} />
                 </Form.Item>
               </Col>
             </Row>
@@ -90,10 +88,7 @@ const Register = () => {
                 { type: "email", message: "Email không hợp lệ" },
               ]}
             >
-              <Input
-                placeholder="Email"
-                prefix={<FontAwesomeIcon icon={faEnvelope} />}
-              />
+              <Input placeholder="Email" prefix={<MailOutlined />} />
             </Form.Item>
 
             <Form.Item
@@ -107,10 +102,7 @@ const Register = () => {
                 },
               ]}
             >
-              <Input
-                placeholder="Số điện thoại"
-                prefix={<FontAwesomeIcon icon={faUser} />}
-              />
+              <Input placeholder="Số điện thoại" prefix={<PhoneOutlined />} />
             </Form.Item>
 
             <Form.Item
@@ -120,7 +112,7 @@ const Register = () => {
             >
               <Input.Password
                 placeholder="Mật khẩu"
-                prefix={<FontAwesomeIcon icon={faLock} />}
+                prefix={<LockOutlined />}
               />
             </Form.Item>
 
@@ -142,7 +134,7 @@ const Register = () => {
             >
               <Input.Password
                 placeholder="Nhập lại mật khẩu"
-                prefix={<FontAwesomeIcon icon={faLock} />}
+                prefix={<LockOutlined />}
               />
             </Form.Item>
 

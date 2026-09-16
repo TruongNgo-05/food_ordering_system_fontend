@@ -1,7 +1,6 @@
 import React from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBars } from "@fortawesome/free-solid-svg-icons";
-import "../../assets/styles/Header.css";
+import { MenuOutlined } from "@ant-design/icons";
+import "../../assets/styles/layout/Header.css";
 import UserProfileMenu from "../../components/common/UserProfileMenu";
 
 const Header = ({ onMenuToggle }) => {
@@ -13,7 +12,7 @@ const Header = ({ onMenuToggle }) => {
           onClick={onMenuToggle}
           aria-label="Mở menu"
         >
-          <FontAwesomeIcon icon={faBars} />
+          <MenuOutlined />
         </button>
       </div>
 

@@ -1,10 +1,9 @@
 import React from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faCreditCard,
-  faMoneyBillWave,
-  faBuildingColumns,
-} from "@fortawesome/free-solid-svg-icons";
+  BankOutlined,
+  CreditCardOutlined,
+  DollarOutlined,
+} from "@ant-design/icons";
 import { T } from "../../../constants/customerTheme";
 
 export default function PaymentMethodSection({
@@ -15,19 +14,19 @@ export default function PaymentMethodSection({
   const allMethods = [
     [
       "COD",
-      <FontAwesomeIcon icon={faMoneyBillWave} key="cod-icon" />,
+      <DollarOutlined key="cod-icon" />,
       "Tiền mặt khi nhận",
       "Trả tiền lúc giao hàng",
     ],
     [
       "ONLINE",
-      <FontAwesomeIcon icon={faBuildingColumns} key="online-icon" />,
+      <BankOutlined key="online-icon" />,
       "Thanh toán online",
       "Chuyển khoản / Ví điện tử",
     ],
     [
       "AT_TABLE",
-      <FontAwesomeIcon icon={faMoneyBillWave} key="attable-icon" />,
+      <DollarOutlined key="attable-icon" />,
       "Tiền mặt tại bàn",
       "Trả tiền khi nhân viên phục vụ",
     ],
@@ -53,7 +52,7 @@ export default function PaymentMethodSection({
           fontSize: 15,
         }}
       >
-        <FontAwesomeIcon icon={faCreditCard} style={{ marginRight: 8 }} />
+        <CreditCardOutlined style={{ marginRight: 8 }} />
         Phương thức thanh toán
       </p>
 

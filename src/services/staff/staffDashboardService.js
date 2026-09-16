@@ -1,8 +1,8 @@
-import apiClient from "../apiClient";
+import api from "../apiClient";
 
 const staffDashboardService = {
   getDashboard: () => {
-    return apiClient.get("/staff/dashboard");
+    return api.get("/staff/dashboard");
   },
 };
 

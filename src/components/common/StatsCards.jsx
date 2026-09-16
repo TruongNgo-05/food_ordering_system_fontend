@@ -8,7 +8,10 @@ const StatsCards = ({ items }) => {
     <Row gutter={16} style={{ marginBottom: 20 }}>
       {items.map((item, index) => (
         <Col span={span} key={index}>
-          <Card>
+          <Card
+            onClick={item.onClick}
+            style={item.onClick ? { cursor: "pointer" } : undefined}
+          >
             <Statistic
               title={item.title}
               value={item.value}

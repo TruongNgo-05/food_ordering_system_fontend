@@ -3,7 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import { T, fmt } from "../../constants/customerTheme";
-import { EmptyState, SectionTitle } from "../../components/customer/SharedUI";
+import { EmptyState } from "../../components/customer/SharedUI";
+import UserHeader from "../../components/user/UserHeader";
 
 import MenuItemCard from "../../components/customer/MenuItemCard";
 import FoodImage from "../../components/common/FoodImage";
@@ -12,15 +13,11 @@ import FoodReviews from "../../components/customer/FoodReviews";
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import { useAuth } from "../../hooks/useAuth";
 
-import {
-  getFoodByIdDetail,
-  getFoods,
-  getCategories,
-} from "../../services/userService";
+import { getFoodByIdDetail, getFoods } from "../../services/userService";
 
 import { useCustomerData } from "../../context/CustomerDataContext";
 
-import "../../assets/styles/CustomerDetail.css";
+import "../../assets/styles/pages/CustomerDetail.css";
 
 const FoodDetail = () => {
   const navigate = useNavigate();
@@ -29,12 +26,10 @@ const FoodDetail = () => {
   const { isLoggedIn } = useAuth();
 
   const {
-    cart,
     favorites,
     cartMap,
     addToCart: addCartContext,
     updateCart,
-    removeItem,
     toggleFavorite,
   } = useCustomerData();
 
@@ -46,29 +41,6 @@ const FoodDetail = () => {
 
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  const [foods, setFoods] = useState([]);
-  const [categories, setCategories] = useState([]);
-
-  // ============================================================
-  // LOAD CATEGORIES
-  // ============================================================
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const res = await getCategories();
-
-        const list = res?.data?.data?.content || [];
-
-        setCategories(list);
-      } catch (err) {
-        console.error("Lỗi load categories:", err);
-      }
-    };
-
-    fetchCategories();
-  }, []);
 
   // ============================================================
   // LOAD FOOD DETAIL
@@ -298,9 +270,18 @@ const FoodDetail = () => {
       }
 
       try {
-        const res = await getFoods();
+        const getCategoryId = (food) =>
+          food.categoryId ?? food.category_id ?? food.category?.id;
 
-        const list = res?.data?.data?.content || [];
+        const categoryId = getCategoryId(item);
+        const res = await getFoods({
+          page: 0,
+          size: 4,
+          ...(categoryId != null && { categoryId }),
+        });
+
+        const data = res?.data?.data;
+        const list = Array.isArray(data) ? data : data?.content || [];
 
         if (!Array.isArray(list)) {
           setRelated([]);
@@ -310,7 +291,13 @@ const FoodDetail = () => {
         const filtered = list
           .filter(
             (food) =>
-              food.categoryId === item.categoryId && food.id !== item.id,
+              food.id !== item.id &&
+              (categoryId == null ||
+                String(getCategoryId(food)) === String(categoryId)) &&
+              (!item.categoryName ||
+                !food.categoryName ||
+                food.categoryName === item.categoryName) &&
+              true,
           )
           .slice(0, 4);
 
@@ -370,7 +357,7 @@ const FoodDetail = () => {
             title="Không tìm thấy món"
             desc="Món ăn không tồn tại hoặc đã bị xóa."
             btnLabel="Quay lại thực đơn"
-            onBtn={() => navigate("/customer")}
+            onBtn={() => navigate("/")}
           />
         </div>
       </div>
@@ -682,7 +669,7 @@ const FoodDetail = () => {
 
         {related.length > 0 && (
           <div className="fd-related-section">
-            <SectionTitle>Món cùng danh mục</SectionTitle>
+            <UserHeader title="Món ăn bạn có thể thích" />
 
             <div className="fd-related-grid">
               {related.map((food) => (
@@ -693,8 +680,8 @@ const FoodDetail = () => {
                     name: food.name,
                     price: food.price,
                     image: food.image || null,
-                    category_id: food.categoryId,
-                    description: food.description || "",
+                    category_id: food.categoryId ?? food.category_id,
+                    desc: food.description || food.desc || "",
                     rating: food.rating,
                     soldCount: food.soldCount,
                   }}

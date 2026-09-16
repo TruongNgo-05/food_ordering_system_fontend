@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { Modal, Form, Input, Button } from "antd";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLock } from "@fortawesome/free-solid-svg-icons";
+import { LockOutlined } from "@ant-design/icons";
 import { toast } from "react-toastify";
-import "../../../assets/styles/ChangePassword.css";
+import "../../../assets/styles/auth/ChangePassword.css";
 const Capnhatmatkhau = ({
   open = false,
   onCancel = () => {},
@@ -52,7 +51,7 @@ const Capnhatmatkhau = ({
           ]}
         >
           <Input.Password
-            prefix={<FontAwesomeIcon icon={faLock} />}
+            prefix={<LockOutlined />}
             placeholder="Nhập mật khẩu hiện tại"
             size="large"
           />
@@ -73,7 +72,7 @@ const Capnhatmatkhau = ({
           ]}
         >
           <Input.Password
-            prefix={<FontAwesomeIcon icon={faLock} />}
+            prefix={<LockOutlined />}
             placeholder="Nhập mật khẩu mới"
             size="large"
           />
@@ -102,7 +101,7 @@ const Capnhatmatkhau = ({
           ]}
         >
           <Input.Password
-            prefix={<FontAwesomeIcon icon={faLock} />}
+            prefix={<LockOutlined />}
             placeholder="Nhập lại mật khẩu mới"
             size="large"
           />

@@ -95,8 +95,8 @@ const StaffChatButton = () => {
                 ...c,
                 unread: 0,
               }
-            : c
-        )
+            : c,
+        ),
       );
     } catch (error) {
       console.log(error);
@@ -116,13 +116,6 @@ const StaffChatButton = () => {
           <div className="staff-chat-header">
             {selectedChat ? (
               <>
-                <button
-                  className="staff-chat-back"
-                  onClick={() => setSelectedChat(null)}
-                >
-                  <ArrowLeftOutlined />
-                </button>
-
                 <span>Tin nhắn khách hàng</span>
               </>
             ) : (

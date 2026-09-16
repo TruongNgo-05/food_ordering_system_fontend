@@ -48,7 +48,7 @@ import AdminSupport from "./pages/admin/AdminSupport";
 import StaffLayout from "./layouts/staff/StaffLayout";
 import StaffDashboard from "./pages/staff/StaffDashboard";
 import StaffOnlineOrders from "./pages/staff/StaffOnlineOrders";
-import StaffRestaurantOrders from "./pages/staff/StaffRestaurantOrders";
+import StaffRestaurantOrderHistory from "./pages/staff/StaffRestaurantOrderHistory";
 import StaffTableBookings from "./pages/staff/StaffTableBookings";
 import StaffTableRestaurant from "./pages/staff/StaffTableRestaurant";
 
@@ -67,6 +67,7 @@ import FoodDetail from "./pages/customer/FoodDetail";
 import MySupport from "./pages/customer/MySupport";
 import CustomerTableOrder from "./pages/user/TableOrder";
 import TableQrSamples from "./pages/user/TableQrSamples";
+import AdminRefund from "./pages/admin/AdminRefund";
 
 const HomeRedirect = () => {
   const { isAuthenticated } = useContext(AuthContext);
@@ -193,6 +194,8 @@ const App = () => {
           <Route path="orders" element={<AdminOrder />} />
 
           <Route path="support" element={<AdminSupport />} />
+
+          <Route path="refund" element={<AdminRefund />} />
         </Route>
 
         {/* =========================
@@ -210,7 +213,10 @@ const App = () => {
 
           <Route path="orders-online" element={<StaffOnlineOrders />} />
 
-          <Route path="orders-restaurant" element={<StaffRestaurantOrders />} />
+          <Route
+            path="orders-restaurant"
+            element={<StaffRestaurantOrderHistory />}
+          />
 
           <Route path="table-bookings" element={<StaffTableBookings />} />
 

@@ -1,8 +1,7 @@
 import React, { useMemo, useState, useEffect, useCallback } from "react";
-import { Button, Modal, Input, Select, message, DatePicker } from "antd";
+import { Input, Select, message, DatePicker } from "antd";
 import UserHeader from "../../components/user/UserHeader";
 import AppPagination from "../../components/common/AppPagination";
-import { T, fmt } from "../../constants/customerTheme";
 import BookingTable from "../../components/staff/BookingTable";
 import bookingStaffService from "../../services/staff/bookingStaffService";
 import BookingDetailModal from "../../components/modal/staff/BookingDetailModal";
@@ -27,6 +26,16 @@ const StaffTableBookings = () => {
   const [maxDate, setMaxDate] = useState(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [bookingDetail, setBookingDetail] = useState(null);
+  const getBookingStatusLabel = (status) => {
+    const map = {
+      PENDING: "Chờ xác nhận",
+      CONFIRMED: "Đã xác nhận",
+      COMPLETED: "Khách đã đến",
+      CANCELED: "Đã hủy",
+    };
+
+    return map[status] || "Không xác định";
+  };
   const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);
@@ -64,14 +73,7 @@ const StaffTableBookings = () => {
           tableNumber: item.tableNumber,
           reservationTime: item.reservationTime,
           status: item.status,
-          statusLabel:
-            item.status === "PENDING"
-              ? "Chờ xác nhận"
-              : item.status === "CHECKED_IN"
-                ? "Đã nhận bàn"
-                : item.status === "COMPLETED"
-                  ? "Hoàn thành"
-                  : "Thất bại",
+          statusLabel: getBookingStatusLabel(item.status),
         })),
       );
 
@@ -101,18 +103,17 @@ const StaffTableBookings = () => {
 
   const updateBookingStatus = async (id, status) => {
     try {
-      if (status === "CHECKED_IN") {
-        await bookingStaffService.checkInBooking(id);
+      if (status === "CONFIRMED") {
+        await bookingStaffService.confirmBooking(id);
       } else if (status === "CANCELED") {
         await bookingStaffService.cancelBooking(id);
-      } else if (status === "COMPLETED") {
-        await bookingStaffService.completeBooking(id);
       }
 
       message.success("Cập nhật trạng thái thành công");
 
       setModalOpen(false);
       setEditingRecord(null);
+      setNewStatus("");
 
       fetchOrders();
     } catch (error) {

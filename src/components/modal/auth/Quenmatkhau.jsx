@@ -1,8 +1,7 @@
 // modal Quên mật khẩu
 import React from "react";
 import { Modal, Form, Input, Button } from "antd";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
+import { MailOutlined } from "@ant-design/icons";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { sendOtpApi } from "../../../services/authService";
@@ -45,7 +44,7 @@ const Quenmatkhau = ({ open, onClose }) => {
           ]}
         >
           <Input
-            prefix={<FontAwesomeIcon icon={faEnvelope} />}
+            prefix={<MailOutlined />}
             placeholder="Nhập email của bạn"
             size="large"
           />

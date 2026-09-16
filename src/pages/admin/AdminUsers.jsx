@@ -8,7 +8,7 @@ import UserTable from "../../components/admin/UserTable";
 import AppPagination from "../../components/common/AppPagination";
 import UserHeader from "../../components/user/UserHeader";
 import StatsCards from "../../components/common/StatsCards";
-import "../../assets/styles/AdminPages.css";
+import "../../assets/styles/pages/AdminPages.css";
 import UserCreateModal from "../../components/modal/admin/UserCreateModal";
 import UserUpdateModal from "../../components/modal/admin/UserUpdateModal";
 const pageSize = 5;

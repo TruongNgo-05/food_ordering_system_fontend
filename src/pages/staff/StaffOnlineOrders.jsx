@@ -1,16 +1,15 @@
-import React, { useMemo, useState, useEffect, useCallback } from "react";
-import { Button, Modal, Input, Select, message, DatePicker } from "antd";
+import React, { useState, useEffect, useCallback } from "react";
+import { Input, Select, message, DatePicker } from "antd";
 import UserHeader from "../../components/user/UserHeader";
 import AppPagination from "../../components/common/AppPagination";
-import { T, fmt } from "../../constants/customerTheme";
 import OnlineTable from "../../components/staff/OnlineTable";
-// import OnlineOrderDetailModal from "../../components/modal/staff/OnlineOrderDetailModal";
 import OrderDetailModal from "../../components/modal/staff/OrderDetailModal";
 import OnlineOrderEditModal from "../../components/modal/staff/OnlineOrderEditModal";
 import orderStaffService from "../../services/staff/orderStaffService";
 import dayjs from "dayjs";
 
 const pageSize = 5;
+
 const statusOptions = [
   { label: "Xác nhận", value: "CONFIRMED" },
   { label: "Đang chuẩn bị", value: "PREPARING" },
@@ -19,20 +18,29 @@ const statusOptions = [
   { label: "Hoàn thành", value: "COMPLETED" },
   { label: "Hủy đơn", value: "CANCELED" },
 ];
+
 const StaffOnlineOrders = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+
   const [editingRecord, setEditingRecord] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
+
   const [newStatus, setNewStatus] = useState("");
+
   const [minDate, setMinDate] = useState(null);
   const [maxDate, setMaxDate] = useState(null);
+
+  // =========================================================
+  // LOAD ORDERS
+  // =========================================================
+
   const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);
@@ -70,9 +78,14 @@ const StaffOnlineOrders = () => {
           customerPhone: item.customerPhone,
           totalPrice: item.totalPrice,
           discount: item.discount,
+
+          // Thanh toán
           paymentMethod: item.paymentMethod,
           paymentStatus: item.paymentStatus,
+
+          // Trạng thái đơn
           status: item.status,
+
           createdAt: item.createdAt,
         })),
       );
@@ -85,26 +98,36 @@ const StaffOnlineOrders = () => {
     }
   }, [page, search, statusFilter, minDate, maxDate]);
 
+  // =========================================================
+  // LOAD DETAIL
+  // =========================================================
+
   const fetchOrderDetail = async (id) => {
     try {
-      setDetailLoading(true);
-
       const res = await orderStaffService.getOrderDetail(id);
+
       const data = res.data;
 
       setEditingRecord({
         id: data.orderId,
         orderCode: data.orderCode,
+
         customerName: data.customerName,
         customerPhone: data.customerPhone,
+
         totalPrice: data.totalPrice,
         discount: data.discount,
+
         paymentMethod: data.paymentMethod,
         paymentStatus: data.paymentStatus,
+
         status: data.status,
+
         createdAt: data.createdAt,
+
         address: data.address,
         note: data.note,
+
         items: data.items,
       });
 
@@ -112,31 +135,81 @@ const StaffOnlineOrders = () => {
       setEditMode(false);
     } catch (e) {
       message.error("Không load được chi tiết đơn hàng");
-    } finally {
-      setDetailLoading(false);
     }
   };
+
+  // =========================================================
+  // UPDATE STATUS
+  // =========================================================
 
   const updateOrderStatus = async (id, newStatus) => {
     try {
-      const res = await orderStaffService.updateOrderStatus(id, newStatus);
+      // Backend xử lý:
+      //
+      // COMPLETED
+      //      ↓
+      // PaymentStatus.PAID
+      //
+      await orderStaffService.updateOrderStatus(id, newStatus);
 
       message.success("Cập nhật trạng thái thành công");
-      fetchOrders();
+
+      // =====================================================
+      // LOAD LẠI DANH SÁCH
+      // Lấy paymentStatus thực tế từ DB
+      // =====================================================
+
+      await fetchOrders();
+
+      // =====================================================
+      // LOAD LẠI CHI TIẾT
+      // Nếu muốn modal/detail có paymentStatus mới
+      // =====================================================
+
+      const res = await orderStaffService.getOrderDetail(id);
+
+      const data = res.data;
+
+      setEditingRecord({
+        id: data.orderId,
+        orderCode: data.orderCode,
+
+        customerName: data.customerName,
+        customerPhone: data.customerPhone,
+
+        totalPrice: data.totalPrice,
+        discount: data.discount,
+
+        paymentMethod: data.paymentMethod,
+        paymentStatus: data.paymentStatus,
+
+        status: data.status,
+
+        createdAt: data.createdAt,
+
+        address: data.address,
+        note: data.note,
+
+        items: data.items,
+      });
     } catch (e) {
-      message.error("Cập nhật thất bại");
+      message.error(e?.response?.data?.message || "Cập nhật thất bại");
+
+      throw e;
     }
   };
-  const handleStatusChange = (newStatus) => {
-    setEditingRecord((prev) => ({
-      ...prev,
-      status: newStatus,
-    }));
-  };
+
+  // =========================================================
+  // INITIAL LOAD + FILTER
+  // =========================================================
 
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);
+
+  // =========================================================
+  // RENDER
+  // =========================================================
 
   return (
     <>
@@ -145,41 +218,58 @@ const StaffOnlineOrders = () => {
         description="Theo dõi và xử lý các đơn giao hàng"
       />
 
+      {/* =====================================================
+          FILTER
+      ===================================================== */}
+
       <div className="filter-bar">
-        <div style={{ flex: 1, minWidth: 220 }}>
+        <div
+          style={{
+            flex: 1,
+            minWidth: 220,
+          }}
+        >
           <Input
             placeholder="Tìm mã đơn ..."
             allowClear
+            value={search}
             onChange={(e) => {
               setPage(0);
               setSearch(e.target.value);
             }}
           />
         </div>
+
         <DatePicker
           placeholder="Từ ngày"
-          onChange={(v) => {
+          value={minDate}
+          onChange={(value) => {
             setPage(0);
-            setMinDate(v);
+            setMinDate(value);
           }}
         />
 
         <DatePicker
           placeholder="Đến ngày"
-          onChange={(v) => {
+          value={maxDate}
+          onChange={(value) => {
             setPage(0);
-            setMaxDate(v);
+            setMaxDate(value);
           }}
         />
+
         <div className="filter-divider" />
 
         <Select
           placeholder="Trạng thái"
           allowClear
-          style={{ width: 150 }}
-          onChange={(v) => {
+          value={statusFilter === "all" ? undefined : statusFilter}
+          style={{
+            width: 180,
+          }}
+          onChange={(value) => {
             setPage(0);
-            setStatusFilter(v || "all");
+            setStatusFilter(value || "all");
           }}
         >
           {statusOptions.map((opt) => (
@@ -189,6 +279,11 @@ const StaffOnlineOrders = () => {
           ))}
         </Select>
       </div>
+
+      {/* =====================================================
+          TABLE
+      ===================================================== */}
+
       <div className="admin-table-wrapper">
         <OnlineTable
           data={items}
@@ -198,12 +293,19 @@ const StaffOnlineOrders = () => {
           }}
           onEdit={(record) => {
             setEditingRecord(record);
+
             setNewStatus(record.status);
+
             setEditMode(true);
+
             setModalOpen(true);
           }}
         />
       </div>
+
+      {/* =====================================================
+          PAGINATION
+      ===================================================== */}
 
       <AppPagination
         page={page}
@@ -214,6 +316,10 @@ const StaffOnlineOrders = () => {
         }}
       />
 
+      {/* =====================================================
+          DETAIL MODAL
+      ===================================================== */}
+
       <OrderDetailModal
         open={modalOpen && !editMode}
         record={editingRecord}
@@ -223,6 +329,11 @@ const StaffOnlineOrders = () => {
           setEditingRecord(null);
         }}
       />
+
+      {/* =====================================================
+          EDIT STATUS MODAL
+      ===================================================== */}
+
       <OnlineOrderEditModal
         open={modalOpen && editMode}
         record={editingRecord}
@@ -230,10 +341,15 @@ const StaffOnlineOrders = () => {
         newStatus={newStatus}
         setNewStatus={setNewStatus}
         onSave={async () => {
-          await updateOrderStatus(editingRecord.id, newStatus);
-          setModalOpen(false);
-          setEditingRecord(null);
-          setNewStatus("");
+          try {
+            await updateOrderStatus(editingRecord.id, newStatus);
+
+            setModalOpen(false);
+            setEditingRecord(null);
+            setNewStatus("");
+          } catch (error) {
+            // updateOrderStatus đã hiển thị message
+          }
         }}
         onClose={() => {
           setModalOpen(false);

@@ -10,7 +10,7 @@ import { getFoods } from "../../services/userService";
 import { useAuth } from "../../hooks/useAuth";
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import { useCustomerData } from "../../context/CustomerDataContext";
-import "../../assets/styles/CustomerFavorites.css";
+import "../../assets/styles/pages/CustomerFavorites.css";
 import CustomerSearch from "../../components/common/CustomerSearch";
 import Footer from "../../layouts/Footer";
 

@@ -1,6 +1,5 @@
 import React from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFileLines } from "@fortawesome/free-solid-svg-icons";
+import { FileTextOutlined } from "@ant-design/icons";
 import { T, fmt } from "../../../constants/customerTheme";
 
 export default function OrderSummarySection({
@@ -27,7 +26,7 @@ export default function OrderSummarySection({
             fontSize: 15,
           }}
         >
-          <FontAwesomeIcon icon={faFileLines} style={{ marginRight: 8 }} />
+          <FileTextOutlined style={{ marginRight: 8 }} />
           Tóm tắt
         </p>
 

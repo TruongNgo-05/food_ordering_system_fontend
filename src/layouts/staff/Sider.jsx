@@ -1,22 +1,13 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-// Cập nhật lại danh sách import các icon phù hợp
 import {
-  faChartLine,
-  faUsers,
-  faUtensils,
-  faBoxesStacked,
-  faLayerGroup,
-  faTicketAlt,
-  faClipboardList,
-  faCalendarCheck,
-  faImages,
-  faTruck,
-  faStore,
-  faTable,
-} from "@fortawesome/free-solid-svg-icons";
-import "../../assets/styles/Sider.css";
+  BarChartOutlined,
+  CalendarOutlined,
+  CarOutlined,
+  ShopOutlined,
+  TableOutlined,
+} from "@ant-design/icons";
+import "../../assets/styles/layout/Sider.css";
 import BrandLogo from "../../components/common/BrandLogo";
 
 const staffMenuItems = [
@@ -24,32 +15,32 @@ const staffMenuItems = [
     id: 1,
     title: "Dashboard",
     path: "/staff",
-    icon: faChartLine,
+    icon: BarChartOutlined,
   },
   {
     id: 2,
     title: "Quản lý bàn ăn",
     path: "/staff/table-restaurant",
-    icon: faTable,
+    icon: TableOutlined,
   },
   {
     id: 3,
     title: "Đơn hàng tại nhà hàng",
     path: "/staff/orders-restaurant",
-    icon: faStore,
+    icon: ShopOutlined,
   },
   {
     id: 4,
     title: "Đơn hàng online",
     path: "/staff/orders-online",
-    icon: faTruck,
+    icon: CarOutlined,
   },
 
   {
     id: 5,
     title: "Quản lý đặt bàn",
     path: "/staff/table-bookings",
-    icon: faCalendarCheck,
+    icon: CalendarOutlined,
   },
 ];
 
@@ -79,7 +70,7 @@ const Sider = ({ mobileOpen = false, onCloseMobile }) => {
               }}
             >
               <span className="menu-icon">
-                <FontAwesomeIcon icon={item.icon} />
+                <item.icon />
               </span>
               <span className="menu-text">{item.title}</span>
             </Link>

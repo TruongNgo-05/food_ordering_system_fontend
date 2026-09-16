@@ -1,13 +1,44 @@
 import api from "../apiClient";
 
 const tablesStaffService = {
-  getAllTableStaff: (params) => api.get("/staff/tables", { params }),
+  // =========================
+  // SƠ ĐỒ BÀN
+  // =========================
 
-  receiveCustomer: (id) => api.put(`/staff/tables/${id}/receive`),
+  getAllTableStaff() {
+    return api.get("/staff/tables");
+  },
 
-  cancelReceive: (id) => api.put(`/staff/tables/${id}/cancel-receive`),
+  // =========================
+  // ĐẶT BÀN - CHECK IN
+  // =========================
 
-  checkoutTable: (id) => api.put(`/staff/tables/${id}/checkout`),
+  checkInReservation(id) {
+    return api.put(`/staff/table-reservations/${id}/check-in`);
+  },
+
+  completeReservation(id) {
+    return api.put(`/staff/table-reservations/${id}/complete`);
+  },
+
+  // =========================
+  // KHÁCH VÃNG LAI
+  // =========================
+  receiveCustomer(tableId, data) {
+    return api.put(`/staff/tables/${tableId}/receive`);
+  },
+
+  cancelReceive(tableId) {
+    return api.put(`/staff/tables/${tableId}/cancel-receive`);
+  },
+
+  // =========================
+  // THANH TOÁN BÀN
+  // =========================
+
+  checkoutTable(tableId) {
+    return api.put(`/staff/tables/${tableId}/checkout`);
+  },
 };
 
 export default tablesStaffService;

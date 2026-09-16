@@ -1,0 +1,322 @@
+.sroh-container {
+  min-height: 100vh;
+  background-color: var(--bg, #f6f7fb);
+  color: var(--text, #0f172a);
+  box-sizing: border-box;
+}
+
+.sroh-container * {
+  box-sizing: border-box;
+}
+
+.sroh-tab-btn {
+  display: inline-flex;
+  background-color: var(--bg);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: bold;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+/* 2 Cột Split Layout */
+.sroh-split-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--surface, #ffffff);
+}
+
+@media (min-width: 1024px) {
+  .sroh-split-layout {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+}
+
+/* Bộ lọc & tìm kiếm */
+.sroh-filter-bar {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sroh-filter-bar .customer-search {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+@media (min-width: 640px) {
+  .sroh-filter-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.sroh-method-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.sroh-filter-bar
+  .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled),
+.sroh-filter-bar
+  .ant-radio-button-wrapper-checked:not(
+    .ant-radio-button-wrapper-disabled
+  ):hover {
+  background: var(--gold, #d4af37);
+  border-color: var(--gold, #d4af37);
+  color: #fff;
+}
+
+.sroh-filter-bar .ant-radio-button-wrapper:hover {
+  color: var(--gold-dark, #b8923f);
+}
+
+.sroh-pill-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: bold;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--surface-2, #fbfcfe);
+  color: var(--muted, #475569);
+  cursor: pointer;
+}
+
+.sroh-pill-btn.active {
+  background: var(--gold, #d4af37);
+  color: white;
+  border-color: var(--gold, #d4af37);
+}
+
+/* Danh sách card đơn hàng */
+.sroh-order-card {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sroh-order-card:hover {
+  border-color: var(--gold, #d4af37);
+}
+
+.sroh-order-card.selected {
+  border-color: var(--gold, #d4af37);
+  background: var(--primary-100, rgba(201, 168, 76, 0.12));
+  box-shadow: 0 4px 10px rgba(201, 168, 76, 0.16);
+}
+
+.sroh-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.sroh-order-code {
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--text, #0f172a);
+  margin-right: 6px;
+}
+
+.sroh-table-tag {
+  font-size: 11px;
+  font-weight: bold;
+  background: var(--surface-2, #fbfcfe);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.sroh-order-meta {
+  font-size: 11px;
+  color: var(--muted, #475569);
+  margin-top: 4px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.sroh-batch-badge {
+  color: var(--gold-dark, #b8923f);
+  font-weight: bold;
+}
+
+.sroh-order-amount {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--text, #0f172a);
+  text-align: right;
+}
+
+.sroh-order-timeline-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px dashed var(--border, #e2e8f0);
+  padding-top: 8px;
+  font-size: 11px;
+}
+
+.sroh-batch-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.sroh-batch-chip {
+  background: var(--surface-2, #fbfcfe);
+  color: var(--muted, #475569);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Card Chi tiết & Timeline (Cột phải) */
+.sroh-detail-card {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.03);
+}
+
+.sroh-detail-header {
+  background: linear-gradient(
+    135deg,
+    var(--gold-dark, #b8923f),
+    var(--gold, #d4af37)
+  );
+  color: white;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sroh-detail-header .ant-btn {
+  color: #fff;
+}
+
+.sroh-detail-info-grid {
+  padding: 14px 16px;
+  background: var(--surface-2, #fbfcfe);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 11px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+.sroh-info-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Timeline */
+.sroh-timeline-container {
+  padding: 16px;
+}
+
+.sroh-timeline-title {
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+}
+
+.sroh-timeline-list {
+  border-left: 2px solid var(--border-2, #cbd5e1);
+  margin-left: 8px;
+  padding-left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sroh-batch-card {
+  position: relative;
+  background: var(--surface-2, #fbfcfe);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.sroh-timeline-dot {
+  position: absolute;
+  left: -21px;
+  top: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold, #d4af37);
+  border: 2px solid white;
+}
+
+.sroh-batch-card-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.sroh-batch-number {
+  font-weight: 900;
+  color: var(--gold-dark, #b8923f);
+}
+
+.sroh-batch-time {
+  color: var(--muted, #475569);
+}
+
+.sroh-batch-items-list {
+  border-top: 1px dashed var(--border, #e2e8f0);
+  margin-top: 6px;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.sroh-batch-item-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Footer tổng tiền */
+.sroh-detail-footer {
+  padding: 16px;
+  background: var(--surface, #ffffff);
+  border-top: 1px solid var(--border, #e2e8f0);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.sroh-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 900;
+  margin-top: 6px;
+  border-top: 1px solid var(--border, #e2e8f0);
+  padding-top: 8px;
+}

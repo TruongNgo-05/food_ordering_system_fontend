@@ -1,7 +1,6 @@
 import React from "react";
 import { Button, Space } from "antd";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { PlusOutlined } from "@ant-design/icons";
 
 const UserHeader = ({ title, description, buttonText, handleAdd, extra }) => {
   return (
@@ -26,7 +25,7 @@ const UserHeader = ({ title, description, buttonText, handleAdd, extra }) => {
           <Button
             type="primary"
             className="user-header-add-btn"
-            icon={<FontAwesomeIcon icon={faPlus} />}
+            icon={<PlusOutlined />}
             onClick={handleAdd}
           >
             {buttonText || "Thêm"}

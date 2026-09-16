@@ -1,22 +1,26 @@
-import React from "react";
-import TableActions from "../common/TableActions";
 import BaseTable from "../common/BaseTable";
 
-const formatPrice = (v) => `${Number(v || 0).toLocaleString("vi-VN")}đ`;
-
-const getStatusText = (status) => {
-  const map = {
-    PENDING: "Chờ xử lý",
-    CONFIRMED: "Đã xác nhận",
+const getStatusText = (status) =>
+  ({
+    CONFIRMED: "Đã nhận",
     PREPARING: "Đang chuẩn bị",
-    COMPLETED: "Hoàn thành",
-    CANCELED: "Đã hủy",
-  };
+    COMPLETED: "Đã xong",
+  })[status] || status;
 
-  return map[status] || status;
+const formatPrice = (value) => `${Number(value || 0).toLocaleString("vi-VN")}đ`;
+
+const formatOrderTime = (value) => {
+  if (!value) return "-";
+
+  return new Date(value).toLocaleString("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+  });
 };
 
-const OfflineTable = ({ data, loading, onEdit, onView }) => {
+const OfflineTable = ({ data, loading }) => {
   const columns = [
     {
       title: "Mã đơn",
@@ -24,51 +28,23 @@ const OfflineTable = ({ data, loading, onEdit, onView }) => {
       render: (text) => <strong>{text}</strong>,
     },
     {
-      title: "Khách hàng",
-      dataIndex: "customerName",
-    },
-    {
-      title: "Số điện thoại",
-      dataIndex: "customerPhone",
-    },
-    {
       title: "Bàn",
       dataIndex: "tableNumber",
     },
     {
-      title: "Thanh toán",
-      dataIndex: "paymentMethod",
-      render: (value) => {
-        const map = {
-          AT_TABLE: "Tiền mặt tại bàn",
-          ONLINE: "Online",
-          COD: "Tiền mặt",
-        };
-
-        return map[value] || value;
-      },
+      title: "Thời gian",
+      dataIndex: "createdAt",
+      render: (value) => formatOrderTime(value),
     },
     {
-      title: "Trạng thái",
+      title: "Số tiền",
+      dataIndex: "totalPrice",
+      render: (value) => formatPrice(value),
+    },
+    {
+      title: "Trạng thái làm",
       dataIndex: "status",
       render: (status) => <span>{getStatusText(status)}</span>,
-    },
-    {
-      title: "Tổng tiền",
-      dataIndex: "totalPrice",
-      render: (v) => formatPrice(v),
-    },
-    {
-      title: "Thao tác",
-      align: "center",
-      render: (_, record) => (
-        <TableActions
-          record={record}
-          onView={onView}
-          onEdit={onEdit}
-          showDelete={false}
-        />
-      ),
     },
   ];
 

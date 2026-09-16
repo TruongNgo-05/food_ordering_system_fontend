@@ -3,14 +3,14 @@ import { Modal, Button } from "antd";
 import { fmt } from "../../../constants/customerTheme";
 import FoodItemTable from "../../staff/FoodItemTable";
 import dayjs from "dayjs";
-const getStatusLabel = (status) => {
+const getStatusLabel = (status, isOffline = false) => {
   const map = {
     PENDING: "Chờ xác nhận",
     CONFIRMED: "Đã xác nhận",
-    PREPARING: "Đang chuẩn bị",
+    PREPARING: isOffline ? "Đang chuẩn bị" : "Đang phục vụ",
     DELIVERING: "Đang giao",
     DELIVERY_FAILED: "Nhà hàng đã hủy",
-    COMPLETED: "Hoàn thành",
+    COMPLETED: isOffline ? "Đã xong" : "Hoàn thành",
     CANCELED: "Nhà hàng đã hủy",
     CANCELLED: "Nhà hàng đã hủy",
   };
@@ -28,8 +28,10 @@ const getPaymentMethodLabel = (method) => {
   return map[method] || method;
 };
 
-const getPaymentStatusLabel = (status) => {
-  return status === "PAID" ? "Đã thanh toán" : "Chưa thanh toán";
+const getOrderGroupTime = (createdAt) => {
+  if (!createdAt) return "Không rõ thời gian";
+
+  return dayjs(createdAt).format("HH:mm DD/MM/YYYY");
 };
 
 const getDisplayTime = (record) => {
@@ -79,15 +81,19 @@ const OrderDetailModal = ({ open, record, onClose, type = "online" }) => {
               <p>{record.orderCode}</p>
             </div>
 
-            <div>
-              <strong>Khách hàng:</strong>
-              <p>{record.customerName}</p>
-            </div>
+            {!isOffline && (
+              <>
+                <div>
+                  <strong>Khách hàng:</strong>
+                  <p>{record.customerName}</p>
+                </div>
 
-            <div>
-              <strong>Số điện thoại:</strong>
-              <p>{record.customerPhone}</p>
-            </div>
+                <div>
+                  <strong>Số điện thoại:</strong>
+                  <p>{record.customerPhone}</p>
+                </div>
+              </>
+            )}
 
             {isOffline && (
               <div>
@@ -107,21 +113,40 @@ const OrderDetailModal = ({ open, record, onClose, type = "online" }) => {
             </div>
 
             <div>
-              <strong>Trạng thái đơn:</strong>
-              <p>{getStatusLabel(record.status)}</p>
+              <strong>Trạng thái làm:</strong>
+              <p>{getStatusLabel(record.status, isOffline)}</p>
             </div>
 
-            <div>
-              <strong>Trạng thái thanh toán:</strong>
-              <p>{getPaymentStatusLabel(record.paymentStatus)}</p>
-            </div>
+            {isOffline && record.detailOrderCodes?.length > 0 && (
+              <div style={{ gridColumn: "1 / -1" }}>
+                <strong>Mã các lượt gọi món:</strong>
+                <p>{record.detailOrderCodes.join(", ")}</p>
+              </div>
+            )}
           </div>
 
           {/* ITEMS */}
           <div style={{ marginTop: 10, marginBottom: 16 }}>
             <strong>Các món:</strong>
             <div style={{ marginTop: 8 }}>
-              <FoodItemTable data={record.items} loading={false} />
+              {record.orderGroups?.length > 0 ? (
+                record.orderGroups.map((group, index) => (
+                  <div
+                    key={`${group.createdAt}-${index}`}
+                    style={{ marginBottom: 20 }}
+                  >
+                    <strong>
+                      Lượt gọi món {index + 1} · Mã {group.orderCode || "-"} ·
+                      Gọi lúc {getOrderGroupTime(group.createdAt)}
+                    </strong>
+                    <div style={{ marginTop: 8 }}>
+                      <FoodItemTable data={group.items} loading={false} />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <FoodItemTable data={record.items} loading={false} />
+              )}
             </div>
           </div>
 
@@ -134,12 +159,14 @@ const OrderDetailModal = ({ open, record, onClose, type = "online" }) => {
               marginTop: 10,
             }}
           >
-            <div>
-              <strong>Tổng tiền:</strong>
-              <p style={{ color: "blue", fontWeight: "bold" }}>
-                {fmt(record.totalPrice)}
-              </p>
-            </div>
+            {!isOffline && (
+              <div>
+                <strong>Tổng tiền:</strong>
+                <p style={{ color: "blue", fontWeight: "bold" }}>
+                  {fmt(record.totalPrice)}
+                </p>
+              </div>
+            )}
 
             {!isOffline && (
               <div>

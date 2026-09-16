@@ -1,27 +1,13 @@
 import React, { useEffect, useState } from "react";
 
-import "../../assets/styles/Dashboard.css";
+import "../../assets/styles/pages/Dashboard.css";
 import UserHeader from "../../components/user/UserHeader";
 import StatsCards from "../../components/common/StatsCards";
 import adminDashboardService from "../../services/admin/adminDashboardService";
 import CurrentDateTime from "../../components/common/CurrentDateTime";
 
 const formatRevenue = (value) => {
-  const number = Number(value || 0);
-
-  if (number >= 1_000_000_000) {
-    return `${(number / 1_000_000_000).toLocaleString("vi-VN", {
-      maximumFractionDigits: 2,
-    })} tỷ`;
-  }
-
-  if (number >= 1_000_000) {
-    return `${(number / 1_000_000).toLocaleString("vi-VN", {
-      maximumFractionDigits: 2,
-    })} triệu`;
-  }
-
-  return `${number.toLocaleString("vi-VN")}đ`;
+  return `${Number(value || 0).toLocaleString("vi-VN")}đ`;
 };
 
 const formatFullPrice = (value) => {

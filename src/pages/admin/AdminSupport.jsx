@@ -4,7 +4,7 @@ import "../../assets/styles/admin/AdminSupport.css";
 import adminSupportService from "../../services/admin/adminSupportService";
 import adminFAQService from "../../services/admin/adminFAQService";
 import { getFAQ } from "../../services/userService";
-import { message, Modal } from "antd";
+import { Button, Input, Modal, Tabs, Tag, message } from "antd";
 import AppPagination from "../../components/common/AppPagination";
 
 const STATUS_LABEL = {
@@ -141,7 +141,7 @@ const AdminSupport = () => {
       });
 
       setReplyText(data.reply || "");
-    } catch (error) {
+    } catch {
       message.error("Không thể tải chi tiết yêu cầu");
     }
   };
@@ -173,7 +173,7 @@ const AdminSupport = () => {
       }));
 
       fetchTickets();
-    } catch (error) {
+    } catch {
       message.error("Gửi phản hồi thất bại");
     } finally {
       setSendingReply(false);
@@ -214,7 +214,7 @@ const AdminSupport = () => {
           );
 
           fetchTickets();
-        } catch (error) {
+        } catch {
           message.error("Không thể cập nhật trạng thái");
         }
       },
@@ -353,22 +353,14 @@ const AdminSupport = () => {
       />
 
       {/* TABS */}
-      <div className="admin-support-tabs">
-        <button
-          className={`admin-tab-btn ${activeTab === "faq" ? "active" : ""}`}
-          onClick={() => setActiveTab("faq")}
-        >
-          Câu hỏi thường gặp
-          <span className="admin-tab-count">{faqTotal}</span>
-        </button>
-        <button
-          className={`admin-tab-btn ${activeTab === "tickets" ? "active" : ""}`}
-          onClick={() => setActiveTab("tickets")}
-        >
-          Yêu cầu hỗ trợ
-          <span className="admin-tab-count">{ticketTotal}</span>
-        </button>
-      </div>
+      <Tabs
+        activeKey={activeTab}
+        onChange={setActiveTab}
+        items={[
+          { key: "faq", label: `Câu hỏi thường gặp (${faqTotal})` },
+          { key: "tickets", label: `Yêu cầu hỗ trợ (${ticketTotal})` },
+        ]}
+      />
 
       {/* ===== TICKETS TAB ===== */}
       {activeTab === "tickets" && (
@@ -377,13 +369,13 @@ const AdminSupport = () => {
             <h3 className="admin-section-title">Danh sách yêu cầu hỗ trợ</h3>
             <div className="admin-filter-group">
               {["all", "pending", "replied", "resolved"].map((s) => (
-                <button
+                <Button
                   key={s}
-                  className={`admin-filter-btn ${statusFilter === s ? "active" : ""}`}
+                  type={statusFilter === s ? "primary" : "default"}
                   onClick={() => setStatusFilter(s)}
                 >
                   {s === "all" ? "Tất cả" : STATUS_LABEL[s]}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -406,12 +398,9 @@ const AdminSupport = () => {
                     <span className="admin-ticket-subject">
                       {ticket.subject}
                     </span>
-                    <span
-                      className="admin-ticket-status"
-                      style={{ color: STATUS_COLOR[ticket.status] }}
-                    >
-                      ● {STATUS_LABEL[ticket.status]}
-                    </span>
+                    <Tag color={STATUS_COLOR[ticket.status]}>
+                      {STATUS_LABEL[ticket.status]}
+                    </Tag>
                   </div>
                   <div className="admin-ticket-meta">
                     <span>{ticket.name}</span>
@@ -421,15 +410,16 @@ const AdminSupport = () => {
                   <div className="admin-ticket-preview">{ticket.message}</div>
                 </div>
                 <div className="admin-faq-actions">
-                  <button
-                    className="admin-action-btn delete"
+                  <Button
+                    danger
+                    size="small"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDeleteTicket(ticket);
                     }}
                   >
                     Xóa
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -450,9 +440,9 @@ const AdminSupport = () => {
         <div className="admin-support-section">
           <div className="admin-section-toolbar">
             <h3 className="admin-section-title">Quản lý câu hỏi thường gặp</h3>
-            <button className="admin-add-btn" onClick={openAddFaq}>
-              + Thêm câu hỏi
-            </button>
+            <Button type="primary" onClick={openAddFaq}>
+              Thêm câu hỏi
+            </Button>
           </div>
 
           <div className="admin-faq-list">
@@ -466,18 +456,16 @@ const AdminSupport = () => {
                   <div className="admin-faq-answer">{item.answer}</div>
                 </div>
                 <div className="admin-faq-actions">
-                  <button
-                    className="admin-action-btn edit"
-                    onClick={() => openEditFaq(item)}
-                  >
+                  <Button size="small" onClick={() => openEditFaq(item)}>
                     Sửa
-                  </button>
-                  <button
-                    className="admin-action-btn delete"
+                  </Button>
+                  <Button
+                    danger
+                    size="small"
                     onClick={() => handleDeleteFaq(item)}
                   >
                     Xóa
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -494,109 +482,75 @@ const AdminSupport = () => {
       )}
 
       {/* ===== TICKET DETAIL MODAL ===== */}
-      {selectedTicket && (
-        <div className="admin-modal-overlay" onClick={closeTicket}>
-          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-modal-header">
-              <h3>{selectedTicket.subject}</h3>
-              <button className="admin-modal-close" onClick={closeTicket}>
-                ×
-              </button>
-            </div>
-
-            <div className="admin-modal-body">
-              <div className="admin-modal-reply">
-                <label htmlFor="reply">Phản hồi</label>
-                <textarea
-                  id="reply"
-                  rows={6}
-                  placeholder="Nhập nội dung phản hồi cho khách hàng..."
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="admin-modal-footer">
-              {selectedTicket.status !== "resolved" && (
-                <>
-                  <button
-                    className="admin-secondary-btn"
-                    onClick={() => handleMarkResolved(selectedTicket)}
-                  >
-                    Đánh dấu đã giải quyết
-                  </button>
-
-                  <button
-                    className="admin-primary-btn"
-                    disabled={sendingReply}
-                    onClick={handleSendReply}
-                  >
-                    {sendingReply ? "Đang gửi..." : "Gửi phản hồi"}
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <Modal
+        open={Boolean(selectedTicket)}
+        title={selectedTicket?.subject}
+        onCancel={closeTicket}
+        footer={
+          selectedTicket?.status !== "resolved" && [
+            <Button
+              key="resolve"
+              onClick={() => handleMarkResolved(selectedTicket)}
+            >
+              Đánh dấu đã giải quyết
+            </Button>,
+            <Button
+              key="reply"
+              type="primary"
+              loading={sendingReply}
+              onClick={handleSendReply}
+            >
+              Gửi phản hồi
+            </Button>,
+          ]
+        }
+      >
+        <Input.TextArea
+          rows={6}
+          placeholder="Nhập nội dung phản hồi cho khách hàng..."
+          value={replyText}
+          onChange={(e) => setReplyText(e.target.value)}
+        />
+      </Modal>
 
       {/* ===== FAQ ADD/EDIT MODAL ===== */}
-      {faqModalOpen && (
-        <div className="admin-modal-overlay" onClick={closeFaqModal}>
-          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-modal-header">
-              <h3>{faqForm.id ? "Sửa câu hỏi" : "Thêm câu hỏi mới"}</h3>
-              <button className="admin-modal-close" onClick={closeFaqModal}>
-                ×
-              </button>
-            </div>
-
-            <div className="admin-modal-body">
-              <div className="form-group">
-                <label htmlFor="question">Câu hỏi</label>
-                <input
-                  id="question"
-                  name="question"
-                  type="text"
-                  placeholder="Nhập câu hỏi"
-                  value={faqForm.question}
-                  onChange={handleFaqChange}
-                  className={faqErrors.question ? "input-error" : ""}
-                />
-                {faqErrors.question && (
-                  <span className="error-text">{faqErrors.question}</span>
-                )}
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="answer">Câu trả lời</label>
-                <textarea
-                  id="answer"
-                  name="answer"
-                  rows={5}
-                  placeholder="Nhập câu trả lời"
-                  value={faqForm.answer}
-                  onChange={handleFaqChange}
-                  className={faqErrors.answer ? "input-error" : ""}
-                />
-                {faqErrors.answer && (
-                  <span className="error-text">{faqErrors.answer}</span>
-                )}
-              </div>
-            </div>
-
-            <div className="admin-modal-footer">
-              <button className="admin-secondary-btn" onClick={closeFaqModal}>
-                Hủy
-              </button>
-              <button className="admin-primary-btn" onClick={handleSaveFaq}>
-                Lưu
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Modal
+        open={faqModalOpen}
+        title={faqForm.id ? "Sửa câu hỏi" : "Thêm câu hỏi mới"}
+        onCancel={closeFaqModal}
+        onOk={handleSaveFaq}
+        okText="Lưu"
+        cancelText="Hủy"
+      >
+        <Input
+          status={faqErrors.question ? "error" : ""}
+          placeholder="Nhập câu hỏi"
+          value={faqForm.question}
+          onChange={(e) =>
+            handleFaqChange({
+              target: { name: "question", value: e.target.value },
+            })
+          }
+        />
+        {faqErrors.question && (
+          <div className="error-text">{faqErrors.question}</div>
+        )}
+        <Input.TextArea
+          className="admin-support-faq-answer"
+          status={faqErrors.answer ? "error" : ""}
+          rows={5}
+          placeholder="Nhập câu trả lời"
+          value={faqForm.answer}
+          onChange={(e) =>
+            handleFaqChange({
+              target: { name: "answer", value: e.target.value },
+            })
+          }
+        />
+        {faqErrors.answer && (
+          <div className="error-text">{faqErrors.answer}</div>
+        )}
+      </Modal>
     </div>
   );
 };

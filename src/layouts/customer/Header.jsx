@@ -2,22 +2,20 @@ import React, { useContext, useState, useEffect } from "react";
 
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
 import {
-  faHouse,
-  faClipboardList,
-  faHeart,
-  faNewspaper,
-  faHeadset,
-  faCartShopping,
-} from "@fortawesome/free-solid-svg-icons";
+  HeartOutlined,
+  HomeOutlined,
+  ReadOutlined,
+  ShoppingCartOutlined,
+  UnorderedListOutlined,
+  CustomerServiceOutlined,
+} from "@ant-design/icons";
 
 import { AuthContext } from "../../context/authContext";
 
 import { useCustomerData } from "../../context/CustomerDataContext";
 
-import "../../assets/styles/Header.css";
+import "../../assets/styles/layout/Header.css";
 
 import CartModal from "../../components/user/CartModal";
 import BrandLogo from "../../components/common/BrandLogo";
@@ -29,33 +27,33 @@ const navItems = [
   {
     to: "/home",
     label: "Trang chủ",
-    icon: faHouse,
+    icon: HomeOutlined,
     end: true,
   },
 
   {
     to: "/orders",
     label: "Đơn hàng",
-    icon: faClipboardList,
+    icon: UnorderedListOutlined,
   },
 
   {
     to: "/favorites",
     label: "Yêu thích",
-    icon: faHeart,
+    icon: HeartOutlined,
   },
 
   {
     to: "/nhahangnqt",
     label: "Blog nhà hàng",
-    icon: faNewspaper,
+    icon: ReadOutlined,
     newTab: true,
   },
 
   {
     to: "/support",
     label: "Hỗ trợ",
-    icon: faHeadset,
+    icon: CustomerServiceOutlined,
   },
 ];
 
@@ -149,7 +147,7 @@ const Header = () => {
                   className="header-nav-link"
                   onClick={() => setMenuOpen(false)}
                 >
-                  <FontAwesomeIcon icon={item.icon} />
+                  <item.icon />
 
                   {item.label}
                 </a>
@@ -165,7 +163,7 @@ const Header = () => {
                   }
                   onClick={(e) => handleNavClick(e, item.to)}
                 >
-                  <FontAwesomeIcon icon={item.icon} />
+                  <item.icon />
 
                   {item.label}
 
@@ -188,7 +186,7 @@ const Header = () => {
             aria-label="Giỏ hàng"
             title="Giỏ hàng"
           >
-            <FontAwesomeIcon icon={faCartShopping} />
+            <ShoppingCartOutlined />
 
             {cartCount > 0 && (
               <span className="header-cart-badge">{cartCount}</span>

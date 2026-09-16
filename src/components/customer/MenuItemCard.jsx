@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { T, fmt } from "../../constants/customerTheme";
 import FoodImage from "../common/FoodImage";
-import "../../assets/styles/MenuItemCard.css";
 
 export default function MenuItemCard({
   item,

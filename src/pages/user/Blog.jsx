@@ -6,7 +6,7 @@ import Banner from "../../components/customer/Banner";
 import CustomerChatWidget from "../../components/customer/CustomerChatWidget";
 import BackToTopButton from "../../components/common/BackToTopButton";
 import BrandLogo from "../../components/common/BrandLogo";
-import SectionHeader from "../../components/common/SectionHeader";
+import UserHeader from "../../components/user/UserHeader";
 import Footer from "../../layouts/Footer";
 
 import { useNavigate } from "react-router-dom";
@@ -202,7 +202,7 @@ const Blog = () => {
 
             <button
               className="customer-banner-btn-outline"
-              onClick={() => window.open("/customer", "_blank")}
+              onClick={() => window.open("/", "_blank")}
             >
               Trang chủ nhà hàng
             </button>
@@ -231,18 +231,18 @@ const Blog = () => {
 
       {/* ══ FOOD ══ */}
       <section id="blog_food" className="blog_food-section">
-        <SectionHeader
-          label="Rooftop Dining"
+        <UserHeader
           title="Thực Đơn Việt Nam"
           description="Thưởng thức ẩm thực Việt Nam chính thống — hương vị địa phương kết hợp tầm nhìn ngoạn mục thành phố."
-        >
-          <div>
-            <div className="section-header-rule" />
-            <p className="blog_food-hours">
-              Phục vụ từ 08:00 – 22:00 · Gọi món cuối 21:30
-            </p>
-          </div>
-        </SectionHeader>
+          extra={
+            <div>
+              <div className="section-header-rule" />
+              <p className="blog_food-hours">
+                Phục vụ từ 08:00 – 22:00 · Gọi món cuối 21:30
+              </p>
+            </div>
+          }
+        />
         <div className="blog_food-slider">
           <div className="blog_food-track">
             {[...foods, ...foods].map((food, index) => (
@@ -275,12 +275,15 @@ const Blog = () => {
       {/* ══ LOCATION ══ */}
       <section id="blog_location" className="blog_location-section">
         <div className="blog_location-info">
-          <SectionHeader label="Địa Chỉ" title="Tìm Chúng Tôi">
-            <div
-              className="section-header-rule"
-              style={{ margin: "0 0 32px" }}
-            />
-          </SectionHeader>
+          <UserHeader
+            title="Tìm Chúng Tôi"
+            extra={
+              <div
+                className="section-header-rule"
+                style={{ margin: "0 0 32px" }}
+              />
+            }
+          />
           <div className="blog_loc-rows">
             <div className="blog_loc-row">
               <span>📍</span>

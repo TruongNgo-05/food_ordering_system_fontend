@@ -1,14 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faListCheck,
-  faClock,
-  faBuildingColumns,
-  faMoneyBillWave,
-  faBoxOpen,
-} from "@fortawesome/free-solid-svg-icons";
+  BankOutlined,
+  BoxPlotOutlined,
+  ClockCircleOutlined,
+  DollarOutlined,
+  UnorderedListOutlined,
+} from "@ant-design/icons";
 
 import { T, fmt, STATUS_CFG } from "../../constants/customerTheme";
 import { EmptyState, StatusBadge } from "../../components/customer/SharedUI";
@@ -18,7 +17,7 @@ import AppPagination from "../../components/common/AppPagination";
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import { useAuth } from "../../hooks/useAuth";
 
-import "../../assets/styles/CustomerOrders.css";
+import "../../assets/styles/pages/CustomerOrders.css";
 import CustomerSearch from "../../components/common/CustomerSearch";
 import orderService from "../../services/customer/orderService";
 
@@ -222,7 +221,7 @@ const Orders = () => {
         return {
           key: "all",
           label: "Tất cả",
-          icon: <FontAwesomeIcon icon={faListCheck} />,
+          icon: <UnorderedListOutlined />,
         };
       }
 
@@ -233,7 +232,7 @@ const Orders = () => {
         return {
           key,
           label: "Đang chuẩn bị",
-          icon: <FontAwesomeIcon icon={faClock} />,
+          icon: <ClockCircleOutlined />,
         };
       }
 
@@ -243,7 +242,7 @@ const Orders = () => {
       return {
         key,
         label: STATUS_CFG[key]?.label || key,
-        icon: STATUS_CFG[key]?.icon || <FontAwesomeIcon icon={faListCheck} />,
+        icon: STATUS_CFG[key]?.icon || <UnorderedListOutlined />,
       };
     });
   }, []);
@@ -316,7 +315,7 @@ const Orders = () => {
           </div>
         ) : orders.length === 0 ? (
           <EmptyState
-            icon={<FontAwesomeIcon icon={faBoxOpen} />}
+            icon={<BoxPlotOutlined />}
             title="Chưa có đơn hàng"
             desc="Hãy đặt món để xem lịch sử đơn hàng."
             btnLabel="Xem thực đơn"
@@ -373,8 +372,7 @@ const Orders = () => {
                           color: T.sub,
                         }}
                       >
-                        <FontAwesomeIcon
-                          icon={faClock}
+                        <ClockCircleOutlined
                           style={{
                             marginRight: 6,
                           }}
@@ -394,16 +392,19 @@ const Orders = () => {
                         color: T.sub,
                       }}
                     >
-                      <FontAwesomeIcon
-                        icon={
-                          order.payment_method === "ONLINE"
-                            ? faBuildingColumns
-                            : faMoneyBillWave
-                        }
-                        style={{
-                          marginRight: 6,
-                        }}
-                      />
+                      {order.payment_method === "ONLINE" ? (
+                        <BankOutlined
+                          style={{
+                            marginRight: 6,
+                          }}
+                        />
+                      ) : (
+                        <DollarOutlined
+                          style={{
+                            marginRight: 6,
+                          }}
+                        />
+                      )}
 
                       {order.payment_method === "ONLINE"
                         ? "Thanh toán online"

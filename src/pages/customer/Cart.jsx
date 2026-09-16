@@ -1,13 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
-import {
-  faLocationDot,
-  faQrcode,
-  faNoteSticky,
-} from "@fortawesome/free-solid-svg-icons";
+import { EnvironmentOutlined, FileTextOutlined } from "@ant-design/icons";
 
 import { T, fmt } from "../../constants/customerTheme";
 import { EmptyState } from "../../components/customer/SharedUI";
@@ -18,7 +12,7 @@ import VoucherSection from "../../components/customer/cart/VoucherSection";
 import PaymentMethodSection from "../../components/customer/cart/PaymentMethodSection";
 import OrderSummarySection from "../../components/customer/cart/OrderSummarySection";
 import cartService from "../../services/customer/cartService";
-import "../../assets/styles/CustomerCart.css";
+import "../../assets/styles/pages/CustomerCart.css";
 import voucherService from "../../services/customer/voucherService";
 import { useAuth } from "../../hooks/useAuth";
 import { useCustomerData } from "../../context/CustomerDataContext";
@@ -470,10 +464,7 @@ const Cart = () => {
               style={{ background: T.card, border: `1px solid ${T.border}` }}
             >
               <p className="cart-address-label" style={{ color: T.text }}>
-                <FontAwesomeIcon
-                  icon={faLocationDot}
-                  style={{ marginRight: 8 }}
-                />
+                <EnvironmentOutlined style={{ marginRight: 8 }} />
                 Địa chỉ giao hàng
               </p>
               <button
@@ -503,10 +494,7 @@ const Cart = () => {
             {/* Note */}
             <div className="cart-note-box">
               <p className="cart-note-label">
-                <FontAwesomeIcon
-                  icon={faNoteSticky}
-                  style={{ marginRight: 8 }}
-                />
+                <FileTextOutlined style={{ marginRight: 8 }} />
                 Ghi chú đơn hàng
               </p>
 

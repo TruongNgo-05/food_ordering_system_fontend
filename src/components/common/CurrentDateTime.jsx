@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import "../../assets/styles/CurrentDateTime.css";
 
 const CurrentDateTime = ({ className = "" }) => {
   const [currentTime, setCurrentTime] = useState(new Date());

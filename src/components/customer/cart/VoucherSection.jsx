@@ -1,6 +1,5 @@
 import React from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTags, faCircleCheck } from "@fortawesome/free-solid-svg-icons";
+import { CheckCircleOutlined, TagsOutlined } from "@ant-design/icons";
 import { T, fmt } from "../../../constants/customerTheme";
 
 export default function VoucherSection({
@@ -30,7 +29,7 @@ export default function VoucherSection({
           fontSize: 15,
         }}
       >
-        <FontAwesomeIcon icon={faTags} style={{ marginRight: 8 }} />
+        <TagsOutlined style={{ marginRight: 8 }} />
         Mã giảm giá
       </p>
 
@@ -90,7 +89,7 @@ export default function VoucherSection({
           }}
         >
           <span>
-            <FontAwesomeIcon icon={faCircleCheck} style={{ marginRight: 6 }} />
+            <CheckCircleOutlined style={{ marginRight: 6 }} />
             {voucherResult.description || "Áp dụng thành công"} — tiết kiệm{" "}
             {fmt(voucherResult.discount)}
           </span>

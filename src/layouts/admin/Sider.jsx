@@ -1,20 +1,21 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faChartLine,
-  faUsers,
-  faUtensils,
-  faLayerGroup,
-  faTicketAlt,
-  faClipboardList,
-  faImages,
-  faStar,
-  faTable,
-  faNewspaper,
-  faHeadset,
-} from "@fortawesome/free-solid-svg-icons";
-import "../../assets/styles/Sider.css";
+  AppstoreOutlined,
+  BarChartOutlined,
+  CustomerServiceOutlined,
+  FileTextOutlined,
+  PictureOutlined,
+  ReadOutlined,
+  RollbackOutlined,
+  StarOutlined,
+  TableOutlined,
+  TagOutlined,
+  TeamOutlined,
+  UnorderedListOutlined,
+  CoffeeOutlined,
+} from "@ant-design/icons";
+import "../../assets/styles/layout/Sider.css";
 import BrandLogo from "../../components/common/BrandLogo";
 
 const adminMenuItems = [
@@ -22,67 +23,73 @@ const adminMenuItems = [
     id: 1,
     title: "Dashboard",
     path: "/admin",
-    icon: faChartLine,
+    icon: BarChartOutlined,
   },
   {
     id: 2,
     title: "Quản lý người dùng",
     path: "/admin/user",
-    icon: faUsers,
+    icon: TeamOutlined,
   },
   {
     id: 3,
     title: "Quản lý món ăn",
     path: "/admin/foods",
-    icon: faUtensils,
+    icon: CoffeeOutlined,
   },
   {
     id: 4,
     title: "Quản lý danh mục",
     path: "/admin/categories",
-    icon: faLayerGroup,
+    icon: AppstoreOutlined,
   },
   {
     id: 5,
     title: "Quản lý khuyến mãi",
     path: "/admin/vouchers",
-    icon: faTicketAlt,
+    icon: TagOutlined,
   },
   {
     id: 6,
     title: "Quản lý banner",
     path: "/admin/banners",
-    icon: faImages,
+    icon: PictureOutlined,
   },
   {
     id: 7,
     title: "Quản lý Bàn",
     path: "/admin/tables",
-    icon: faTable,
+    icon: TableOutlined,
   },
   {
     id: 8,
     title: "Quản lý đánh giá",
     path: "/admin/reviews",
-    icon: faStar,
+    icon: StarOutlined,
   },
   {
     id: 9,
     title: "Quản lý Blog",
     path: "/admin/blog",
-    icon: faNewspaper,
+    icon: ReadOutlined,
   },
   {
     id: 10,
     title: "Quản lý hỗ trợ",
     path: "/admin/support",
-    icon: faHeadset,
+    icon: CustomerServiceOutlined,
   },
   {
     id: 11,
     title: "Xem đơn hàng",
     path: "/admin/orders",
-    icon: faClipboardList,
+    icon: FileTextOutlined,
+  },
+  {
+    id: 12,
+    title: "Đơn hàng hoàn tiền",
+    path: "/admin/refund",
+    icon: RollbackOutlined,
   },
 ];
 
@@ -107,7 +114,7 @@ const Sider = ({ mobileOpen = false, onCloseMobile }) => {
               }}
             >
               <span className="menu-icon">
-                <FontAwesomeIcon icon={item.icon} />
+                <item.icon />
               </span>
               <span className="menu-text">{item.title}</span>
             </Link>

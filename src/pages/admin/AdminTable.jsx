@@ -13,7 +13,7 @@ import TableQrViewModal from "../../components/modal/admin/TableQrViewModal";
 import adminTableService from "../../services/admin/adminTableService";
 import tableService from "../../services/user/tableService";
 
-import "../../assets/styles/AdminPages.css";
+import "../../assets/styles/pages/AdminPages.css";
 
 const pageSize = 5;
 

@@ -7,7 +7,7 @@ import UserHeader from "../../components/user/UserHeader";
 import { getFAQ } from "../../services/userService";
 import supportService from "../../services/customer/supportService";
 import Footer from "../../layouts/Footer";
-import "../../assets/styles/Support.css";
+import "../../assets/styles/pages/Support.css";
 import AppPagination from "../../components/common/AppPagination";
 
 const Support = () => {

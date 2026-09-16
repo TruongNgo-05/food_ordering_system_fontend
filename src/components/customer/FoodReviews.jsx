@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 
 import { useAuth } from "../../hooks/useAuth";
 import { T } from "../../constants/customerTheme";
-import { SectionTitle } from "../../components/customer/SharedUI";
+import UserHeader from "../../components/user/UserHeader";
 
 import orderService from "../../services/customer/orderService";
 import reviewService from "../../services/customer/reviewService";
@@ -25,8 +25,6 @@ const FoodReviews = ({
   const [editingReviewId, setEditingReviewId] = useState(null);
   const [reviewSort, setReviewSort] = useState("newest");
 
-
-
   const fetchReviews = async () => {
     try {
       const res = await reviewService.getReviewByFood(itemId);
@@ -43,10 +41,7 @@ const FoodReviews = ({
     if (itemId) {
       fetchReviews();
     }
-
   }, [itemId]);
-
-
 
   const [reviewEligibility, setReviewEligibility] = useState({
     loading: false,
@@ -110,8 +105,6 @@ const FoodReviews = ({
     }
   }, [itemId, isLoggedIn]);
 
-  
-
   const { user } = useAuth();
 
   const currentUserName = useMemo(() => {
@@ -141,13 +134,9 @@ const FoodReviews = ({
     return false;
   };
 
-
-
   const ownReview = useMemo(() => {
     return reviews.find((review) => isOwnReview(review));
   }, [reviews, user]);
-
-
 
   const sortedReviews = useMemo(() => {
     const list = [...reviews];
@@ -163,8 +152,6 @@ const FoodReviews = ({
     return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }, [reviews, reviewSort]);
 
-
-
   const avgReview = useMemo(() => {
     if (!reviews.length) {
       return Number(fallbackRating || 0);
@@ -178,14 +165,9 @@ const FoodReviews = ({
     return Number((total / reviews.length).toFixed(1));
   }, [reviews, fallbackRating]);
 
-
-
   useEffect(() => {
     onStatsChange?.({ avgReview, count: reviews.length });
-   
   }, [avgReview, reviews.length]);
-
-
 
   const handleEditOwnReview = () => {
     if (!ownReview) {
@@ -202,8 +184,6 @@ const FoodReviews = ({
     setNewRating(5);
     setNewComment("");
   };
-
-
 
   const handleSubmitComment = async () => {
     if (!isLoggedIn) {
@@ -308,8 +288,6 @@ const FoodReviews = ({
     }
   };
 
- 
-
   return (
     <>
       <button
@@ -325,7 +303,10 @@ const FoodReviews = ({
 
       {showReviews && (
         <div className="fd-reviews-section">
-          <SectionTitle count={reviews.length}>Đánh giá & comment</SectionTitle>
+          <UserHeader
+            title="Đánh giá & comment"
+            description={`${reviews.length} đánh giá`}
+          />
 
           {/* WRITE REVIEW */}
 

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUp } from "@fortawesome/free-solid-svg-icons";
-import "../../assets/styles/CustomerHome.css";
+import { ArrowUpOutlined } from "@ant-design/icons";
+import "../../assets/styles/pages/CustomerHome.css";
 
 const BackToTopButton = ({
   threshold = 280,
@@ -29,7 +28,7 @@ const BackToTopButton = ({
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
     >
       <span className="customer-back-to-top-icon">
-        <FontAwesomeIcon icon={faArrowUp} />
+        <ArrowUpOutlined />
       </span>
       <span className="customer-back-to-top-text">{label}</span>
     </button>

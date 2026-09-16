@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Header from "./Header";
 import Sider from "./Sider";
-import "../../assets/styles/Layouts.css";
+import "../../assets/styles/layout/Layouts.css";
 import { Outlet } from "react-router-dom";
 const AdminLayouts = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

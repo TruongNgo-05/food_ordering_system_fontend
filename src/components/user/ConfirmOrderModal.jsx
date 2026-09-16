@@ -1,24 +1,17 @@
-
 import React, { useEffect, useState } from "react";
 import { Modal } from "antd";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faBagShopping,
-  faClock,
-  faXmark,
-  faCheck,
-} from "@fortawesome/free-solid-svg-icons";
+  CheckOutlined,
+  ClockCircleOutlined,
+  CloseOutlined,
+  ShoppingOutlined,
+} from "@ant-design/icons";
 
 import "../../assets/styles/ConfirmOrderModal.css";
 
 const COUNTDOWN_TIME = 5;
 
-const ConfirmOrderModal = ({
-  open,
-  loading = false,
-  onCancel,
-  onConfirm,
-}) => {
+const ConfirmOrderModal = ({ open, loading = false, onCancel, onConfirm }) => {
   const [countdown, setCountdown] = useState(COUNTDOWN_TIME);
 
   // Reset countdown mỗi lần mở modal
@@ -71,13 +64,11 @@ const ConfirmOrderModal = ({
       <div className="confirm-order">
         {/* ICON */}
         <div className="confirm-order-icon">
-          <FontAwesomeIcon icon={faBagShopping} />
+          <ShoppingOutlined />
         </div>
 
         {/* TITLE */}
-        <h2 className="confirm-order-title">
-          Xác nhận đặt hàng
-        </h2>
+        <h2 className="confirm-order-title">Xác nhận đặt hàng</h2>
 
         <p className="confirm-order-description">
           Bạn có chắc chắn muốn đặt đơn hàng này?
@@ -95,24 +86,19 @@ const ConfirmOrderModal = ({
             }}
           >
             <div className="confirm-countdown-inner">
-              <span className="confirm-countdown-number">
-                {countdown}
-              </span>
+              <span className="confirm-countdown-number">{countdown}</span>
 
-              <span className="confirm-countdown-text">
-                giây
-              </span>
+              <span className="confirm-countdown-text">giây</span>
             </div>
           </div>
         </div>
 
         {/* INFO */}
         <div className="confirm-order-notice">
-          <FontAwesomeIcon icon={faClock} />
+          <ClockCircleOutlined />
 
           <span>
-            Đơn hàng sẽ được đặt tự động sau{" "}
-            <strong>{countdown} giây</strong>
+            Đơn hàng sẽ được đặt tự động sau <strong>{countdown} giây</strong>
           </span>
         </div>
 
@@ -124,7 +110,7 @@ const ConfirmOrderModal = ({
             disabled={loading}
             onClick={onCancel}
           >
-            <FontAwesomeIcon icon={faXmark} />
+            <CloseOutlined />
             Hủy
           </button>
 
@@ -138,7 +124,7 @@ const ConfirmOrderModal = ({
               "Đang đặt..."
             ) : (
               <>
-                <FontAwesomeIcon icon={faCheck} />
+                <CheckOutlined />
                 Đặt ngay
               </>
             )}
@@ -150,4 +136,3 @@ const ConfirmOrderModal = ({
 };
 
 export default ConfirmOrderModal;
-

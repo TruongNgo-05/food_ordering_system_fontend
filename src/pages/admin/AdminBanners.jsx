@@ -7,7 +7,7 @@ import BannerTable from "../../components/admin/BannerTable";
 import BannerCreateModal from "../../components/modal/admin/BannerCreateModal";
 import BannerUpdateModal from "../../components/modal/admin/BannerUpdateModal";
 import bannerService from "../../services/admin/BannerService";
-import "../../assets/styles/AdminPages.css";
+import "../../assets/styles/pages/AdminPages.css";
 
 const pageSize = 5;
 

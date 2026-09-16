@@ -1,5 +1,4 @@
 import { Pagination } from "antd";
-import "../../assets/styles/AppPagination.css";
 
 export default function AppPagination({ page, size, total, onChange }) {
   return (
