@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "../../assets/styles/staff/TableRestaurant.css";
-import { Input, Select } from "antd";
+import { Input, Select, message } from "antd";
 import { getTableOrderDetails } from "../../data/detailOrderTable";
+import tablesStaffService from "../../services/staff/tablesStaffService";
+import orderStaffService from "../../services/staff/orderStaffService";
+import bookingStaffService from "../../services/staff/bookingStaffService";
 import StatsCards from "../../components/common/StatsCards";
 import UserHeader from "../../components/user/UserHeader";
 import StaffTableOrderModal from "../../components/modal/staff/StaffTableOrderModal";
@@ -15,7 +18,6 @@ import {
   QrcodeOutlined,
   DollarOutlined,
   SwapOutlined,
-  CalendarOutlined,
   PrinterOutlined,
   CheckOutlined,
   FireOutlined,
@@ -49,16 +51,39 @@ const getOffsetDate = (offsetDays) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+const getFutureBooking = (minutesFromNow) => {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() + minutesFromNow);
+  return {
+    bookingDate: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+    bookingTime: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+  };
+};
+
+const yellowReservation = getFutureBooking(120);
+const USE_STAFF_TABLE_MOCK =
+  import.meta.env.VITE_USE_STAFF_TABLE_MOCK === "true";
+
 export const MOCK_RESERVATIONS = [
+  {
+    id: "res-03",
+    tableId: "T-09",
+    tableName: "fd2",
+    customerName: "Nguyễn Minh Anh",
+    phone: "0901.234.567",
+    bookingDate: getTodayStr(),
+    bookingTime: "18:30",
+    note: "Khách đã đến, chờ nhân viên tiếp nhận",
+    status: "arrived_waiting",
+  },
   {
     id: "res-01",
     tableId: "T-04",
     tableName: "Bàn 04",
-    customerName: "Chị Hoàng Thu Thảo",
+    customerName: "Hoàng Thu Thảo",
     phone: "0912.345.678",
-    guestCount: 4,
     bookingDate: getTodayStr(),
-    bookingTime: "19:30",
+    bookingTime: "15:00",
     note: "Tiệc sinh nhật gia đình, yêu cầu nến và hoa tươi",
     status: "locked_holding",
   },
@@ -66,24 +91,10 @@ export const MOCK_RESERVATIONS = [
     id: "res-02",
     tableId: "T-08",
     tableName: "Bàn 08",
-    customerName: "Anh Trần Quốc Huy",
+    customerName: "Trần Quốc Huy",
     phone: "0988.777.666",
-    guestCount: 6,
-    bookingDate: getTodayStr(),
-    bookingTime: "21:30",
+    ...yellowReservation,
     note: "Tiếp khách đối tác kinh doanh",
-    status: "upcoming_waiting",
-  },
-  {
-    id: "res-03",
-    tableId: "T-01",
-    tableName: "Bàn 01",
-    customerName: "Nguyễn Văn Nam",
-    phone: "0903.111.222",
-    guestCount: 4,
-    bookingDate: getOffsetDate(1),
-    bookingTime: "19:00",
-    note: "ĐẶT NGÀY MAI: Bàn 01 hôm nay vẫn đón khách vãng lai bình thường",
     status: "upcoming_waiting",
   },
 ];
@@ -91,19 +102,18 @@ export const MOCK_RESERVATIONS = [
 export const MOCK_TABLES = [
   {
     id: "T-01",
-    name: "Bàn 01",
+    tableNumber: "Bàn 01",
     capacity: 4,
     status: "available",
     activeReservationId: "res-03",
   },
   {
     id: "T-02",
-    name: "Bàn 02",
+    tableNumber: "f02",
     capacity: 4,
     status: "occupied",
     currentSession: {
       startedAt: "18:15",
-      guestCount: 3,
       batches: [
         {
           id: "b-1",
@@ -140,22 +150,21 @@ export const MOCK_TABLES = [
       ],
     },
   },
-  { id: "T-03", name: "Bàn 03", capacity: 2, status: "available" },
+  { id: "T-03", tableNumber: "Bàn 03", capacity: 2, status: "available" },
   {
     id: "T-04",
-    name: "Bàn 04",
+    tableNumber: "Bàn 04",
     capacity: 4,
-    status: "reserved",
+    status: "available",
     activeReservationId: "res-01",
   },
   {
     id: "T-05",
-    name: "Bàn 05",
+    tableNumber: "Bàn 05",
     capacity: 6,
     status: "occupied",
     currentSession: {
       startedAt: "18:40",
-      guestCount: 5,
       batches: [
         {
           id: "b-5-1",
@@ -181,12 +190,11 @@ export const MOCK_TABLES = [
   },
   {
     id: "T-06",
-    name: "Bàn 06",
+    tableNumber: "Bàn 06",
     capacity: 4,
     status: "occupied",
     currentSession: {
       startedAt: "17:30",
-      guestCount: 4,
       batches: [
         {
           id: "b-6-1",
@@ -210,24 +218,68 @@ export const MOCK_TABLES = [
       ],
     },
   },
-  { id: "T-07", name: "Bàn 07", capacity: 4, status: "available" },
+  { id: "T-07", tableNumber: "Bàn 07", capacity: 4, status: "available" },
   {
     id: "T-08",
-    name: "Bàn 08",
+    tableNumber: "Bàn 08",
     capacity: 6,
     status: "available",
     activeReservationId: "res-02",
   },
-  { id: "T-09", name: "Bàn 09", capacity: 8, status: "available" },
-  { id: "T-10", name: "Bàn 10", capacity: 4, status: "available" },
-  { id: "T-11", name: "Bàn 11", capacity: 2, status: "available" },
-  { id: "T-12", name: "Bàn 12", capacity: 10, status: "available" },
-];
+  {
+    id: "T-09",
+    tableNumber: "Bàn 09",
+    capacity: 8,
+    status: "available",
+    activeReservationId: "res-03",
+  },
+  { id: "T-10", tableNumber: "Bàn 10", capacity: 4, status: "available" },
+  { id: "T-11", tableNumber: "Bàn 11", capacity: 2, status: "available" },
+  { id: "T-12", tableNumber: "Bàn 12", capacity: 10, status: "available" },
+].map((table) => ({
+  ...table,
+  name: table.tableNumber,
+}));
 
 export const formatVND = (num) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(
     num || 0,
   );
+
+const normalizeOrderBatches = (order) => {
+  const groups = order?.orderGroups || order?.groups;
+  if (Array.isArray(groups) && groups.length > 0) {
+    return groups.map((group, index) => ({
+      id: group.orderCode || `order-group-${index}`,
+      batchNumber: index + 1,
+      timestamp: group.createdAt || group.orderedAt || "",
+      items: (group.items || []).map((item, itemIndex) => ({
+        id: item.id || item.foodId || `order-item-${index}-${itemIndex}`,
+        name: item.foodName || item.name || "Món ăn",
+        price: Number(item.price || 0),
+        quantity: Number(item.quantity || 0),
+        status: item.status?.toLowerCase(),
+      })),
+    }));
+  }
+
+  if (!Array.isArray(order?.items) || order.items.length === 0) return [];
+
+  return [
+    {
+      id: order.orderCode || order.orderId || "order-items",
+      batchNumber: 1,
+      timestamp: order.createdAt || order.orderedAt || "",
+      items: order.items.map((item, index) => ({
+        id: item.id || item.foodId || `order-item-${index}`,
+        name: item.foodName || item.name || "Món ăn",
+        price: Number(item.price || 0),
+        quantity: Number(item.quantity || 0),
+        status: item.status?.toLowerCase(),
+      })),
+    },
+  ];
+};
 
 const formatCashInput = (value) => {
   const digits = String(value).replace(/\D/g, "");
@@ -241,6 +293,8 @@ const formatCashInput = (value) => {
 export default function StaffTableRestaurant() {
   const [tables, setTables] = useState(MOCK_TABLES);
   const [reservations, setReservations] = useState(MOCK_RESERVATIONS);
+  const [confirmedReservations, setConfirmedReservations] =
+    useState(MOCK_RESERVATIONS);
   const [tableOrderVersion, setTableOrderVersion] = useState(0);
 
   const [statusFilter, setStatusFilter] = useState("all");
@@ -254,14 +308,166 @@ export default function StaffTableRestaurant() {
   const [showItemsModal, setShowItemsModal] = useState(false);
   const [showBillModal, setShowBillModal] = useState(false);
   const [showReservationModal, setShowReservationModal] = useState(false);
+  const [tableOrderDetail, setTableOrderDetail] = useState(null);
+  const [loadingTableOrderDetail, setLoadingTableOrderDetail] = useState(false);
   const [currentBillData, setCurrentBillData] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState("sepay");
   const [cashReceived, setCashReceived] = useState("");
   const [moveTargetTableId, setMoveTargetTableId] = useState("");
 
-  // Sắp xếp lịch hẹn theo thời gian
-  const [resDateFilter] = useState("all");
-  const [resSortOrder, setResSortOrder] = useState("asc");
+  const [resDateFilter, setResDateFilter] = useState("all");
+
+  const loadTablesFromApi = useCallback(async () => {
+    if (USE_STAFF_TABLE_MOCK) return;
+
+    const [tableResult, reservationResult] = await Promise.allSettled([
+      tablesStaffService.getAllTableStaff(),
+      bookingStaffService.getAllBooking({
+        page: 0,
+        size: 100,
+        status: "CONFIRMED",
+      }),
+    ]);
+
+    if (tableResult.status === "fulfilled") {
+      const apiTables = tableResult.value?.data?.data || [];
+
+      setTables(
+        apiTables.map((table) => {
+          const tableId = String(table.id);
+          const tableNumber = String(table.tableNumber ?? tableId);
+          const reservation = table.reservationId
+            ? {
+                id: String(table.reservationId),
+                tableId,
+                tableName: tableNumber.startsWith("Bàn")
+                  ? tableNumber
+                  : `Bàn ${tableNumber}`,
+                customerName: table.customerName,
+                phone: table.customerPhone,
+                bookingDate: table.reservationTime?.slice(0, 10),
+                bookingTime: table.reservationTime?.slice(11, 16),
+                note: "",
+                status: table.reservationStatus?.toLowerCase(),
+              }
+            : null;
+
+          return {
+            id: tableId,
+            tableNumber,
+            name: tableNumber.startsWith("Bàn")
+              ? tableNumber
+              : `Bàn ${tableNumber}`,
+            capacity: Number(table.capacity || 0),
+            status: table.status || "available",
+            activeReservationId: reservation?.id || null,
+            apiReservation: reservation,
+            apiOrderId: table.orderId,
+            apiTotalPrice: table.totalPrice,
+          };
+        }),
+      );
+
+      setReservations(
+        apiTables
+          .filter((table) => table.reservationId)
+          .map((table) => ({
+            id: String(table.reservationId),
+            tableId: String(table.id),
+            tableName: table.tableNumber?.startsWith("Bàn")
+              ? table.tableNumber
+              : `Bàn ${table.tableNumber}`,
+            customerName: table.customerName,
+            phone: table.customerPhone,
+            bookingDate: table.reservationTime?.slice(0, 10),
+            bookingTime: table.reservationTime?.slice(11, 16),
+            note: "",
+            status: table.reservationStatus?.toLowerCase(),
+          })),
+      );
+    } else {
+      message.error(
+        tableResult.reason?.response?.data?.message ||
+          "Không tải được sơ đồ bàn",
+      );
+    }
+
+    if (reservationResult.status === "fulfilled") {
+      const reservationPayload = reservationResult.value?.data;
+      const confirmedReservationsData =
+        reservationPayload?.data?.content ||
+        reservationPayload?.content ||
+        (Array.isArray(reservationPayload?.data)
+          ? reservationPayload.data
+          : []);
+
+      setConfirmedReservations(
+        confirmedReservationsData.map((reservation) => ({
+          id: String(reservation.id),
+          tableName: reservation.tableNumber?.startsWith("Bàn")
+            ? reservation.tableNumber
+            : `Bàn ${reservation.tableNumber}`,
+          customerName: reservation.customerName,
+          phone: reservation.customerPhone,
+          bookingDate: reservation.reservationTime?.slice(0, 10),
+          bookingTime: reservation.reservationTime?.slice(11, 16),
+          note: "",
+          status: reservation.status?.toLowerCase(),
+        })),
+      );
+    } else {
+      message.error(
+        reservationResult.reason?.response?.data?.message ||
+          "Không tải được danh sách đặt bàn đã xác nhận",
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      void loadTablesFromApi();
+    }, 0);
+
+    return () => window.clearTimeout(timerId);
+  }, [loadTablesFromApi]);
+
+  useEffect(() => {
+    if (!showItemsModal || !selectedTable?.apiOrderId) {
+      setTableOrderDetail(null);
+      return;
+    }
+
+    let active = true;
+    const loadTableOrderDetail = async () => {
+      try {
+        setLoadingTableOrderDetail(true);
+        const response = await orderStaffService.getOrderDetail(
+          selectedTable.apiOrderId,
+        );
+        const order = response?.data?.data || response?.data || {};
+        if (active) {
+          setTableOrderDetail({
+            tableId: selectedTable.id,
+            batches: normalizeOrderBatches(order),
+          });
+        }
+      } catch (error) {
+        if (active) {
+          setTableOrderDetail(null);
+          message.error(
+            error?.response?.data?.message || "Không tải được món đã gọi",
+          );
+        }
+      } finally {
+        if (active) setLoadingTableOrderDetail(false);
+      }
+    };
+
+    void loadTableOrderDetail();
+    return () => {
+      active = false;
+    };
+  }, [selectedTable, showItemsModal]);
 
   useEffect(() => {
     const refreshTableOrders = () =>
@@ -311,7 +517,39 @@ export default function StaffTableRestaurant() {
     }, 0);
   };
 
-  const handleSeatCustomer = (tableId, guestCount = 2) => {
+  const handleSeatCustomer = async (tableId) => {
+    if (USE_STAFF_TABLE_MOCK) {
+      setTables((currentTables) =>
+        currentTables.map((table) =>
+          table.id === tableId
+            ? {
+                ...table,
+                status: "occupied",
+                activeReservationId: null,
+                currentSession: {
+                  startedAt: new Date().toLocaleTimeString("vi-VN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                  batches: [],
+                },
+              }
+            : table,
+        ),
+      );
+      message.success("Đã mở bàn (mock)");
+      return;
+    }
+
+    try {
+      await tablesStaffService.receiveCustomer(tableId);
+      await loadTablesFromApi();
+      message.success("Đã mở bàn");
+    } catch (error) {
+      message.error(error?.response?.data?.message || "Không thể mở bàn");
+    }
+    return;
+    /*
     setTables((prev) =>
       prev.map((t) => {
         if (t.id === tableId) {
@@ -323,7 +561,6 @@ export default function StaffTableRestaurant() {
                 hour: "2-digit",
                 minute: "2-digit",
               }),
-              guestCount,
               batches: [
                 {
                   id: `batch-${Date.now()}-1`,
@@ -340,10 +577,51 @@ export default function StaffTableRestaurant() {
         }
         return t;
       }),
-    );
+    ); */
   };
 
-  const handleCheckinReservation = (res) => {
+  const handleCheckinReservation = async (res) => {
+    if (USE_STAFF_TABLE_MOCK) {
+      setTables((currentTables) =>
+        currentTables.map((table) =>
+          table.id === res.tableId
+            ? {
+                ...table,
+                status: "occupied",
+                activeReservationId: null,
+                currentSession: {
+                  startedAt: new Date().toLocaleTimeString("vi-VN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                  batches: [],
+                },
+              }
+            : table,
+        ),
+      );
+      setReservations((currentReservations) =>
+        currentReservations.map((reservation) =>
+          reservation.id === res.id
+            ? { ...reservation, status: "checked_in" }
+            : reservation,
+        ),
+      );
+      message.success("Đã tiếp nhận khách (mock)");
+      return;
+    }
+
+    try {
+      await tablesStaffService.checkInReservation(res.id);
+      await loadTablesFromApi();
+      message.success("Đã tiếp nhận khách");
+    } catch (error) {
+      message.error(
+        error?.response?.data?.message || "Không thể tiếp nhận khách",
+      );
+    }
+    return;
+    /*
     setReservations((prev) =>
       prev.map((r) => (r.id === res.id ? { ...r, status: "checked_in" } : r)),
     );
@@ -376,7 +654,7 @@ export default function StaffTableRestaurant() {
         }
         return t;
       }),
-    );
+    ); */
   };
 
   const openMoveTableModal = (table) => {
@@ -423,7 +701,18 @@ export default function StaffTableRestaurant() {
     setShowPaymentModal(true);
   };
 
-  const handleCompletePayment = (table, method) => {
+  const handleCompletePayment = async (table, method) => {
+    try {
+      await tablesStaffService.checkoutTable(table.id);
+      await loadTablesFromApi();
+      message.success("Thanh toán bàn thành công");
+    } catch (error) {
+      message.error(
+        error?.response?.data?.message || "Không thể thanh toán bàn",
+      );
+      return;
+    }
+
     const total = getSessionTotal(table.currentSession);
     const billData = {
       billNo: `HD-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -467,34 +756,6 @@ export default function StaffTableRestaurant() {
     handleCompletePayment(
       selectedTable,
       paymentMethod === "sepay" ? "SePay" : "Tiền mặt",
-    );
-  };
-
-  const handleAddBatchItems = (tableId, items) => {
-    setTables((prev) =>
-      prev.map((t) => {
-        if (t.id === tableId && t.currentSession) {
-          const nextBatchNumber = (t.currentSession.batches?.length || 0) + 1;
-          const newBatch = {
-            id: `batch-${Date.now()}`,
-            batchNumber: nextBatchNumber,
-            timestamp: new Date().toLocaleTimeString("vi-VN", {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-            items: items.map((item) => ({ ...item, status: "cooking" })),
-          };
-          return {
-            ...t,
-            status: "occupied",
-            currentSession: {
-              ...t.currentSession,
-              batches: [...(t.currentSession.batches || []), newBatch],
-            },
-          };
-        }
-        return t;
-      }),
     );
   };
 
@@ -546,21 +807,32 @@ export default function StaffTableRestaurant() {
     });
   };
 
-  const sortedReservations = [...reservations]
-    .filter((r) => {
-      if (resDateFilter === "today" && r.bookingDate !== getTodayStr())
-        return false;
-      if (resDateFilter === "tomorrow" && r.bookingDate !== getOffsetDate(1))
-        return false;
-      return true;
-    })
-    .sort((a, b) => {
-      const dtA = `${a.bookingDate}T${a.bookingTime}`;
-      const dtB = `${b.bookingDate}T${b.bookingTime}`;
-      return resSortOrder === "asc"
-        ? dtA.localeCompare(dtB)
-        : dtB.localeCompare(dtA);
-    });
+  const reservationDateLabel =
+    resDateFilter === "today"
+      ? "Hôm Nay"
+      : resDateFilter === "tomorrow"
+        ? "Ngày Mai"
+        : "Tất Cả";
+
+  const sortedReservations = confirmedReservations.filter((r) => {
+    if (resDateFilter === "today" && r.bookingDate !== getTodayStr())
+      return false;
+    if (resDateFilter === "tomorrow" && r.bookingDate !== getOffsetDate(1))
+      return false;
+    return true;
+  });
+
+  const getReservationSoonStatus = (res) => {
+    if (!res?.bookingDate || !res?.bookingTime) return false;
+
+    const bookingDateTime = new Date(
+      `${res.bookingDate}T${res.bookingTime}:00`,
+    );
+    const now = new Date();
+    const diffMinutes = (bookingDateTime - now) / 60000;
+
+    return diffMinutes > 0 && diffMinutes <= 180;
+  };
 
   const filteredTables = tables.filter((t) => {
     if (statusFilter !== "all" && t.status !== statusFilter) return false;
@@ -643,11 +915,13 @@ export default function StaffTableRestaurant() {
             const resInfo = reservations.find(
               (r) => r.id === table.activeReservationId,
             );
+            const isBookingSoon = getReservationSoonStatus(resInfo);
+            const isOpenTable = isAvailable || isReserved;
 
             return (
               <div
                 key={table.id}
-                className={`str-table-card ${table.status}`}
+                className={`str-table-card ${isBookingSoon ? "reserved" : isOpenTable ? "available" : table.status}`}
                 onClick={() => {
                   if (isOccupied) {
                     setSelectedTable(table);
@@ -658,18 +932,41 @@ export default function StaffTableRestaurant() {
               >
                 <div>
                   <div className="str-table-card-top">
-                    <span className="str-table-name">{table.name}</span>
+                    <span className="str-table-name">
+                      {table.tableNumber || table.name}
+                    </span>
                     <span className="str-table-cap">
                       {table.capacity} khách
                     </span>
                   </div>
 
                   <div className="str-table-body">
-                    {isAvailable && (
-                      <span className="str-table-badge str-badge-green">
-                        <UnlockOutlined style={{ marginRight: "4px" }} /> Bàn
-                        Trống
-                      </span>
+                    {(isOpenTable || isBookingSoon) && (
+                      <>
+                        <span
+                          className={`str-table-badge ${isBookingSoon ? "str-badge-yellow" : "str-badge-green"}`}
+                        >
+                          {isBookingSoon ? (
+                            <LockOutlined style={{ marginRight: "4px" }} />
+                          ) : (
+                            <UnlockOutlined style={{ marginRight: "4px" }} />
+                          )}
+                          {isBookingSoon ? "Khóa 3h" : "Bàn Trống"}
+                        </span>
+                        {resInfo && (
+                          <div
+                            style={{
+                              fontSize: "11px",
+                              marginTop: "6px",
+                              fontWeight: "bold",
+                              color: isBookingSoon ? "#92400e" : "#166534",
+                            }}
+                          >
+                            Khách đã đặt bàn lúc {resInfo.bookingTime} ·{" "}
+                            {resInfo.customerName} · {resInfo.phone}
+                          </div>
+                        )}
+                      </>
                     )}
 
                     {isOccupied && (
@@ -736,14 +1033,22 @@ export default function StaffTableRestaurant() {
                 </div>
 
                 <div className="str-table-actions">
-                  {isAvailable && (
+                  {(isOpenTable || isBookingSoon) && (
                     <button
-                      onClick={() =>
-                        handleSeatCustomer(table.id, table.capacity)
-                      }
-                      className="str-btn-card str-btn-green"
+                      onClick={(event) => {
+                        event.stopPropagation();
+
+                        if (isBookingSoon && resInfo) {
+                          handleCheckinReservation(resInfo);
+                          return;
+                        }
+
+                        handleSeatCustomer(table.id, table.capacity);
+                      }}
+                      className={`str-btn-card ${isBookingSoon ? "str-btn-yellow" : "str-btn-green"}`}
                     >
-                      <PlusOutlined /> Mở Bàn
+                      {isBookingSoon ? <CheckOutlined /> : <PlusOutlined />}
+                      {isBookingSoon ? "Khách đã đến" : "Mở Bàn"}
                     </button>
                   )}
 
@@ -790,37 +1095,58 @@ export default function StaffTableRestaurant() {
         <div className="str-section-header">
           <div>
             <h2 className="str-section-title" style={{ fontSize: "15px" }}>
-              <CalendarOutlined style={{ color: "#2563eb" }} /> DANH SÁCH BÀN ĐÃ
-              ĐẶT (SẮP XẾP THEO THỜI GIAN)
+              DANH SÁCH ĐẶT BÀN ĐÃ ĐƯỢC XÁC NHẬN ({reservationDateLabel})
             </h2>
             <p
               style={{ margin: "4px 0 0", fontSize: "12px", color: "#78716c" }}
             >
-              Tự động xếp theo ngày &amp; giờ hẹn • Khóa trước 3 tiếng &amp; tự
-              hủy trễ 30 phút
+              Dữ liệu lấy từ Quản lý đặt bàn • Sắp xếp theo ngày &amp; giờ hẹn
             </p>
           </div>
 
-          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            <button
-              onClick={() =>
-                setResSortOrder(resSortOrder === "asc" ? "desc" : "asc")
-              }
-              className="str-btn-primary"
+          <div
+            style={{
+              display: "flex",
+              gap: "8px",
+              alignItems: "center",
+              flexWrap: "wrap",
+            }}
+          >
+            <div
               style={{
+                display: "flex",
+                gap: "6px",
+                padding: "4px",
                 background: "#f5f5f4",
-                color: "#292524",
+                borderRadius: "8px",
                 border: "1px solid #d6d3d1",
               }}
             >
-              <SwapOutlined />
-              <span>
-                Thời gian:{" "}
-                {resSortOrder === "asc"
-                  ? "Sớm nhất (Tăng)"
-                  : "Muộn nhất (Giảm)"}
-              </span>
-            </button>
+              {[
+                { label: "Tất cả", value: "all" },
+                { label: "Hôm nay", value: "today" },
+                { label: "Ngày mai", value: "tomorrow" },
+              ].map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => setResDateFilter(option.value)}
+                  className="str-btn-card"
+                  style={{
+                    padding: "6px 10px",
+                    minWidth: "82px",
+                    background:
+                      resDateFilter === option.value ? "#d4af37" : "#fff",
+                    color: resDateFilter === option.value ? "#fff" : "#292524",
+                    border:
+                      resDateFilter === option.value
+                        ? "1px solid #d4af37"
+                        : "1px solid #d6d3d1",
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -831,7 +1157,7 @@ export default function StaffTableRestaurant() {
                 <th>BÀN</th>
                 <th>NGƯỜI ĐẶT &amp; SĐT</th>
                 <th>GIỜ &amp; NGÀY HẸN</th>
-                <th>TRẠNG THÁI KHÓA 3H</th>
+                <th>TRẠNG THÁI</th>
                 <th>GHI CHÚ</th>
               </tr>
             </thead>
@@ -839,7 +1165,7 @@ export default function StaffTableRestaurant() {
               {sortedReservations.map((res) => (
                 <tr key={res.id}>
                   <td>
-                    <b>{res.tableName}</b> ({res.guestCount} khách)
+                    <b>{res.tableName}</b>
                   </td>
                   <td>
                     <div>
@@ -922,196 +1248,118 @@ export default function StaffTableRestaurant() {
             </div>
 
             <div style={{ maxHeight: "420px", overflowY: "auto" }}>
-              {(selectedTable.currentSession?.batches || []).map((batch) => (
-                <div
-                  key={batch.id}
-                  style={{
-                    borderTop: "1px solid var(--border)",
-                    paddingTop: "10px",
-                    marginTop: "10px",
-                  }}
-                >
+              {loadingTableOrderDetail ? (
+                <div style={{ padding: "24px 0", textAlign: "center" }}>
+                  Đang tải món đã gọi...
+                </div>
+              ) : (
+                (tableOrderDetail?.tableId === selectedTable.id
+                  ? tableOrderDetail.batches
+                  : selectedTable.currentSession?.batches || []
+                ).map((batch) => (
                   <div
+                    key={batch.id}
                     style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      fontSize: "12px",
-                      fontWeight: 800,
+                      borderTop: "1px solid var(--border)",
+                      paddingTop: "10px",
+                      marginTop: "10px",
                     }}
                   >
-                    <span>Lần gọi {batch.batchNumber}</span>
-                    <span>{batch.timestamp}</span>
-                  </div>
-
-                  {batch.items?.length ? (
-                    batch.items.map((item) => {
-                      const isServed = item.status === "served";
-
-                      return (
-                        <div
-                          key={item.id}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: "10px",
-                            padding: "9px 0",
-                            borderBottom: "1px solid #f5f5f4",
-                          }}
-                        >
-                          <div style={{ minWidth: 0 }}>
-                            <div
-                              style={{
-                                fontSize: "12px",
-                                fontWeight: 700,
-                              }}
-                            >
-                              {item.name} x{item.quantity}
-                            </div>
-                            <div
-                              style={{
-                                color: "#78716c",
-                                fontSize: "11px",
-                                marginTop: "2px",
-                              }}
-                            >
-                              {formatVND(item.price * item.quantity)}
-                            </div>
-                          </div>
-                          <button
-                            onClick={() =>
-                              !isServed &&
-                              handleMarkItemServed(
-                                selectedTable.id,
-                                batch.id,
-                                item.id,
-                              )
-                            }
-                            disabled={isServed}
-                            className={`str-btn-card ${
-                              isServed ? "str-btn-green" : "str-btn-outline"
-                            }`}
-                            style={{
-                              width: "auto",
-                              minWidth: "105px",
-                              padding: "6px 8px",
-                              cursor: isServed ? "default" : "pointer",
-                            }}
-                          >
-                            <FireOutlined />
-                            {isServed ? "Đã ra món" : "Đang nấu"}
-                          </button>
-                        </div>
-                      );
-                    })
-                  ) : (
                     <div
                       style={{
-                        color: "var(--muted)",
-                        fontSize: "11px",
-                        padding: "10px 0",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        fontSize: "12px",
+                        fontWeight: 800,
                       }}
                     >
-                      Chưa có món trong lần gọi này
+                      <span>Lần gọi {batch.batchNumber}</span>
+                      <span>{batch.timestamp}</span>
                     </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
-      {/* MODAL THÊM MÓN */}
-      {false && showOrderModal && selectedTable && (
-        <div className="str-modal-overlay">
-          <div className="str-modal-card">
-            <div className="str-modal-header">
-              <h3 className="str-modal-title">
-                Thêm món: {selectedTable.name}
-              </h3>
-              <button
-                onClick={() => setShowOrderModal(false)}
-                className="str-btn-close"
-              >
-                <CloseOutlined />
-              </button>
-            </div>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 180px",
-                gap: "8px",
-                marginBottom: "10px",
-              }}
-            >
-              <Input.Search
-                placeholder="Tìm món ăn..."
-                value={menuSearch}
-                onChange={(event) => setMenuSearch(event.target.value)}
-                allowClear
-              />
-              <Select
-                value={selectedCategory}
-                onChange={setSelectedCategory}
-                style={{ width: "100%" }}
-                options={[
-                  { value: "all", label: "Tất cả danh mục" },
-                  ...menuCategories.map((category) => ({
-                    value: String(category.id),
-                    label: category.name,
-                  })),
-                ]}
-              />
-            </div>
+                    {batch.items?.length ? (
+                      batch.items.map((item) => {
+                        const isServed = item.status === "served";
 
-            <Spin spinning={menuLoading}>
-              <div style={{ maxHeight: "300px", overflowY: "auto" }}>
-                {filteredMenuItems.map((item) => (
-                  <div
-                    key={item.id}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      padding: "8px 0",
-                      borderBottom: "1px solid #f5f5f4",
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontWeight: "bold", fontSize: "12px" }}>
-                        {item.name}
-                      </div>
+                        return (
+                          <div
+                            key={item.id}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              gap: "10px",
+                              padding: "9px 0",
+                              borderBottom: "1px solid #f5f5f4",
+                            }}
+                          >
+                            <div style={{ minWidth: 0 }}>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  fontWeight: 700,
+                                }}
+                              >
+                                {item.name} x{item.quantity}
+                              </div>
+                              <div
+                                style={{
+                                  color: "#78716c",
+                                  fontSize: "11px",
+                                  marginTop: "2px",
+                                }}
+                              >
+                                {formatVND(item.price * item.quantity)}
+                              </div>
+                            </div>
+                            <button
+                              onClick={() =>
+                                !isServed &&
+                                handleMarkItemServed(
+                                  selectedTable.id,
+                                  batch.id,
+                                  item.id,
+                                )
+                              }
+                              disabled={isServed}
+                              className={`str-btn-card ${
+                                isServed ? "str-btn-green" : "str-btn-outline"
+                              }`}
+                              style={{
+                                width: "auto",
+                                minWidth: "105px",
+                                padding: "6px 8px",
+                                cursor: isServed ? "default" : "pointer",
+                              }}
+                            >
+                              <FireOutlined />
+                              {isServed ? "Đã ra món" : "Đang nấu"}
+                            </button>
+                          </div>
+                        );
+                      })
+                    ) : (
                       <div
                         style={{
-                          color: "#d97706",
-                          fontWeight: "bold",
+                          color: "var(--muted)",
                           fontSize: "11px",
+                          padding: "10px 0",
                         }}
                       >
-                        {formatVND(item.price || item.priceValue)}
+                        Chưa có món trong lần gọi này
                       </div>
-                    </div>
-                    <button
-                      onClick={() => {
-                        handleAddBatchItems(selectedTable.id, [
-                          { ...item, quantity: 1 },
-                        ]);
-                        setShowOrderModal(false);
-                      }}
-                      className="str-btn-primary"
-                      style={{ padding: "4px 10px" }}
-                    >
-                      + Thêm
-                    </button>
+                    )}
                   </div>
-                ))}
-                {!menuLoading && filteredMenuItems.length === 0 && (
-                  <div style={{ padding: "20px", textAlign: "center" }}>
-                    Không có món phù hợp
+                ))
+              )}
+              {!loadingTableOrderDetail &&
+                tableOrderDetail?.tableId === selectedTable.id &&
+                tableOrderDetail.batches.length === 0 && (
+                  <div style={{ padding: "24px 0", textAlign: "center" }}>
+                    Chưa có món nào được gọi.
                   </div>
                 )}
-              </div>
-            </Spin>
+            </div>
           </div>
         </div>
       )}
@@ -1119,7 +1367,10 @@ export default function StaffTableRestaurant() {
       <StaffTableOrderModal
         open={showOrderModal}
         table={
-          selectedTable && { ...selectedTable, tableNumber: selectedTable.id }
+          selectedTable && {
+            ...selectedTable,
+            tableNumber: selectedTable.tableNumber || selectedTable.id,
+          }
         }
         onClose={() => setShowOrderModal(false)}
       />

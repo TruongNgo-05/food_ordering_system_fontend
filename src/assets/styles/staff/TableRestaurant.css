@@ -421,3 +421,160 @@
   border-top: 1px dashed #d6d3d1;
   margin: 10px 0;
 }
+
+/* Modal gọi món thủ công */
+.staff-order-modal__toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.staff-order-modal__toolbar .ant-input-search {
+  width: 100%;
+}
+
+.staff-order-modal__note {
+  display: block;
+  margin-top: 16px;
+  resize: vertical;
+}
+
+.staff-order-modal__categories {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  scrollbar-width: thin;
+}
+
+.staff-order-modal__categories .ant-btn {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: #57534e;
+  border-color: #e7e5e4;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.staff-order-modal__categories .ant-btn:hover,
+.staff-order-modal__categories .ant-btn-primary {
+  color: #fff;
+  background: var(--gold, #d4af37);
+  border-color: var(--gold, #d4af37);
+}
+
+.staff-order-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-height: 390px;
+  overflow-y: auto;
+  padding: 2px 4px 4px 0;
+}
+
+.staff-order-modal__food {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 10px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.staff-order-modal__food:hover {
+  border-color: var(--gold, #d4af37);
+  box-shadow: 0 4px 12px rgba(180, 140, 30, 0.12);
+  transform: translateY(-1px);
+}
+
+.staff-order-modal__food-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.staff-order-modal__food-info strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #292524;
+  font-size: 12px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.staff-order-modal__food-info > span {
+  color: #a16207;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.staff-order-modal__quantity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.staff-order-modal__quantity .ant-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-color: #d6d3d1;
+  border-radius: 6px;
+  font-weight: 800;
+}
+
+.staff-order-modal__quantity b {
+  min-width: 18px;
+  color: #292524;
+  text-align: center;
+  font-size: 12px;
+}
+
+.staff-order-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e7e5e4;
+}
+
+.staff-order-modal__footer strong {
+  color: #292524;
+  font-size: 14px;
+}
+
+.staff-order-modal__footer .ant-btn-primary {
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--gold, #d4af37);
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .staff-order-modal__grid {
+    grid-template-columns: 1fr;
+    max-height: 360px;
+  }
+
+  .staff-order-modal__footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

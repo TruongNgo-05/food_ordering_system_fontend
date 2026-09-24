@@ -18,20 +18,23 @@ const StaffTableOrderModal = ({ open, table, onClose }) => {
   const [categories, setCategories] = useState([]);
   const [activeCategory, setActiveCategory] = useState(0);
   const [search, setSearch] = useState("");
+  const [orderNote, setOrderNote] = useState("");
   const [qtyMap, setQtyMap] = useState({});
   const [loading, setLoading] = useState(false);
   const [ordering, setOrdering] = useState(false);
+  const tableNumber = table?.tableNumber || table?.id;
 
   useEffect(() => {
-    if (!open || !table) return;
+    if (!open || !tableNumber) return;
 
-    const loadData = async () => {
+    const loadMenu = async () => {
       try {
         setLoading(true);
         const [menuResponse, categoryResponse] = await Promise.all([
-          tableService.menuTable({ table: table.tableNumber }),
+          tableService.menuTable({ table: tableNumber }),
           getCategories(),
         ]);
+
         setFoods(menuResponse.data?.foods || []);
         setCategories([
           { id: 0, name: "Tất cả" },
@@ -39,16 +42,21 @@ const StaffTableOrderModal = ({ open, table, onClose }) => {
         ]);
         setQtyMap({});
         setSearch("");
+        setOrderNote("");
         setActiveCategory(0);
       } catch (error) {
-        message.error(error?.response?.data?.message || "Không tải được thực đơn");
+        setFoods([]);
+        setCategories([{ id: 0, name: "Tất cả" }]);
+        message.error(
+          error?.response?.data?.message || "Không tải được thực đơn",
+        );
       } finally {
         setLoading(false);
       }
     };
 
-    loadData();
-  }, [open, table]);
+    loadMenu();
+  }, [open, tableNumber]);
 
   const filteredFoods = useMemo(() => {
     const keyword = normalizeText(search);
@@ -58,7 +66,7 @@ const StaffTableOrderModal = ({ open, table, onClose }) => {
       const categoryId = food.categoryId ?? food.category_id;
       return (
         (!keyword || name.includes(keyword)) &&
-        (activeCategory === 0 || categoryId === activeCategory)
+        (activeCategory === 0 || String(categoryId) === String(activeCategory))
       );
     });
   }, [foods, search, activeCategory]);
@@ -77,7 +85,7 @@ const StaffTableOrderModal = ({ open, table, onClose }) => {
   };
 
   const submitOrder = async () => {
-    if (!table || selectedItems.length === 0) {
+    if (!tableNumber || selectedItems.length === 0) {
       message.warning("Vui lòng chọn ít nhất một món");
       return;
     }
@@ -85,10 +93,8 @@ const StaffTableOrderModal = ({ open, table, onClose }) => {
     try {
       setOrdering(true);
       const response = await tableService.orderTable({
-        tableNumber: table.tableNumber,
-        customerName: "",
-        customerPhone: "",
-        note: "Nhân viên gọi món thủ công",
+        tableNumber,
+        note: orderNote.trim(),
         items: selectedItems.map((food) => ({
           foodId: food.id,
           quantity: qtyMap[food.id],
@@ -102,8 +108,8 @@ const StaffTableOrderModal = ({ open, table, onClose }) => {
         orderData.orderId ||
         orderData.order_id;
 
-      addTableOrderCode(table.tableNumber, orderCode);
-      message.success(`Đã gọi món cho ${table.tableNumber}`);
+      if (orderCode) addTableOrderCode(tableNumber, orderCode);
+      message.success("Đã gọi món");
       onClose(true);
     } catch (error) {
       message.error(error?.response?.data?.message || "Không thể gọi món");
@@ -148,16 +154,29 @@ const StaffTableOrderModal = ({ open, table, onClose }) => {
           ) : (
             filteredFoods.map((food) => (
               <div className="staff-order-modal__food" key={food.id}>
-                <FoodImage src={food.image} size={72} radius={8} textSize={24} />
+                <FoodImage
+                  src={food.image}
+                  size={72}
+                  radius={8}
+                  textSize={24}
+                />
                 <div className="staff-order-modal__food-info">
                   <strong>{food.name || food.foodName}</strong>
-                  <span>{Number(food.price || 0).toLocaleString("vi-VN")}đ</span>
+                  <span>
+                    {Number(food.price || 0).toLocaleString("vi-VN")}đ
+                  </span>
                   <div className="staff-order-modal__quantity">
-                    <Button size="small" onClick={() => updateQuantity(food.id, -1)}>
+                    <Button
+                      size="small"
+                      onClick={() => updateQuantity(food.id, -1)}
+                    >
                       −
                     </Button>
                     <b>{qtyMap[food.id] || 0}</b>
-                    <Button size="small" onClick={() => updateQuantity(food.id, 1)}>
+                    <Button
+                      size="small"
+                      onClick={() => updateQuantity(food.id, 1)}
+                    >
                       +
                     </Button>
                   </div>
@@ -167,6 +186,16 @@ const StaffTableOrderModal = ({ open, table, onClose }) => {
           )}
         </div>
       </Spin>
+
+      <Input.TextArea
+        className="staff-order-modal__note"
+        rows={2}
+        maxLength={200}
+        showCount
+        placeholder="Ghi chú gọi món (không bắt buộc)..."
+        value={orderNote}
+        onChange={(event) => setOrderNote(event.target.value)}
+      />
 
       <div className="staff-order-modal__footer">
         <strong>Tạm tính: {total.toLocaleString("vi-VN")}đ</strong>

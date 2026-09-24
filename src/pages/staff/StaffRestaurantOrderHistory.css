@@ -9,35 +9,13 @@
   box-sizing: border-box;
 }
 
-.sroh-tab-btn {
-  display: inline-flex;
-  background-color: var(--bg);
-  color: var(--text);
-  padding: 8px 16px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: bold;
-  border: 1px solid var(--border, #e2e8f0);
-  background: var(--surface, #ffffff);
-  color: var(--text, #0f172a);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-/* 2 Cột Split Layout */
 .sroh-split-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  background: var(--surface, #ffffff);
+  display: block;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: transparent;
 }
-
-@media (min-width: 1024px) {
-  .sroh-split-layout {
-    grid-template-columns: 1.1fr 0.9fr;
-  }
-}
-
-/* Bộ lọc & tìm kiếm */
 .sroh-filter-bar {
   background: var(--surface, #ffffff);
   border: 1px solid var(--border, #e2e8f0);
@@ -49,54 +27,12 @@
   gap: 10px;
 }
 
-.sroh-filter-bar .customer-search {
-  flex: 1;
-  margin-bottom: 0;
-}
-
 @media (min-width: 640px) {
   .sroh-filter-bar {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
   }
-}
-
-.sroh-method-pills {
-  display: flex;
-  gap: 4px;
-}
-
-.sroh-filter-bar
-  .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled),
-.sroh-filter-bar
-  .ant-radio-button-wrapper-checked:not(
-    .ant-radio-button-wrapper-disabled
-  ):hover {
-  background: var(--gold, #d4af37);
-  border-color: var(--gold, #d4af37);
-  color: #fff;
-}
-
-.sroh-filter-bar .ant-radio-button-wrapper:hover {
-  color: var(--gold-dark, #b8923f);
-}
-
-.sroh-pill-btn {
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: bold;
-  border: 1px solid var(--border, #e2e8f0);
-  background: var(--surface-2, #fbfcfe);
-  color: var(--muted, #475569);
-  cursor: pointer;
-}
-
-.sroh-pill-btn.active {
-  background: var(--gold, #d4af37);
-  color: white;
-  border-color: var(--gold, #d4af37);
 }
 
 /* Danh sách card đơn hàng */
@@ -108,16 +44,12 @@
   margin-bottom: 10px;
   cursor: pointer;
   transition: all 0.2s;
+  max-width: 100%;
+  width: 100%;
 }
 
 .sroh-order-card:hover {
   border-color: var(--gold, #d4af37);
-}
-
-.sroh-order-card.selected {
-  border-color: var(--gold, #d4af37);
-  background: var(--primary-100, rgba(201, 168, 76, 0.12));
-  box-shadow: 0 4px 10px rgba(201, 168, 76, 0.16);
 }
 
 .sroh-order-header {
@@ -188,52 +120,12 @@
   font-weight: 600;
 }
 
-/* Card Chi tiết & Timeline (Cột phải) */
-.sroh-detail-card {
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.03);
-}
-
-.sroh-detail-header {
-  background: linear-gradient(
-    135deg,
-    var(--gold-dark, #b8923f),
-    var(--gold, #d4af37)
-  );
-  color: white;
-  padding: 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.sroh-detail-header .ant-btn {
-  color: #fff;
-}
-
-.sroh-detail-info-grid {
-  padding: 14px 16px;
-  background: var(--surface-2, #fbfcfe);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  font-size: 11px;
-  border-bottom: 1px solid var(--border, #e2e8f0);
-}
-
 .sroh-info-row {
   display: flex;
   justify-content: space-between;
 }
 
 /* Timeline */
-.sroh-timeline-container {
-  padding: 16px;
-}
-
 .sroh-timeline-title {
   font-size: 12px;
   font-weight: 900;
@@ -259,24 +151,13 @@
   padding: 10px 12px;
 }
 
-.sroh-timeline-dot {
-  position: absolute;
-  left: -21px;
-  top: 12px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--gold, #d4af37);
-  border: 2px solid white;
-}
-
-.sroh-batch-card-header {
+.sroh-batch-head {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
 }
 
-.sroh-batch-number {
+.sroh-batch-label {
   font-weight: 900;
   color: var(--gold-dark, #b8923f);
 }
@@ -309,14 +190,4 @@
   flex-direction: column;
   gap: 6px;
   font-size: 12px;
-}
-
-.sroh-total-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 15px;
-  font-weight: 900;
-  margin-top: 6px;
-  border-top: 1px solid var(--border, #e2e8f0);
-  padding-top: 8px;
 }

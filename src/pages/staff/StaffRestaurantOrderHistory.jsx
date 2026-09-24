@@ -1,13 +1,11 @@
 import React, { useState } from "react";
 import "./StaffRestaurantOrderHistory.css";
-import { Button, Empty, Radio, Tag } from "antd";
+import { Button, Empty, Input, Modal, Select, Tag } from "antd";
 import {
-  PrinterOutlined,
   HistoryOutlined,
   MobileOutlined,
   FireOutlined,
 } from "@ant-design/icons";
-import CustomerSearch from "../../components/common/CustomerSearch";
 import UserHeader from "../../components/user/UserHeader";
 
 /* ==========================================================================
@@ -43,9 +41,7 @@ export const MOCK_COMPLETED_ORDERS = [
     cashierName: "Thu Ngân 01 - Mai Lan",
     paymentMethod: "transfer_qr",
     subtotal: 785000,
-    discountPercent: 5,
-    discountAmount: 39250,
-    finalAmount: 745750,
+    finalAmount: 785000,
     batches: [
       {
         id: "b-1",
@@ -130,8 +126,6 @@ export const MOCK_COMPLETED_ORDERS = [
     cashierName: "Thu Ngân 02 - Tuấn Anh",
     paymentMethod: "cash",
     subtotal: 1250000,
-    discountPercent: 0,
-    discountAmount: 0,
     finalAmount: 1250000,
     batches: [
       {
@@ -190,8 +184,6 @@ export const MOCK_COMPLETED_ORDERS = [
     cashierName: "Thu Ngân 01 - Mai Lan",
     paymentMethod: "transfer_qr",
     subtotal: 395000,
-    discountPercent: 0,
-    discountAmount: 0,
     finalAmount: 395000,
     batches: [
       {
@@ -276,12 +268,10 @@ export const MOCK_RESERVATIONS_DATA = [
 
 export default function StaffRestaurantOrderHistory() {
   const [completedOrders] = useState(MOCK_COMPLETED_ORDERS);
-
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMethod, setSelectedMethod] = useState("all");
-  const [selectedOrder, setSelectedOrder] = useState(
-    MOCK_COMPLETED_ORDERS[0] || null,
-  );
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const filteredOrders = completedOrders.filter((order) => {
     const matchSearch =
@@ -292,47 +282,43 @@ export default function StaffRestaurantOrderHistory() {
     return matchSearch && matchMethod;
   });
 
+  const openOrderDetail = (order) => {
+    setSelectedOrder(order);
+    setIsModalOpen(true);
+  };
+
   return (
     <div className="sroh-container">
       <UserHeader
         title="Lịch sử gọi món và thanh toán tại quầy"
         description="Theo dõi các đợt gọi món và thời gian hoàn tất thanh toán"
-        extra={
-          selectedOrder && (
-            <Button onClick={() => window.print()} icon={<PrinterOutlined />}>
-              In Hóa Đơn {selectedOrder.orderCode}
-            </Button>
-          )
-        }
       />
 
-      {/* LỊCH SỬ ĐƠN HÀNG */}
-      <div className="sroh-split-layout">
-        {/* CỘT TRÁI: DANH SÁCH ĐƠN HÀNG */}
-        <div>
-          <div className="sroh-filter-bar">
-            <CustomerSearch
-              keyword={searchQuery}
-              onKeywordChange={setSearchQuery}
-              placeholder="Tìm mã đơn, tên bàn..."
-            />
+      <div className="sroh-filter-bar">
+        <Input
+          placeholder="Tìm mã đơn, tên bàn..."
+          allowClear
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          style={{ flex: 1, minWidth: 220 }}
+        />
 
-            <Radio.Group
-              value={selectedMethod}
-              onChange={(event) => setSelectedMethod(event.target.value)}
-              optionType="button"
-              buttonStyle="solid"
-              options={[
-                { label: "Tất cả", value: "all" },
-                { label: "SePay", value: "transfer_qr" },
-                { label: "Tiền mặt", value: "cash" },
-              ]}
-            />
-          </div>
+        <Select
+          value={selectedMethod}
+          onChange={setSelectedMethod}
+          style={{ width: 180 }}
+          options={[
+            { label: "Tất cả", value: "all" },
+            { label: "SePay", value: "transfer_qr" },
+            { label: "Tiền mặt", value: "cash" },
+          ]}
+        />
+      </div>
 
-          <div>
-            {filteredOrders.map((order) => {
-              const isSelected = selectedOrder?.id === order.id;
+      <div className="sroh-split-layout sroh-list-wrapper">
+        <div className="sroh-list-column">
+          {filteredOrders.length > 0 ? (
+            filteredOrders.map((order) => {
               const totalDishes = order.batches.reduce(
                 (sum, b) => sum + b.items.reduce((s, it) => s + it.quantity, 0),
                 0,
@@ -341,8 +327,8 @@ export default function StaffRestaurantOrderHistory() {
               return (
                 <div
                   key={order.id}
-                  onClick={() => setSelectedOrder(order)}
-                  className={`sroh-order-card ${isSelected ? "selected" : ""}`}
+                  onClick={() => openOrderDetail(order)}
+                  className="sroh-order-card"
                 >
                   <div className="sroh-order-header">
                     <div>
@@ -400,302 +386,149 @@ export default function StaffRestaurantOrderHistory() {
                   </div>
                 </div>
               );
-            })}
-          </div>
-        </div>
-
-        {/* CỘT PHẢI: CHI TIẾT TỪNG ĐỢT GỌI MÓN (TỪ MẤY GIỜ) */}
-        <div>
-          {selectedOrder ? (
-            <div className="sroh-detail-card">
-              <div className="sroh-detail-header">
-                <div>
-                  <div style={{ fontSize: "11px", color: "#a8a29e" }}>
-                    Chi tiết đơn hàng
-                  </div>
-                  <div style={{ fontSize: "16px", fontWeight: "bold" }}>
-                    {selectedOrder.orderCode}
-                  </div>
-                  <div style={{ fontSize: "11px", color: "var(--gold-hover)" }}>
-                    {selectedOrder.tableName} • Đã thanh toán quầy
-                  </div>
-                </div>
-                <button
-                  onClick={() => window.print()}
-                  style={{
-                    background: "rgba(255,255,255,0.15)",
-                    border: "none",
-                    color: "white",
-                    padding: "8px",
-                    borderRadius: "8px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <PrinterOutlined />
-                </button>
-              </div>
-
-              <div className="sroh-detail-info-grid">
-                <div className="sroh-info-row">
-                  <span>Bắt đầu gọi:</span>
-                  <b>{selectedOrder.startedAt}</b>
-                </div>
-                <div className="sroh-info-row">
-                  <span>Thanh toán tại quầy:</span>
-                  <b>
-                    {selectedOrder.completedAt} ({selectedOrder.durationMinutes}{" "}
-                    phút)
-                  </b>
-                </div>
-              </div>
-
-              {/* TIMELINE TỪNG ĐỢT GỌI MÓN */}
-              <div className="sroh-timeline-container">
-                <div className="sroh-timeline-title">
-                  <HistoryOutlined
-                    style={{ color: "var(--gold-dark)", marginRight: "6px" }}
-                  />
-                  Lịch sử từng đợt gọi món (từ mấy giờ):
-                </div>
-
-                <div className="sroh-timeline-list">
-                  {selectedOrder.batches.map((batch) => {
-                    const batchSum = batch.items.reduce(
-                      (s, it) => s + it.price * it.quantity,
-                      0,
-                    );
-
-                    return (
-                      <div key={batch.id} className="sroh-batch-card">
-                        <div className="sroh-timeline-dot" />
-
-                        <div className="sroh-batch-card-header">
-                          <div>
-                            <span className="sroh-batch-number">
-                              Lần gọi {batch.batchNumber}
-                            </span>
-                            <span
-                              className="sroh-batch-time"
-                              style={{ marginLeft: "6px" }}
-                            >
-                              Lúc <b>{batch.timestamp}</b>
-                            </span>
-                          </div>
-                          <b>{formatVND(batchSum)}</b>
-                        </div>
-
-                        <div
-                          style={{
-                            fontSize: "10px",
-                            color: "#a8a29e",
-                            margin: "4px 0",
-                          }}
-                        >
-                          {batch.source === "qr_customer" ? (
-                            <span>
-                              <MobileOutlined style={{ marginRight: "4px" }} />{" "}
-                              Khách quét mã QR tại bàn
-                            </span>
-                          ) : (
-                            <span>
-                              <FireOutlined style={{ marginRight: "4px" }} />{" "}
-                              Nhân viên ghi bàn
-                            </span>
-                          )}
-                          {batch.note && ` • Ghi chú: "${batch.note}"`}
-                        </div>
-
-                        <div className="sroh-batch-items-list">
-                          {batch.items.map((it) => (
-                            <div key={it.id} className="sroh-batch-item-row">
-                              <span>
-                                {it.name} (x{it.quantity})
-                              </span>
-                              <b>{formatVND(it.price * it.quantity)}</b>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="sroh-detail-footer">
-                <div className="sroh-info-row">
-                  <span>Tạm tính:</span>
-                  <span>{formatVND(selectedOrder.subtotal)}</span>
-                </div>
-                {selectedOrder.discountAmount > 0 && (
-                  <div
-                    className="sroh-info-row"
-                    style={{ color: "var(--gold-dark)", fontWeight: "bold" }}
-                  >
-                    <span>Giảm giá ({selectedOrder.discountPercent}%):</span>
-                    <span>-{formatVND(selectedOrder.discountAmount)}</span>
-                  </div>
-                )}
-                <div className="sroh-total-row">
-                  <span>Tổng tiền đã thu:</span>
-                  <span style={{ color: "#059669" }}>
-                    {formatVND(selectedOrder.finalAmount)}
-                  </span>
-                </div>
-              </div>
-            </div>
+            })
           ) : (
-            <Empty description="Chọn đơn hàng để xem chi tiết timeline" />
+            <Empty description="Không có đơn hàng phù hợp" />
           )}
         </div>
       </div>
-      {/*
-        Lịch đặt bàn đa ngày đã được loại khỏi trang lịch sử.
-        <div
-          style={{
-            background: "white",
-            border: "1px solid #e7e5e4",
-            borderRadius: "16px",
-            padding: "20px",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: "16px",
-              flexWrap: "wrap",
-              gap: "10px",
-            }}
-          >
-            <div>
-              <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "900" }}>
-                Lịch Đặt Bàn Online Đa Ngày (Xếp theo thời gian đến)
-              </h3>
-              <p className="sroh-subtitle">
-                Khóa trước 3 tiếng &amp; tự hủy trễ 30 phút
-              </p>
+
+      <Modal
+        title={
+          selectedOrder
+            ? `Chi tiết ${selectedOrder.orderCode}`
+            : "Chi tiết đơn hàng"
+        }
+        open={isModalOpen}
+        onCancel={() => setIsModalOpen(false)}
+        width={700}
+        footer={[
+          <Button key="print" type="primary" onClick={() => window.print()}>
+            In hóa đơn
+          </Button>,
+          <Button key="close" onClick={() => setIsModalOpen(false)}>
+            Đóng
+          </Button>,
+        ]}
+      >
+        {selectedOrder && (
+          <>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: 12,
+                marginBottom: 16,
+              }}
+            >
+              <div>
+                <strong>Mã đơn:</strong>
+                <p>{selectedOrder.orderCode}</p>
+              </div>
+              <div>
+                <strong>Bàn:</strong>
+                <p>{selectedOrder.tableName}</p>
+              </div>
+              <div>
+                <strong>Thời gian bắt đầu:</strong>
+                <p>{selectedOrder.startedAt}</p>
+              </div>
+              <div>
+                <strong>Tổng thời gian:</strong>
+                <p>{selectedOrder.durationMinutes} phút</p>
+              </div>
+              <div>
+                <strong>Phương thức:</strong>
+                <p>
+                  {selectedOrder.paymentMethod === "transfer_qr"
+                    ? "SePay"
+                    : "Tiền mặt"}
+                </p>
+              </div>
+              <div>
+                <strong>Tổng tiền:</strong>
+                <p>{formatVND(selectedOrder.finalAmount)}</p>
+              </div>
             </div>
 
-            <button
-              onClick={() =>
-                setResSortOrder(resSortOrder === "asc" ? "desc" : "asc")
-              }
-              className="sroh-tab-btn"
-              style={{ background: "#f5f5f4", color: "#1c1917" }}
-            >
-              <SwapOutlined /> Thời gian:{" "}
-              {resSortOrder === "asc" ? "Sớm nhất trước" : "Muộn nhất trước"}
-            </button>
-          </div>
-
-          <div className="sroh-res-grid">
-            {sortedReservations.map((res) => (
-              <div
-                key={res.id}
-                className={`sroh-res-card ${res.status === "locked_holding" ? "holding" : ""}`}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                >
-                  <span style={{ fontWeight: "900", fontSize: "15px" }}>
-                    {res.tableName}
-                  </span>
-                  {res.status === "locked_holding" ? (
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: "bold",
-                        padding: "2px 8px",
-                        borderRadius: "20px",
-                        background: "#2563eb",
-                        color: "white",
-                      }}
-                    >
-                      <LockOutlined
-                        style={{ marginRight: "4px" }}
-                      />{" "}
-                      Đang khóa 3h
-                    </span>
-                  ) : (
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: "bold",
-                        padding: "2px 8px",
-                        borderRadius: "20px",
-                        background: "#f5f5f4",
-                        color: "#57534e",
-                      }}
-                    >
-                      <UnlockOutlined
-                        style={{ marginRight: "4px" }}
-                      />{" "}
-                      Chưa khóa
-                    </span>
-                  )}
-                </div>
-
-                <div
-                  style={{
-                    fontSize: "12px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "4px",
-                  }}
-                >
-                  <div className="sroh-info-row">
-                    <span>Khách:</span>
-                    <b>
-                      {res.customerName} ({res.guestCount} khách)
-                    </b>
-                  </div>
-                  <div className="sroh-info-row">
-                    <span>SĐT:</span>
-                    <b>{res.phone}</b>
-                  </div>
-                  <div
-                    className="sroh-info-row"
-                    style={{
-                      background: "#eff6ff",
-                      padding: "6px",
-                      borderRadius: "6px",
-                    }}
-                  >
-                    <span style={{ color: "#1e40af" }}>Giờ hẹn:</span>
-                    <b style={{ color: "#1e40af" }}>
-                      {res.bookingTime} ({res.bookingDate})
-                    </b>
-                  </div>
-                  <div
-                    className="sroh-info-row"
-                    style={{ fontSize: "11px", color: "#a8a29e" }}
-                  >
-                    <span>Khóa trước: {res.lockFromTime}</span>
-                    <span>Tự hủy: {res.autoCancelTime}</span>
-                  </div>
-                  {res.note && (
-                    <div
-                      style={{
-                        fontSize: "11px",
-                        color: "#78716c",
-                        fontStyle: "italic",
-                        marginTop: "4px",
-                      }}
-                    >
-                      "{res.note}"
-                    </div>
-                  )}
-                </div>
+            <div style={{ marginBottom: 16 }}>
+              <div className="sroh-timeline-title">
+                <HistoryOutlined
+                  style={{ color: "var(--gold-dark)", marginRight: "6px" }}
+                />
+                Lịch sử từng đợt gọi món
               </div>
-            ))}
-          </div>
-        </div>
-      */}
+
+              <div className="sroh-timeline-list">
+                {selectedOrder.batches.map((batch) => {
+                  const batchSum = batch.items.reduce(
+                    (s, it) => s + it.price * it.quantity,
+                    0,
+                  );
+
+                  return (
+                    <div key={batch.id} className="sroh-batch-card">
+                      <div className="sroh-batch-head">
+                        <div>
+                          <span className="sroh-batch-label">
+                            Lần {batch.batchNumber}
+                          </span>
+                          <span
+                            className="sroh-batch-time"
+                            style={{ marginLeft: "6px" }}
+                          >
+                            Lúc <b>{batch.timestamp}</b>
+                          </span>
+                        </div>
+                        <b>{formatVND(batchSum)}</b>
+                      </div>
+
+                      <div
+                        style={{
+                          fontSize: "10px",
+                          color: "#a8a29e",
+                          margin: "4px 0",
+                        }}
+                      >
+                        {batch.source === "qr_customer" ? (
+                          <span>
+                            <MobileOutlined style={{ marginRight: "4px" }} />
+                            Khách quét mã QR tại bàn
+                          </span>
+                        ) : (
+                          <span>
+                            <FireOutlined style={{ marginRight: "4px" }} />
+                            Nhân viên ghi bàn
+                          </span>
+                        )}
+                        {batch.note && ` • Ghi chú: "${batch.note}"`}
+                      </div>
+
+                      <div className="sroh-batch-items-list">
+                        {batch.items.map((it) => (
+                          <div key={it.id} className="sroh-batch-item-row">
+                            <span>
+                              {it.name} (x{it.quantity})
+                            </span>
+                            <b>{formatVND(it.price * it.quantity)}</b>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="sroh-detail-footer">
+              <div className="sroh-info-row">
+                <span>Tổng tiền món:</span>
+                <span>{formatVND(selectedOrder.subtotal)}</span>
+              </div>
+            </div>
+          </>
+        )}
+      </Modal>
     </div>
   );
 }
