@@ -1,3 +1,4 @@
+import {escapeHtml} from "../../../utils/escapeHtml";
 import React from "react";
 import { Modal, Button, Space, message } from "antd";
 import {
@@ -64,7 +65,7 @@ const TableQrViewModal = ({ open, table, onCancel }) => {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>QR Bàn ${tableNumber}</title>
+          <title>QR Bàn ${escapeHtml(tableNumber)}</title>
 
           <style>
             * {
@@ -135,16 +136,16 @@ const TableQrViewModal = ({ open, table, onCancel }) => {
         <body>
           <div class="qr-container">
 
-            <h1>BÀN ${tableNumber}</h1>
+            <h1>BÀN ${escapeHtml(tableNumber)}</h1>
 
             <img
               class="qr-image"
-              src="${qrCode}"
-              alt="QR Bàn ${tableNumber}"
+              src="${escapeHtml(qrCode)}"
+              alt="QR Bàn ${escapeHtml(tableNumber)}"
             />
 
             <div class="link">
-              ${tableUrl}
+              ${escapeHtml(tableUrl)}
             </div>
 
           </div>

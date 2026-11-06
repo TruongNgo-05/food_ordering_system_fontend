@@ -5,6 +5,20 @@ const tablesStaffService = {
   // SƠ ĐỒ BÀN
   // =========================
 
+  history() {
+    return api.get("/staff/table-sessions/history");
+  },
+  markServed(tableId, sessionId, itemId) {
+    return api.put(
+      `/staff/tables/${tableId}/sessions/${sessionId}/items/${itemId}/served`,
+    );
+  },
+  getSession(tableId) {
+    return api.get(`/staff/tables/${tableId}/session`);
+  },
+  moveTable(tableId, targetId) {
+    return api.put(`/staff/tables/${tableId}/move/${targetId}`);
+  },
   getAllTableStaff() {
     return api.get("/staff/tables");
   },
@@ -36,8 +50,8 @@ const tablesStaffService = {
   // THANH TOÁN BÀN
   // =========================
 
-  checkoutTable(tableId) {
-    return api.put(`/staff/tables/${tableId}/checkout`);
+  checkoutTable(tableId, data) {
+    return api.put(`/staff/tables/${tableId}/checkout`, data);
   },
 };
 

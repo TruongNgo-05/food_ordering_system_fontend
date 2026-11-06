@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Popconfirm, Rate } from "antd";
-import "../../../assets/styles/admin/ReviewDetail.css";
 
 const RatingBadge = ({ rating }) => {
   const key = rating <= 2 ? "low" : rating === 3 ? "mid" : "high";

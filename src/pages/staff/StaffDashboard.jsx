@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Button } from "antd";
 import { PrinterOutlined } from "@ant-design/icons";
 
-import "../../assets/styles/staff/StaffDashboard.css";
-
 import UserHeader from "../../components/user/UserHeader";
 import StaffChatButton from "../../components/staff/StaffChatButton";
 import StatsCards from "../../components/common/StatsCards";

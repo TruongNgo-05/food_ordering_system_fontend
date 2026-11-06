@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import UserHeader from "../../components/user/UserHeader";
-import "../../assets/styles/admin/AdminSupport.css";
 import adminSupportService from "../../services/admin/adminSupportService";
 import adminFAQService from "../../services/admin/adminFAQService";
 import { getFAQ } from "../../services/userService";

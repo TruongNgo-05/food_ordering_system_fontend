@@ -12,8 +12,6 @@ import { T, fmt } from "../../constants/customerTheme";
 import { addTableOrderCode } from "../../data/detailOrderTable";
 import { getCategories } from "../../services/userService";
 import tableService from "../../services/user/tableService";
-
-import "../../assets/styles/pages/CustomerTableOrder.css";
 import Footer from "../../layouts/Footer";
 
 const TableOrder = () => {
@@ -272,6 +270,7 @@ const TableOrder = () => {
     // -----------------------------------------
 
     if (selectedItems.length === 0) {
+      setShowConfirmOrderModal(false);
       toast.warning("Vui lòng chọn món");
 
       return;
@@ -294,15 +293,11 @@ const TableOrder = () => {
         })),
       };
 
-      console.log("CREATE TABLE ORDER:", payload);
-
       // =====================================================
       // CALL API
       // =====================================================
 
       const response = await tableService.orderTable(payload);
-
-      console.log("ORDER RESPONSE:", response);
 
       const orderData = response.data?.data || response.data || {};
       const orderCode =
@@ -340,6 +335,7 @@ const TableOrder = () => {
 
       toast.error(error?.response?.data?.message || "Không thể tạo đơn hàng");
     } finally {
+      setShowConfirmOrderModal(false);
       setOrdering(false);
     }
   };
@@ -386,7 +382,7 @@ const TableOrder = () => {
             <div className="table-order-table-input-wrap">
               <label>Số bàn</label>
 
-              <input value={tableNumber} readOnly />
+              <span className="table-order-table-value">{tableNumber}</span>
             </div>
           }
         />

@@ -1,8 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import "../../assets/styles/user/Banner.css";
+
+import { mediaUrl } from "../../utils/mediaUrl";
+export const DEFAULT_BANNERS = [
+  {
+    id: "welcome",
+    title: "JLER Sky Restaurant",
+    desc: "Hương vị Việt, không gian ấm cúng giữa lòng Hà Nội.",
+    image: "",
+  },
+];
 
 const Banner = ({
   data = [],
+  renderText = (_key, value) => value,
+  paused = false,
   onViewMenu,
   eyebrow = "JLER SKY RESTAURANT",
   hoursText = "Mở cửa hàng ngày từ 8:00 sáng – 22:00 đêm",
@@ -15,14 +26,17 @@ const Banner = ({
   const timerRef = useRef(null);
 
   const slides = useMemo(() => {
-    return (data || [])
+    const available = (Array.isArray(data) ? data : [])
       .filter((s) => s.active !== false)
       .map((s) => ({
         ...s,
-        image: s.image || s.bg,
+        image: mediaUrl(s.image || s.bg) || "",
         desc: s.desc || s.sub,
         eye: s.eye || eyebrow,
       }));
+    return available.length
+      ? available
+      : DEFAULT_BANNERS.map((slide) => ({ ...slide, eye: eyebrow }));
   }, [data, eyebrow]);
 
   useEffect(() => {
@@ -38,16 +52,16 @@ const Banner = ({
   };
 
   useEffect(() => {
-    if (!slides.length) return;
+    if (!slides.length || paused) return;
 
     timerRef.current = setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % slides.length);
     }, 5500);
 
     return () => clearInterval(timerRef.current);
-  }, [slides.length]);
+  }, [slides.length, paused]);
 
-  const activeSlide = slides[activeIdx];
+  const activeSlide = slides[activeIdx] || slides[0];
 
   if (!activeSlide) return null;
 
@@ -61,14 +75,24 @@ const Banner = ({
           className={`customer-hero-slide ${
             idx === activeIdx ? "customer-hero-slide--active" : ""
           } ${fading && idx === activeIdx ? "customer-hero-slide--fading" : ""}`}
-          style={{ backgroundImage: `url("${s.image}")` }}
+          style={{
+            backgroundImage: s.image
+              ? `url(${JSON.stringify(s.image)})`
+              : "none",
+            backgroundColor: "#15130f",
+          }}
         />
       ))}
 
       <div className="customer-hero-overlay" />
 
       <div className="customer-hero-content">
-        <p className="customer-hero-sub">{activeSlide.eye || eyebrow}</p>
+        <p className="customer-hero-sub">
+          {renderText(
+            `banner.${activeSlide.id}.eye`,
+            activeSlide.eye || eyebrow,
+          )}
+        </p>
         <h1
           className="customer-hero-title"
           style={{
@@ -80,11 +104,15 @@ const Banner = ({
             fontFamily: '"Cormorant Garamond", serif',
           }}
         >
-          {activeSlide.title}
+          {renderText(`banner.${activeSlide.id}.title`, activeSlide.title)}
         </h1>
         <div className="customer-hero-divider" />
-        <p className="customer-hero-tagline">{activeSlide.desc}</p>
-        <p className="customer-hero-hours">{hoursText}</p>
+        <p className="customer-hero-tagline">
+          {renderText(`banner.${activeSlide.id}.desc`, activeSlide.desc || "")}
+        </p>
+        <p className="customer-hero-hours">
+          {renderText("hero.hours", hoursText)}
+        </p>
         <div className="customer-hero-btns">
           {renderActions ? (
             renderActions(activeSlide)
@@ -115,7 +143,7 @@ const Banner = ({
       </div>
 
       <div className="customer-hero-scroll">
-        <span>Cuộn</span>
+        <span>{renderText("hero.scroll", "Cuộn")}</span>
         <div className="customer-scroll-line" />
       </div>
     </section>

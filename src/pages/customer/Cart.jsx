@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { EnvironmentOutlined, FileTextOutlined } from "@ant-design/icons";
@@ -12,7 +12,6 @@ import VoucherSection from "../../components/customer/cart/VoucherSection";
 import PaymentMethodSection from "../../components/customer/cart/PaymentMethodSection";
 import OrderSummarySection from "../../components/customer/cart/OrderSummarySection";
 import cartService from "../../services/customer/cartService";
-import "../../assets/styles/pages/CustomerCart.css";
 import voucherService from "../../services/customer/voucherService";
 import { useAuth } from "../../hooks/useAuth";
 import { useCustomerData } from "../../context/CustomerDataContext";
@@ -31,7 +30,6 @@ const Cart = () => {
 
   const [voucherInput, setVoucherInput] = useState("");
   const [voucherError, setVoucherError] = useState("");
-  const [vouchers, setVouchers] = useState([]);
   const [appliedVoucher, setAppliedVoucher] = useState(null);
   const [deliveryInfo, setDeliveryInfo] = useState({
     address: "",
@@ -45,6 +43,7 @@ const Cart = () => {
   const [note, setNote] = useState("");
   const [openConfirmOrderModal, setOpenConfirmOrderModal] = useState(false);
   const [ordering, setOrdering] = useState(false);
+  const handledQr = useRef(null);
 
   const [orderCode, setOrderCode] = useState("");
   const [countdown, setCountdown] = useState(60);
@@ -193,18 +192,6 @@ const Cart = () => {
   const finalTotal = summary.totalAfter;
   const discount = summary.discount;
 
-  useEffect(() => {
-    const fetchVoucher = async () => {
-      try {
-        const res = await voucherService.getVoucher();
-        setVouchers(res.data?.data || []);
-      } catch (err) {
-        console.error("Load voucher error:", err);
-      }
-    };
-
-    fetchVoucher();
-  }, []);
   const finalizeOrder = async () => {
     try {
       setOrdering(true);
@@ -251,6 +238,7 @@ const Cart = () => {
 
       toast.error(err.response?.data?.message || "Tạo đơn hàng thất bại");
     } finally {
+      setOpenConfirmOrderModal(false);
       setOrdering(false);
     }
   };
@@ -260,22 +248,12 @@ const Cart = () => {
     setCountdown(60);
 
     const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev === 1) {
-          clearInterval(timer);
-
-          handleExpireQr();
-
-          return 0;
-        }
-
-        return prev - 1;
-      });
+      setCountdown(prev => Math.max(0, prev - 1));
     }, 1000);
 
     return () => clearInterval(timer);
   }, [openQrModal, orderCode]);
-  const handleExpireQr = async () => {
+  const handleExpireQr = useCallback(async () => {
     try {
       await sepayService.deletePendingOrder(orderCode);
 
@@ -290,19 +268,31 @@ const Cart = () => {
       setOrderCode("");
       setPaymentUrl("");
       setCountdown(60);
+      navigate("/orders");
     }
-  };
+  }, [orderCode, navigate]);
+
+  useEffect(() => {
+    if (!openQrModal || !orderCode || countdown !== 0 || handledQr.current === orderCode) return;
+    handledQr.current = orderCode;
+    void handleExpireQr();
+  }, [openQrModal, orderCode, countdown, handleExpireQr]);
 
   useEffect(() => {
     if (!openQrModal || !orderCode) return;
-
+    let cancelled = false;
+    let inFlight = false;
     const interval = setInterval(async () => {
+      if (cancelled || inFlight || handledQr.current === orderCode) return;
+      inFlight = true;
       try {
         const res = await sepayService.getPaymentStatus(orderCode);
 
         const data = res.data;
 
+        if (cancelled || handledQr.current === orderCode) return;
         if (data.paymentStatus === "PAID") {
+          handledQr.current = orderCode;
           clearInterval(interval);
 
           setOpenQrModal(false);
@@ -318,11 +308,13 @@ const Cart = () => {
         }
       } catch (err) {
         console.log(err);
+      } finally {
+        inFlight = false;
       }
     }, 2000);
 
-    return () => clearInterval(interval);
-  }, [openQrModal, orderCode]);
+    return () => { cancelled = true; clearInterval(interval); };
+  }, [openQrModal, orderCode, loadCart, navigate]);
 
   const placeOrder = () => {
     if (!deliveryInfo.address) {
@@ -507,7 +499,7 @@ const Cart = () => {
                 rows={4}
               />
 
-              <div className="cart-note-count">{note.length}/100</div>
+              <div className="cart-note-count">{note.length}/500</div>
             </div>
 
             <VoucherSection
@@ -521,17 +513,11 @@ const Cart = () => {
                     }
                   : null
               }
-              vouchers={vouchers}
               onVoucherInputChange={(value) => {
                 setVoucherInput(value);
                 setVoucherError("");
               }}
               onApplyVoucher={applyVoucher}
-              onPickVoucherCode={(code) => {
-                setVoucherInput(code);
-                setVoucherError("");
-                applyVoucher(code);
-              }}
               onRemoveVoucher={removeAppliedVoucher}
             />
           </div>
@@ -585,6 +571,7 @@ const Cart = () => {
           setPaymentUrl("");
           setTotalPrice(0);
           setCountdown(60);
+          navigate("/orders");
         }}
       />
     </div>

@@ -3,7 +3,6 @@ import { Modal } from "antd";
 import { fmt } from "../../constants/customerTheme";
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import { useNavigate } from "react-router-dom";
-import "../../assets/styles/modal/CartModal.css";
 
 const CartModal = ({
   open,

@@ -1,3 +1,4 @@
+import ConsoleDateFilter from "../../components/common/ConsoleDateFilter";
 import React, { useMemo, useState, useEffect, useCallback } from "react";
 import { Input, Select, message, DatePicker } from "antd";
 import UserHeader from "../../components/user/UserHeader";
@@ -46,12 +47,10 @@ const StaffTableBookings = () => {
       };
 
       if (search.trim()) {
-        params.reservationCode = search.trim();
+        if (/^[+\d\s.-]+$/.test(search.trim())) params.customerPhone = search.trim();
+        else params.reservationCode = search.trim();
       }
-
-      if (search.trim()) {
-        params.customerPhone = search.trim();
-      }
+      if (statusFilter !== "all") params.status = statusFilter;
       if (minDate) {
         params.minDate = dayjs(minDate).format("YYYY-MM-DD");
       }
@@ -140,34 +139,8 @@ const StaffTableBookings = () => {
         description="Theo dõi các yêu cầu đặt bàn và xác nhận"
       />
 
-      <div className="filter-bar">
-        <div style={{ flex: 1, minWidth: 220 }}>
-          <Input
-            placeholder="Tìm kiếm mã hoặc số điện thoại..."
-            allowClear
-            onChange={(e) => {
-              setPage(0);
-              setSearch(e.target.value);
-            }}
-          />
-        </div>
-        <DatePicker
-          placeholder="Từ ngày"
-          onChange={(v) => {
-            setPage(0);
-            setMinDate(v);
-          }}
-        />
-
-        <DatePicker
-          placeholder="Đến ngày"
-          onChange={(v) => {
-            setPage(0);
-            setMaxDate(v);
-          }}
-        />
-        <div className="filter-divider" />
-
+      <ConsoleDateFilter search={search} onSearch={value=>{setPage(0);setSearch(value);}} placeholder="Tìm mã hoặc số điện thoại..."
+        minDate={minDate} maxDate={maxDate} onMinDate={value=>{setPage(0);setMinDate(value);}} onMaxDate={value=>{setPage(0);setMaxDate(value);}}>
         <Select
           placeholder="Trạng thái"
           allowClear
@@ -176,8 +149,15 @@ const StaffTableBookings = () => {
             setPage(0);
             setStatusFilter(v || "all");
           }}
-        ></Select>
-      </div>
+          value={statusFilter === "all" ? undefined : statusFilter}
+          options={[
+            {value: "PENDING", label: "Chờ xác nhận"},
+            {value: "CONFIRMED", label: "Đã xác nhận"},
+            {value: "COMPLETED", label: "Khách đã đến"},
+            {value: "CANCELED", label: "Đã hủy"},
+          ]}
+        />
+      </ConsoleDateFilter>
       <div className="admin-table-wrapper">
         <BookingTable
           data={items}

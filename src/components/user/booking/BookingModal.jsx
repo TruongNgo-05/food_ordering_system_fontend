@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Modal, message } from "antd";
 import BookingTableModal from "./BookingTableModal";
 import tableService from "../../../services/user/tableService";
-import "../../../assets/styles/user/BookingModal.css";
 
 const BookingModal = ({ open, onClose }) => {
   const [arrivalTime, setArrivalTime] = useState("");

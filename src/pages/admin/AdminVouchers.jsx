@@ -9,7 +9,6 @@ import adminVoucherService from "../../services/admin/adminVoucher";
 import VoucherCreateModal from "../../components/modal/admin/VoucherCreateModal";
 import VoucherEditModal from "../../components/modal/admin/VoucherUpdateModal";
 import VoucherDetailDrawer from "../../components/modal/admin/VoucherDetailModal";
-import "../../assets/styles/pages/AdminPages.css";
 
 const pageSize = 5;
 

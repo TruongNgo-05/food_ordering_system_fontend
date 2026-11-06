@@ -16,8 +16,6 @@ import FoodImage from "../../components/common/FoodImage";
 import AppPagination from "../../components/common/AppPagination";
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import { useAuth } from "../../hooks/useAuth";
-
-import "../../assets/styles/pages/CustomerOrders.css";
 import CustomerSearch from "../../components/common/CustomerSearch";
 import orderService from "../../services/customer/orderService";
 
@@ -88,6 +86,7 @@ const Orders = () => {
   // FETCH ORDERS
   // ======================================================
   useEffect(() => {
+    if (!isLoggedIn) return;
     const timer = setTimeout(() => {
       if (minDate && maxDate && minDate > maxDate) {
         return;
@@ -97,7 +96,7 @@ const Orders = () => {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [page, searchCode, filterStatus, minDate, maxDate]);
+  }, [page, searchCode, filterStatus, minDate, maxDate, isLoggedIn]);
 
   const formatDate = (date) => {
     if (!date) return "";
@@ -286,6 +285,7 @@ const Orders = () => {
                   setFilterStatus(filter.key);
                 }}
                 className="ord-filter-btn"
+                aria-pressed={active}
                 style={{
                   borderColor: active ? T.primary : T.border,
 
@@ -363,7 +363,8 @@ const Orders = () => {
                           color: T.text,
                         }}
                       >
-                        #{order.orderCode} · {fmt(order.total ?? 0)}
+                        <span className="ord-card-code" title={`#${order.orderCode}`}>#{order.orderCode}</span>
+                        <span className="ord-card-total">{fmt(order.total ?? 0)}</span>
                       </p>
 
                       <p

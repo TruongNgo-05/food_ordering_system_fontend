@@ -13,12 +13,13 @@ const TableCreateAndUpdateModal = ({
       open={open}
       onCancel={onCancel}
       onOk={onSubmit}
-      destroyOnClose
+      destroyOnHidden
     >
       <Form form={form} layout="vertical">
         <Form.Item
           name="tableNumber"
           label="Mã bàn"
+          extra={title === "Thêm bàn" ? "Chỉ là mã gợi ý điền sẵn. Bạn có thể sửa trước khi lưu." : undefined}
           rules={[
             {
               required: true,
@@ -26,7 +27,7 @@ const TableCreateAndUpdateModal = ({
             },
           ]}
         >
-          <Input />
+          <Input placeholder="Ví dụ: T01" />
         </Form.Item>
 
         <Form.Item

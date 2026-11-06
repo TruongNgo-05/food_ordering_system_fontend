@@ -6,10 +6,8 @@ export default function VoucherSection({
   voucherInput,
   voucherError,
   voucherResult,
-  vouchers = [],
   onVoucherInputChange,
   onApplyVoucher,
-  onPickVoucherCode,
   onRemoveVoucher,
 }) {
   return (
@@ -36,6 +34,7 @@ export default function VoucherSection({
       {/* INPUT */}
       <div style={{ display: "flex", gap: 10, marginBottom: 10 }}>
         <input
+          className="cart-voucher-input"
           value={voucherInput}
           onChange={(e) => onVoucherInputChange(e.target.value.toUpperCase())}
           placeholder="Nhập mã voucher..."
@@ -51,6 +50,7 @@ export default function VoucherSection({
           }}
         />
         <button
+          className="cart-voucher-apply"
           onClick={() => onApplyVoucher(voucherInput)}
           style={{
             padding: "11px 22px",
@@ -107,28 +107,6 @@ export default function VoucherSection({
           </button>
         </div>
       )}
-
-      {/* LIST */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {(vouchers || []).map((voucher) => (
-          <button
-            key={voucher.voucherCode}
-            onClick={() => onPickVoucherCode(voucher.voucherCode)}
-            style={{
-              fontSize: 12,
-              padding: "4px 12px",
-              borderRadius: 99,
-              border: `1.5px dashed ${T.primary}`,
-              background: T.primaryLight,
-              color: T.primary,
-              cursor: "pointer",
-              fontWeight: 700,
-            }}
-          >
-            {voucher.voucherCode}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

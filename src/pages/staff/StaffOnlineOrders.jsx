@@ -1,3 +1,4 @@
+import ConsoleDateFilter from "../../components/common/ConsoleDateFilter";
 import React, { useState, useEffect, useCallback } from "react";
 import { Input, Select, message, DatePicker } from "antd";
 import UserHeader from "../../components/user/UserHeader";
@@ -222,44 +223,24 @@ const StaffOnlineOrders = () => {
           FILTER
       ===================================================== */}
 
-      <div className="filter-bar">
-        <div
-          style={{
-            flex: 1,
-            minWidth: 220,
-          }}
-        >
-          <Input
-            placeholder="Tìm mã đơn ..."
-            allowClear
-            value={search}
-            onChange={(e) => {
-              setPage(0);
-              setSearch(e.target.value);
-            }}
-          />
-        </div>
-
-        <DatePicker
-          placeholder="Từ ngày"
-          value={minDate}
-          onChange={(value) => {
-            setPage(0);
-            setMinDate(value);
-          }}
-        />
-
-        <DatePicker
-          placeholder="Đến ngày"
-          value={maxDate}
-          onChange={(value) => {
-            setPage(0);
-            setMaxDate(value);
-          }}
-        />
-
-        <div className="filter-divider" />
-
+      <ConsoleDateFilter
+        search={search}
+        onSearch={(value) => {
+          setPage(0);
+          setSearch(value);
+        }}
+        placeholder="Tìm mã đơn..."
+        minDate={minDate}
+        maxDate={maxDate}
+        onMinDate={(value) => {
+          setPage(0);
+          setMinDate(value);
+        }}
+        onMaxDate={(value) => {
+          setPage(0);
+          setMaxDate(value);
+        }}
+      >
         <Select
           placeholder="Trạng thái"
           allowClear
@@ -278,7 +259,7 @@ const StaffOnlineOrders = () => {
             </Select.Option>
           ))}
         </Select>
-      </div>
+      </ConsoleDateFilter>
 
       {/* =====================================================
           TABLE

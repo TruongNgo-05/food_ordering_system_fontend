@@ -1,37 +1,44 @@
 import React from "react";
-import { Button } from "antd";
-import { ArrowLeftOutlined, HomeOutlined } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
-import "../assets/styles/auth/NotFound.css";
+import { Link } from "react-router-dom";
+import {
+  ArrowLeftOutlined,
+  HomeOutlined,
+  CoffeeOutlined,
+} from "@ant-design/icons";
 
-const NotFound = () => {
-  const navigate = useNavigate();
-
-  const handleBackHome = () => {
-    navigate("/");
-  };
-
+export default function NotFound() {
   return (
-    <div className="notfound-wrapper">
-      <div className="notfound-container">
-        <div className="notfound-error">404</div>
-        <h1 className="notfound-title">Page Not Found</h1>
-        <p className="notfound-description">
-          Sorry, the page you are looking for does not exist. It might have been
-          moved or deleted.
+    <main className="restaurant-404">
+      <Link to="/" className="restaurant-404-brand">
+        <CoffeeOutlined /> JLER SKY RESTAURANT
+      </Link>
+      <section className="restaurant-404-card">
+        <span className="restaurant-404-eyebrow">MỘT CHÚT LẠC ĐƯỜNG</span>
+        <div className="restaurant-404-number" aria-hidden="true">
+          4
+          <span>
+            <CoffeeOutlined />
+          </span>
+          4
+        </div>
+        <h1>Trang bạn tìm chưa có trong thực đơn</h1>
+        <p>
+          Đường dẫn có thể đã thay đổi hoặc trang không còn tồn tại. Mời bạn trở
+          về để tiếp tục khám phá những món ngon.
         </p>
-        <Button
-          type="primary"
-          size="large"
-          className="notfound-btn"
-          icon={<HomeOutlined />}
-          onClick={handleBackHome}
-        >
-          Back to Home
-        </Button>
-      </div>
-    </div>
+        <div className="restaurant-404-actions">
+          <Link to="/" className="restaurant-404-primary">
+            <HomeOutlined /> Về trang chủ
+          </Link>
+          <Link to="/blog">
+            <ArrowLeftOutlined /> Khám phá nhà hàng
+          </Link>
+        </div>
+        <span className="restaurant-404-code">
+          LỖI 404 · KHÔNG TÌM THẤY TRANG
+        </span>
+      </section>
+      <footer>Hương vị quen thuộc, trải nghiệm trọn vẹn.</footer>
+    </main>
   );
-};
-
-export default NotFound;
+}

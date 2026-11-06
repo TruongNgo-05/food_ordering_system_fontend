@@ -1,249 +1,100 @@
-# 🍽️ Hệ Thống Đặt Hàng Nhà Hàng - Frontend
+# Nhà Hàng NQT — Frontend
 
-Ứng dụng web Online và trực tiếp tại nhà hàng với giao diện khách hàng, nhân viên và bảng điều khiển quản trị viên.
+Frontend của ứng dụng đặt món và quản lý nhà hàng, xây dựng bằng React 19 và Vite 7. Ứng dụng có các giao diện dành cho khách hàng, nhân viên và quản trị viên; dữ liệu nghiệp vụ được lấy từ backend qua REST API.
 
-**Live Demo**: [Vercel Deployment](#)  
-**Backend API**: [GitHub Backend](https://github.com/TruongNgo-05/food_ordering_system_backend)
+## Công nghệ
 
----
+- React 19, React Router 7
+- Vite 7
+- Ant Design, React Bootstrap và Bootstrap
+- Axios
+- Vitest, Testing Library và ESLint
 
-## 📋 Mục Lục
+## Yêu cầu
 
-- [Tính Năng Chính](#tính-năng-chính)
-- [Cài Đặt & Setup](#cài-đặt--setup)
-- [Hướng Dẫn Sử Dụng](#hướng-dẫn-sử-dụng)
-- [Xác Thực & Phân Quyền](#xác-thực--phân-quyền)
+- Node.js 22.12 trở lên
+- npm
+- Backend đang chạy nếu muốn sử dụng chức năng cần dữ liệu từ máy chủ
 
----
+## Cài đặt và chạy local
 
-## Tính Năng Chính
-
-### Khách Hàng (Customer)
-
-- Duyệt menu thực phẩm với bộ lọc & tìm kiếm
-- Quản lý giỏ hàng (thêm, xóa, cập nhật số lượng)
-- Theo dõi đơn hàng thời gian thực
-- Lưu yêu thích các món ăn
-- Đặt bàn & đặt hàng
-- Xem lịch sử đơn hàng
-- Chat hỗ trợ trực tiếp (WebSocket)
-- Thanh toán an toàn (Sepay)
-- Quản lý tài khoản & địa chỉ
-
-### Nhân Viên (Staff)
-
-- Xem danh sách đơn hàng đang chờ
-- Cập nhật trạng thái đơn hàng
-- Chat với khách hàng
-- Quản lý thông tin cá nhân
-- Xem báo cáo bán hàng
-
-### 🔐 Quản Trị Viên (Admin)
-
-- Bảng điều khiển thống kê chi tiết
-- Quản lý toàn bộ người dùng (Customer, Staff, Admin)
-- Quản lý menu thực phẩm
-- Quản lý danh mục món ăn
-- Quản lý toàn bộ đơn hàng
-- Quản lý voucher & khuyến mãi
-- Xem đánh giá & feedback khách hàng
-- Báo cáo doanh thu & thống kê
-- Quản lý cấu hình hệ thống
-
----
-
-## Công Nghệ
-
-| Công Nghệ           | Phiên Bản | Mục Đích                |
-| ------------------- | --------- | ----------------------- | --- |
-| **React**           | 19.2.4    | UI Framework            |
-| **Vite**            | 7.3.1     | Build tool & Dev server |
-| **React Router**    | 7.13.1    | Định tuyến ứng dụng     |
-| **Axios**           | 1.13.6    | HTTP Client             |
-| **Ant Design**      | 6.3.2     | UI Components Library   |
-| **React Bootstrap** | 2.10.10   | Bootstrap Components    |
-| **React Toastify**  | 11.0.5    | Thông báo/Toast         |
-| **Dayjs**           | 1.11.20   | Xử lý thời gian         |     |
-| **Google OAuth**    | 0.13.5    | Đăng nhập Google        |
-
----
-
-## Cài Đặt & Setup
-
-### Yêu Cầu Hệ Thống
-
-- **Node.js** v16+ (khuyên dùng v18+)
-- **npm** v7+ hoặc **yarn** v1.22+
-- Backend API đang chạy tại `http://localhost:8000`
-
-### Bước Cài Đặt Chi Tiết
-
-#### 1. Clone Repository
+Clone repository rồi mở terminal tại thư mục frontend:
 
 ```bash
-git clone https://github.com/yourusername/food_ordering_system_fontend.git
-cd food_ordering_system_fontend
-```
-
-#### 2. Cài Đặt Dependencies
-
-```bash
-npm install
-```
-
-#### 3. Tạo File Biến Môi Trường
-
-Tạo file `.env` tại thư mục root:
-
-```env
-# API Configuration
-VITE_API_URL=http://localhost:8000/api
-VITE_IMG_URL=http://localhost:8080
-```
-
-#### 4. Khởi Chạy Development Server
-
-```bash
+git clone <URL_REPOSITORY>
+cd <THU_MUC_FRONTEND>
+npm ci
 npm run dev
 ```
 
-Ứng dụng sẽ chạy tại: **http://localhost:5173**
+Mở URL được Vite hiển thị trong terminal (mặc định là `http://localhost:5173`).
 
----
+### Cấu hình kết nối backend
 
-## Hướng Dẫn Sử Dụng
+Frontend mặc định gọi API tại `http://localhost:8080/api`. Nếu backend chạy ở địa chỉ khác, tạo file `.env.local` tại thư mục gốc của frontend:
 
-### Tài Khoản Test
-
-#### Admin
-
-```
-UserName: admin
-Password: 1234
+```dotenv
+VITE_API_URL=http://localhost:8080/api
+VITE_IMG_URL=http://localhost:8080
 ```
 
-#### Customer
+- `VITE_API_URL`: địa chỉ gốc của REST API.
+- `VITE_IMG_URL`: địa chỉ backend dùng để tải hình ảnh/tài nguyên. Có thể bỏ nếu không cần cấu hình riêng.
 
-```
-Email: user1 or user2
-Password: 1234
-```
+Sau khi thay đổi biến môi trường, khởi động lại máy chủ Vite. Không commit file `.env` hoặc `.env.local`. Các biến có tiền tố `VITE_` được đóng gói vào mã frontend và có thể được người dùng xem; không đặt mật khẩu, khóa bí mật hoặc thông tin nhạy cảm vào đây.
 
-#### Staff
-
-```
-Email: user3
-Password: 1234
-```
-
-### Quy Trình Đặt Hàng (Customer)
-
-1. Đăng nhập/Đăng ký tài khoản
-2. Duyệt menu và chọn món ăn
-3. Thêm vào giỏ hàng
-4. Xem giỏ hàng và cập nhật số lượng
-5. Nhập địa chỉ giao hàng
-6. Chọn phương thức thanh toán
-7. Xác nhận đơn hàng
-8. Theo dõi trạng thái đơn hàng trong "Đơn hàng của tôi"
-9. Yêu cầu hỗ trợ và hoàn tiền
-
-### Quy Trình Xử Lý Đơn Hàng (Staff)
-
-1. Đăng nhập tài khoản Staff
-2. Xem danh sách đơn hàng chờ xử lý
-3. Cập nhật trạng thái (Đang chuẩn bị → Đang giao → Hoàn thành)
-4. Chat với khách hàng nếu cần
-
-### Quy Trình Quản Lý (Admin)
-
-1. Đăng nhập Admin Panel
-2. Truy cập bảng điều khiển để xem thống kê
-3. Quản lý menu: Thêm/Sửa/Xóa món ăn
-4. Quản lý người dùng: Duyệt, kích hoạt, khóa tài khoản
-5. Quản lý đơn hàng: Xem chi tiết, xuất báo cáo
-6. Quản lý voucher: Tạo & quản lý khuyến mãi
-7. Quản lý bàn ăn : Thêm bàn và tự tạo qr bàn
-8. Xem các đơn hủy và hoàn đơn
-
----
-
-## Xác Thực & Phân Quyền
-
-### Phương Thức Xác Thực JWT (JSON Web Token)
-
-- Đăng nhập bằng email/password
-- Token được lưu trong `localStorage`
-- Tự động gửi trong mỗi request (Authorization header)
-
-### CORS Error
-
-- Kiểm tra Backend CORS configuration
-- Đảm bảo `VITE_API_URL` khớp với Backend
-
-### Token Hết Hạn
-
-- Ứng dụng tự động refresh token
-- Nếu không thành công, user sẽ bị logout
-
-## API Integration
-
-### Cấu Hình Axios
-
-File: [src/services/apiClient.js](src/services/apiClient.js)
-
-```javascript
-// Base URL được lấy từ .env
-const API_URL = import.meta.env.VITE_API_URL;
-```
-
----
-
-## UI & Styling
-
-### Responsive Design
-
-Ứng dụng fully responsive cho:
-
-- Mobile (< 576px)
-- Tablet (576px - 992px)
-- Desktop (> 992px)
-
----
-
-## Triển Khai (Deployment)
-
-### Vercel
-
-1. **Push code lên GitHub**
-
-   ```bash
-   git push origin main
-   ```
-
-2. **Connect Vercel với GitHub**
-   - Vào vercel.com
-   - Import project từ GitHub
-   - Cấu hình environment variables
-
-3. **Environment Variables trên Vercel**
-
-   ```
-   VITE_API_URL=https://api.example.com/api
-   ```
-
-4. **Deploy**
-   - Vercel tự động build & deploy khi push code
-   - File cấu hình: [vercel.json](vercel.json)
-
-### Docker (Tùy Chọn)
+## Kiểm tra và build
 
 ```bash
-# Build Docker image
-docker build -t food-ordering-frontend .
-
-# Run container
-docker run -p 5173:5173 food-ordering-frontend
+npm run lint      # Kiểm tra ESLint
+npm test          # Chạy unit tests
+npm run build     # Build production vào thư mục dist/
+npm run preview   # Chạy thử bản build production
 ```
 
----
+## Đưa mã nguồn lên GitHub
+
+Nếu repository Git đã được tạo và cấu hình remote:
+
+```bash
+git add .
+git commit -m "Update frontend README"
+git push
+```
+
+Nếu chưa cấu hình remote, thêm URL repository của bạn trước khi push:
+
+```bash
+git remote add origin <URL_REPOSITORY>
+git push -u origin main
+```
+
+Thay `main` bằng tên branch đang sử dụng nếu cần. Không đưa `node_modules/`, `dist/` hoặc file môi trường `.env*` lên Git; các mục này đã được loại trừ trong `.gitignore`.
+
+## Deploy lên Vercel
+
+1. Đẩy repository lên GitHub rồi import repository đó vào Vercel.
+2. Chọn framework **Vite**. Nếu repository này là thư mục gốc của repository, dùng các cấu hình:
+   - Build command: `npm run build`
+   - Output directory: `dist`
+   - Install command: `npm ci`
+3. Trong **Project Settings → Environment Variables**, khai báo `VITE_API_URL` và `VITE_IMG_URL` với địa chỉ backend production.
+4. Deploy lại sau khi thay đổi biến môi trường.
+
+`vercel.json` đã cấu hình chuyển các đường dẫn về `index.html` để hỗ trợ điều hướng của ứng dụng React. Backend production cần cho phép frontend truy cập API và cấu hình CORS/cookie phù hợp nếu dùng đăng nhập bằng cookie.
+
+## Cấu trúc thư mục
+
+```text
+src/
+├── components/   # Thành phần giao diện dùng chung và theo vai trò
+├── context/      # Trạng thái đăng nhập và dữ liệu dùng chung
+├── layouts/      # Bố cục khách hàng, nhân viên và quản trị
+├── pages/        # Các trang theo nghiệp vụ
+├── routers/      # Bảo vệ và điều hướng route
+├── services/     # Tích hợp API backend
+├── styles/       # CSS toàn ứng dụng
+└── utils/        # Hàm tiện ích
+```
+
+Các route chính được khai báo trong `src/App.jsx`; cấu hình gọi API nằm trong `src/services/apiClient.js`.

@@ -276,7 +276,7 @@ const AdminFoods = () => {
         ]}
       />
 
-      <div className="filter-bar">
+      <div className="filter-bar admin-inline-filter">
         <div style={{ flex: 1, minWidth: 220 }}>
           <Input
             placeholder="Tìm tên món..."
@@ -312,7 +312,6 @@ const AdminFoods = () => {
           onToggleStatus={toggleStatus}
           onView={handleView}
           onEdit={(r) => {
-          
             setEditingRecord(r);
             setOpenEdit(true);
           }}

@@ -1,3 +1,5 @@
+import { escapeHtml } from "../../utils/escapeHtml";
+import { suggestTableNumber } from "../../utils/tableNumberSuggestion";
 import React, { useState, useEffect } from "react";
 import { Form, Input, message, Button } from "antd";
 import { QrcodeOutlined } from "@ant-design/icons";
@@ -12,8 +14,6 @@ import TableQrViewModal from "../../components/modal/admin/TableQrViewModal";
 
 import adminTableService from "../../services/admin/adminTableService";
 import tableService from "../../services/user/tableService";
-
-import "../../assets/styles/pages/AdminPages.css";
 
 const pageSize = 5;
 
@@ -67,6 +67,24 @@ const AdminTable = () => {
   // =========================================================
   // ADD
   // =========================================================
+  const openCreate = async () => {
+    addForm.resetFields();
+    try {
+      const [firstResponse, allResponse] = await Promise.all([
+        adminTableService.getAllTable({ page: 0, size: 1, sort: "id,asc" }),
+        adminTableService.getQrTable(),
+      ]);
+      const first = firstResponse.data?.data?.content?.[0]?.tableNumber;
+      addForm.setFieldValue(
+        "tableNumber",
+        suggestTableNumber(allResponse.data?.data || [], first),
+      );
+    } catch {
+      message.info("Chưa lấy được mã gợi ý. Bạn có thể nhập mã bàn.");
+    }
+    setOpenAdd(true);
+  };
+
   const handleAdd = async () => {
     try {
       const values = await addForm.validateFields();
@@ -188,15 +206,15 @@ const AdminTable = () => {
         return `
           <div class="print-qr-card">
             <div class="print-qr-title">
-              Bàn ${tableNumber}
+              Bàn ${escapeHtml(tableNumber)}
             </div>
 
             ${
               qrCode
                 ? `
                   <img
-                    src="${qrCode}"
-                    alt="QR ${tableNumber}"
+                    src="${escapeHtml(qrCode)}"
+                    alt="QR ${escapeHtml(tableNumber)}"
                   />
                 `
                 : `
@@ -207,7 +225,7 @@ const AdminTable = () => {
             }
 
             <div class="print-qr-link">
-              ${tableUrl}
+              ${escapeHtml(tableUrl)}
             </div>
           </div>
         `;
@@ -371,7 +389,7 @@ const AdminTable = () => {
         title="Quản lý bàn ăn"
         description="Quản lý bàn ăn trong nhà hàng"
         buttonText="Thêm bàn"
-        handleAdd={() => setOpenAdd(true)}
+        handleAdd={openCreate}
         extra={
           <Button icon={<QrcodeOutlined />} onClick={handlePrintQrCodes}>
             In tất cả QR bàn

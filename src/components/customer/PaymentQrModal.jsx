@@ -1,6 +1,5 @@
 import React from "react";
 import { Modal } from "antd";
-import "../../assets/styles/customer/PaymentQrModal.css";
 
 const PaymentQrModal = ({
   open,

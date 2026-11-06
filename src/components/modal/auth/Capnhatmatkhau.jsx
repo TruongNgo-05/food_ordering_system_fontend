@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Modal, Form, Input, Button } from "antd";
 import { LockOutlined } from "@ant-design/icons";
 import { toast } from "react-toastify";
-import "../../../assets/styles/auth/ChangePassword.css";
 const Capnhatmatkhau = ({
   open = false,
   onCancel = () => {},

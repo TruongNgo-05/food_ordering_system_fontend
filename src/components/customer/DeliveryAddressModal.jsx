@@ -1,459 +1,312 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { Modal } from "antd";
-import { toast } from "react-toastify";
-import { EnvironmentOutlined } from "@ant-design/icons";
-
+import React, { useCallback, useEffect, useState } from "react";
+import { Button, Empty, Modal, Spin, message } from "antd";
+import {
+  EnvironmentOutlined,
+  PlusOutlined,
+  CheckCircleFilled,
+  EditOutlined,
+  DeleteOutlined,
+  ArrowLeftOutlined,
+} from "@ant-design/icons";
+import VietnamAddressFields from "./VietnamAddressFields";
 import addressService from "../../services/customer/addressService";
-import "../../assets/styles/modal/DeliveryAddressModal.css";
 
-const INIT_FORM = {
-  receiverName: "",
-  receiverPhone: "",
-  city: "",
-  district: "",
-  ward: "",
-  detailAddress: "",
-};
-
+const EMPTY = { receiverName: "", receiverPhone: "", address: "" };
 export default function DeliveryAddressModal({ open, onCancel, onSave }) {
-  const [addressData, setAddressData] = useState([]);
-  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [addresses, setAddresses] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState(INIT_FORM);
-
-  const setField = (key) => (e) =>
-    setForm((prev) => ({
-      ...prev,
-      [key]: e.target.value,
-    }));
-
-  // ================= LOAD =================
-  useEffect(() => {
-    fetch("https://provinces.open-api.vn/api/?depth=3")
-      .then((res) => res.json())
-      .then(setAddressData)
-      .catch(() => {
-        toast.error("Không tải được dữ liệu địa chỉ!");
-      });
-  }, []);
+  const [form, setForm] = useState(EMPTY);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!open) return;
-
+    let canceled = false;
+    setLoading(true);
+    setError("");
+    setForm(EMPTY);
+    setEditingId(null);
+    setShowForm(false);
     addressService
       .getMyAddresses()
       .then((res) => {
-        setSavedAddresses(res.data.data || []);
+        if (canceled) return;
+        const list = res.data?.data || [];
+        setAddresses(list);
+        setShowForm(list.length === 0);
       })
       .catch(() => {
-        toast.error("Không tải được địa chỉ");
+        if (!canceled)
+          setError("Không tải được địa chỉ. Đóng và mở lại để thử lại.");
+      })
+      .finally(() => {
+        if (!canceled) setLoading(false);
       });
+    return () => {
+      canceled = true;
+    };
   }, [open]);
 
-  // ================= OPTIONS =================
-  const districtOptions = useMemo(() => {
-    return addressData.find((c) => c.name === form.city)?.districts || [];
-  }, [form.city, addressData]);
-
-  const wardOptions = useMemo(() => {
-    return districtOptions.find((d) => d.name === form.district)?.wards || [];
-  }, [districtOptions, form.district]);
-
-  // ================= HELPERS =================
-  const resetForm = () => {
-    setEditingId(null);
-
-    setForm(INIT_FORM);
-  };
-
-  const reloadAddresses = async () => {
+  const reload = async () => {
     const res = await addressService.getMyAddresses();
-
-    const addresses = res.data.data || [];
-
-    setSavedAddresses(addresses);
-
-    return addresses;
+    setAddresses(res.data?.data || []);
   };
-
-  // ================= CHỌN ADDRESS =================
-  const handleSelectAddress = async (item) => {
+  const changeAddress = useCallback(
+    (address) => setForm((prev) => ({ ...prev, address })),
+    [],
+  );
+  const field = (key) => (event) =>
+    setForm((prev) => ({ ...prev, [key]: event.target.value }));
+  const selectAddress = async (item) => {
+    if (busy) return;
+    setBusy(true);
     try {
-      await addressService.updateAddress(item.id, {
-        isDefault: true,
-      });
-
-      setSavedAddresses((prev) =>
-        prev.map((addr) => ({
-          ...addr,
-          isDefault: addr.id === item.id,
-        })),
-      );
-
-      onSave({
-        id: item.id,
-        address: item.address,
-        receiverName: item.receiverName,
-        receiverPhone: item.receiverPhone,
-      });
-
-      toast.success("Đã chọn địa chỉ");
-    } catch {
-      toast.error("Không thể đặt mặc định");
+      await addressService.updateAddress(item.id, { isDefault: true });
+      await onSave(item);
+      onCancel();
+    } catch (err) {
+      message.error(err.response?.data?.message || "Không thể chọn địa chỉ");
+    } finally {
+      setBusy(false);
     }
   };
-
-  // ================= THÊM ADDRESS =================
-  const handleSave = async () => {
-    const { receiverName, receiverPhone, city, district, ward, detailAddress } =
-      form;
-
+  const save = async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    const payload = Object.fromEntries(
+      Object.entries(form).map(([key, value]) => [key, value.trim()]),
+    );
+    payload.receiverPhone = payload.receiverPhone.replace(/[\s.-]/g, "");
     if (
-      !receiverName.trim() ||
-      !receiverPhone.trim() ||
-      !city ||
-      !district ||
-      !ward ||
-      !detailAddress.trim()
+      !payload.receiverName ||
+      !payload.address ||
+      !/^(0[35789]\d{8}|\+84[35789]\d{8})$/.test(payload.receiverPhone)
     ) {
-      toast.warning("Vui lòng nhập đầy đủ thông tin");
-
+      setError(
+        "Vui lòng nhập họ tên, số điện thoại Việt Nam hợp lệ và địa chỉ đầy đủ.",
+      );
       return;
     }
-
+    setBusy(true);
+    setError("");
     try {
-      const fullAddress = `${detailAddress.trim()}, ${ward}, ${district}, ${city}`;
-
-      await addressService.createAddress({
-        address: fullAddress,
-        receiverName: receiverName.trim(),
-        receiverPhone: receiverPhone.trim(),
-        isDefault: savedAddresses.length === 0,
-      });
-
-      const addresses = await reloadAddresses();
-
-      const newest = addresses[addresses.length - 1];
-
-      onSave({
-        id: newest?.id,
-        address: newest?.address,
-        receiverName: newest?.receiverName,
-        receiverPhone: newest?.receiverPhone,
-      });
-
-      toast.success("Lưu địa chỉ thành công");
-
-      resetForm();
-    } catch {
-      toast.error("Lưu địa chỉ thất bại");
+      const res = editingId
+        ? await addressService.updateAddress(editingId, {
+            ...payload,
+            isDefault: true,
+          })
+        : await addressService.createAddress({ ...payload, isDefault: true });
+      const saved = res.data?.data;
+      if (!saved?.id) throw new Error("Không nhận được địa chỉ đã lưu");
+      await onSave(saved);
+      message.success(
+        editingId
+          ? "Đã cập nhật địa chỉ giao hàng"
+          : "Đã lưu địa chỉ giao hàng",
+      );
+      onCancel();
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Không lưu được địa chỉ. Vui lòng thử lại.",
+      );
+    } finally {
+      setBusy(false);
     }
   };
-
-  // ================= SỬA ADDRESS =================
-  const handleEdit = async () => {
-    if (!editingId) {
-      toast.warning("Chưa chọn địa chỉ");
-
-      return;
-    }
-
-    if (!form.receiverName.trim() || !form.receiverPhone.trim()) {
-      toast.warning("Vui lòng nhập tên và số điện thoại");
-
-      return;
-    }
-
-    try {
-      await addressService.updateAddress(editingId, {
-        receiverName: form.receiverName.trim(),
-        receiverPhone: form.receiverPhone.trim(),
-      });
-
-      await reloadAddresses();
-
-      toast.success("Cập nhật thành công");
-
-      resetForm();
-    } catch {
-      toast.error("Cập nhật thất bại");
-    }
-  };
-
-  // ================= XÓA ADDRESS =================
-  const handleDelete = async (id) => {
-    try {
-      await addressService.deleteAddress(id);
-
-      await reloadAddresses();
-
-      toast.success("Đã xóa địa chỉ");
-    } catch {
-      toast.error("Xóa địa chỉ thất bại");
-    }
-  };
-
-  // ================= RENDER =================
+  const deleteAddress = (item) =>
+    Modal.confirm({
+      title: "Xóa địa chỉ này?",
+      content: item.address,
+      okText: "Xóa địa chỉ",
+      cancelText: "Giữ lại",
+      okButtonProps: { danger: true },
+      async onOk() {
+        try {
+          await addressService.deleteAddress(item.id);
+          await reload();
+        } catch (err) {
+          message.error(
+            err.response?.data?.message || "Không xóa được địa chỉ",
+          );
+          throw err;
+        }
+      },
+    });
   return (
     <Modal
+      open={open}
+      onCancel={() => !busy && onCancel()}
+      footer={null}
+      width={680}
+      centered
+      className="delivery-address-dialog"
       title={
         <span>
-          <EnvironmentOutlined style={{ marginRight: 8 }} />
-          Địa chỉ giao hàng
+          <EnvironmentOutlined /> Địa chỉ giao hàng
         </span>
       }
-      open={open}
-      onCancel={() => {
-        resetForm();
-
-        onCancel();
-      }}
-      onOk={editingId ? handleEdit : handleSave}
-      okText={editingId ? "Cập nhật" : "Lưu địa chỉ"}
-      cancelText="Hủy"
+      maskClosable={!busy}
+      closable={!busy}
     >
-      <div className="dam-container">
-        {/* ADDRESS LIST */}
-        {savedAddresses.length > 0 && (
-          <div>
-            <p className="dam-section-title">Địa chỉ đã lưu</p>
-
-            <div className="dam-address-list">
-              {savedAddresses.map((item) => (
-                <div
+      <p className="address-intro">
+        Chọn nơi nhận món để nhà hàng giao đến bạn thật thuận tiện.
+      </p>
+      {error && (
+        <div className="address-error" role="alert">
+          {error}
+        </div>
+      )}
+      <Spin spinning={loading}>
+        {!showForm ? (
+          <>
+            <div className="address-list-heading">
+              <h3>Địa chỉ của bạn</h3>
+              <span>{addresses.length} địa chỉ</span>
+            </div>
+            <div className="address-book-list">
+              {addresses.map((item) => (
+                <article
                   key={item.id}
-                  className={`dam-address-card ${
-                    item.isDefault ? "dam-address-card--default" : ""
-                  }`}
-                  onClick={() => handleSelectAddress(item)}
+                  className={`address-book-card ${item.isDefault ? "is-default" : ""}`}
                 >
-                  {/* HEADER */}
-                  <div className="dam-address-card__header">
-                    <span className="dam-address-card__name">
-                      {item.receiverName}
-                    </span>
-
-                    <span className="dam-address-card__phone">
-                      {item.receiverPhone}
-                    </span>
+                  <div className="address-pin">
+                    <EnvironmentOutlined />
                   </div>
-
-                  {/* ADDRESS */}
-                  <div className="dam-address-card__address">
-                    {item.address}
-                  </div>
-
-                  {/* FOOTER */}
-                  <div className="dam-address-card__footer">
-                    {item.isDefault ? (
-                      <span className="dam-badge--default">✓ Mặc định</span>
-                    ) : (
-                      <span />
+                  <div className="address-book-content">
+                    <div className="address-recipient">
+                      <strong>{item.receiverName}</strong>
+                      <span>{item.receiverPhone}</span>
+                    </div>
+                    <p>{item.address}</p>
+                    {item.isDefault && (
+                      <span className="address-default">
+                        <CheckCircleFilled /> Mặc định
+                      </span>
                     )}
-
-                    <div className="dam-address-card__actions">
-                      {/* SỬA */}
-                      <button
-                        className="dam-btn dam-btn--edit"
-                        onClick={(e) => {
-                          e.stopPropagation();
-
+                    <div className="address-book-actions">
+                      <Button
+                        type="link"
+                        icon={<EditOutlined />}
+                        disabled={busy}
+                        onClick={() => {
                           setEditingId(item.id);
-
-                          setForm((prev) => ({
-                            ...prev,
+                          setForm({
                             receiverName: item.receiverName || "",
                             receiverPhone: item.receiverPhone || "",
-                            detailAddress: item.address || "",
-                          }));
+                            address: item.address || "",
+                          });
+                          setShowForm(true);
+                          setError("");
                         }}
                       >
                         Sửa
-                      </button>
-
-                      {/* XÓA */}
-                      <button
-                        className="dam-btn dam-btn--delete"
-                        onClick={(e) => {
-                          e.stopPropagation();
-
-                          handleDelete(item.id);
-                        }}
+                      </Button>
+                      <Button
+                        type="text"
+                        danger
+                        icon={<DeleteOutlined />}
+                        disabled={busy}
+                        onClick={() => deleteAddress(item)}
                       >
                         Xóa
-                      </button>
+                      </Button>
+                      <Button
+                        type="primary"
+                        loading={busy}
+                        onClick={() => selectAddress(item)}
+                      >
+                        Giao đến đây
+                      </Button>
                     </div>
                   </div>
-                </div>
+                </article>
               ))}
+              {!addresses.length && !loading && (
+                <Empty description="Bạn chưa lưu địa chỉ nào" />
+              )}
             </div>
-          </div>
-        )}
-
-        {/* ================= EDIT MODE ================= */}
-        {editingId ? (
-          <>
-            {/* TÊN */}
-            <div className="dam-field">
-              <p className="dam-field__label">Tên người nhận</p>
-
-              <input
-                className="dam-input"
-                value={form.receiverName}
-                onChange={setField("receiverName")}
-                placeholder="Nhập tên người nhận..."
-              />
-            </div>
-
-            {/* PHONE */}
-            <div className="dam-field">
-              <p className="dam-field__label">Số điện thoại</p>
-
-              <input
-                className="dam-input"
-                value={form.receiverPhone}
-                onChange={setField("receiverPhone")}
-                placeholder="Nhập số điện thoại..."
-              />
-            </div>
-
-            {/* ADDRESS */}
-            <div className="dam-field">
-              <p className="dam-field__label">Địa chỉ hiện tại</p>
-
-              <textarea
-                className="dam-input"
-                value={form.detailAddress}
-                readOnly
-                rows={3}
-                style={{
-                  resize: "none",
-                  background: "#f5f5f5",
-                  cursor: "not-allowed",
-                }}
-              />
-            </div>
-
-            {/* CANCEL */}
-            <button
-              className="dam-btn dam-btn--cancel-edit"
-              onClick={resetForm}
+            <Button
+              block
+              className="address-add-button"
+              icon={<PlusOutlined />}
+              disabled={busy || loading}
+              onClick={() => {
+                setForm(EMPTY);
+                setEditingId(null);
+                setShowForm(true);
+                setError("");
+              }}
             >
-              Hủy sửa
-            </button>
+              Thêm địa chỉ mới
+            </Button>
           </>
         ) : (
-          <>
-            {/* TÊN */}
-            <div className="dam-field">
-              <p className="dam-field__label">Tên người nhận</p>
-
-              <input
-                className="dam-input"
-                value={form.receiverName}
-                onChange={setField("receiverName")}
-                placeholder="Nhập tên người nhận..."
-              />
+          <form className="address-editor" onSubmit={save}>
+            <div className="address-list-heading">
+              <h3>{editingId ? "Chỉnh sửa địa chỉ" : "Địa chỉ mới"}</h3>
+              {!!addresses.length && (
+                <Button
+                  type="text"
+                  icon={<ArrowLeftOutlined />}
+                  disabled={busy}
+                  onClick={() => {
+                    setShowForm(false);
+                    setError("");
+                  }}
+                >
+                  Danh sách
+                </Button>
+              )}
             </div>
-
-            {/* PHONE */}
-            <div className="dam-field">
-              <p className="dam-field__label">Số điện thoại</p>
-
-              <input
-                className="dam-input"
-                value={form.receiverPhone}
-                onChange={setField("receiverPhone")}
-                placeholder="Nhập số điện thoại..."
-              />
+            <div className="address-form-row">
+              <label>
+                Người nhận
+                <input
+                  autoComplete="name"
+                  required
+                  maxLength={100}
+                  value={form.receiverName}
+                  onChange={field("receiverName")}
+                  placeholder="Họ và tên"
+                />
+              </label>
+              <label>
+                Số điện thoại
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  maxLength={12}
+                  value={form.receiverPhone}
+                  onChange={field("receiverPhone")}
+                  placeholder="0912 345 678"
+                />
+              </label>
             </div>
-
-            {/* CITY */}
-            <div className="dam-field">
-              <p className="dam-field__label">Tỉnh/Thành phố</p>
-
-              <select
-                className="dam-select"
-                value={form.city}
-                onChange={(e) =>
-                  setForm((p) => ({
-                    ...p,
-                    city: e.target.value,
-                    district: "",
-                    ward: "",
-                  }))
-                }
-              >
-                <option value="">Chọn Tỉnh/Thành phố</option>
-
-                {addressData.map((item) => (
-                  <option key={item.code} value={item.name}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
+            <VietnamAddressFields
+              key={editingId || "new"}
+              value={form.address}
+              onChange={changeAddress}
+              disabled={busy}
+            />
+            <p className="address-form-hint">
+              <EnvironmentOutlined /> Ghi đầy đủ số nhà và khu vực để nhân viên
+              giao hàng dễ tìm.
+            </p>
+            <div className="address-editor-footer">
+              <Button disabled={busy} onClick={onCancel}>
+                Để sau
+              </Button>
+              <Button type="primary" htmlType="submit" loading={busy}>
+                Lưu và dùng địa chỉ
+              </Button>
             </div>
-
-            {/* DISTRICT */}
-            <div className="dam-field">
-              <p className="dam-field__label">Quận/Huyện</p>
-
-              <select
-                className="dam-select"
-                value={form.district}
-                onChange={(e) =>
-                  setForm((p) => ({
-                    ...p,
-                    district: e.target.value,
-                    ward: "",
-                  }))
-                }
-                disabled={!form.city}
-              >
-                <option value="">Chọn Quận/Huyện</option>
-
-                {districtOptions.map((item) => (
-                  <option key={item.code} value={item.name}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* WARD */}
-            <div className="dam-field">
-              <p className="dam-field__label">Phường/Xã</p>
-
-              <select
-                className="dam-select"
-                value={form.ward}
-                onChange={setField("ward")}
-                disabled={!form.district}
-              >
-                <option value="">Chọn Phường/Xã</option>
-
-                {wardOptions.map((item) => (
-                  <option key={item.code} value={item.name}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* DETAIL */}
-            <div className="dam-field">
-              <p className="dam-field__label">Địa chỉ chi tiết</p>
-
-              <input
-                className="dam-input"
-                value={form.detailAddress}
-                onChange={setField("detailAddress")}
-                placeholder="Số nhà, tên đường..."
-              />
-            </div>
-          </>
+          </form>
         )}
-      </div>
+      </Spin>
     </Modal>
   );
 }

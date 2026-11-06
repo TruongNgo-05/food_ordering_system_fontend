@@ -4,7 +4,7 @@ const adminUserService = {
 
   getUserById: (id) => api.get(`/admin/account/${id}`),
 
-  createUser: (data) => api.post("/account", data),
+  createUser: (data) => api.post("/admin/account", data),
 
   updateUser: (id, data) => api.put(`/admin/account/${id}`, data),
 

@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useState } from "react";
-import "../../assets/styles/staff/TableRestaurant.css";
+import { buildTablePlan, canCheckIn } from "../../utils/staffTablePlan";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import { Input, Select, message } from "antd";
-import { getTableOrderDetails } from "../../data/detailOrderTable";
+import sepayService from "../../services/sepayService";
 import tablesStaffService from "../../services/staff/tablesStaffService";
 import orderStaffService from "../../services/staff/orderStaffService";
 import bookingStaffService from "../../services/staff/bookingStaffService";
@@ -23,23 +23,6 @@ import {
   FireOutlined,
 } from "@ant-design/icons";
 
-/* ==========================================================================
-   1. MOCK DATA TÍCH HỢP SẴN TRONG FILE
-   ========================================================================== */
-
-export const MOCK_MENU = [
-  { id: "m1", name: "Khoai tây lắc phô mai giòn", price: 45000 },
-  { id: "m2", name: "Nem rán hải sản Hà Nội (6 cuốn)", price: 75000 },
-  { id: "m3", name: "Salad bò sốt chanh leo chua ngọt", price: 69000 },
-  { id: "m4", name: "Ba chỉ bò Mỹ ướp sốt tiêu đen", price: 129000 },
-  { id: "m5", name: "Bò Wagyu nướng đá sốt nấm Truffle", price: 219000 },
-  { id: "m6", name: "Lẩu Thái Tomyum hải sản chua cay", price: 289000 },
-  { id: "m7", name: "Lẩu riêu cua bắp bò sườn sụn", price: 319000 },
-  { id: "m8", name: "Bia thủ công IPA ướp lạnh", price: 45000 },
-  { id: "m9", name: "Trà đào cam sả hạt chia", price: 35000 },
-  { id: "m10", name: "Kem dừa sáp Côn Đảo", price: 35000 },
-];
-
 const getTodayStr = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -50,196 +33,6 @@ const getOffsetDate = (offsetDays) => {
   d.setDate(d.getDate() + offsetDays);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-
-const getFutureBooking = (minutesFromNow) => {
-  const d = new Date();
-  d.setMinutes(d.getMinutes() + minutesFromNow);
-  return {
-    bookingDate: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
-    bookingTime: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
-  };
-};
-
-const yellowReservation = getFutureBooking(120);
-const USE_STAFF_TABLE_MOCK =
-  import.meta.env.VITE_USE_STAFF_TABLE_MOCK === "true";
-
-export const MOCK_RESERVATIONS = [
-  {
-    id: "res-03",
-    tableId: "T-09",
-    tableName: "fd2",
-    customerName: "Nguyễn Minh Anh",
-    phone: "0901.234.567",
-    bookingDate: getTodayStr(),
-    bookingTime: "18:30",
-    note: "Khách đã đến, chờ nhân viên tiếp nhận",
-    status: "arrived_waiting",
-  },
-  {
-    id: "res-01",
-    tableId: "T-04",
-    tableName: "Bàn 04",
-    customerName: "Hoàng Thu Thảo",
-    phone: "0912.345.678",
-    bookingDate: getTodayStr(),
-    bookingTime: "15:00",
-    note: "Tiệc sinh nhật gia đình, yêu cầu nến và hoa tươi",
-    status: "locked_holding",
-  },
-  {
-    id: "res-02",
-    tableId: "T-08",
-    tableName: "Bàn 08",
-    customerName: "Trần Quốc Huy",
-    phone: "0988.777.666",
-    ...yellowReservation,
-    note: "Tiếp khách đối tác kinh doanh",
-    status: "upcoming_waiting",
-  },
-];
-
-export const MOCK_TABLES = [
-  {
-    id: "T-01",
-    tableNumber: "Bàn 01",
-    capacity: 4,
-    status: "available",
-    activeReservationId: "res-03",
-  },
-  {
-    id: "T-02",
-    tableNumber: "f02",
-    capacity: 4,
-    status: "occupied",
-    currentSession: {
-      startedAt: "18:15",
-      batches: [
-        {
-          id: "b-1",
-          batchNumber: 1,
-          timestamp: "18:16",
-          items: [
-            {
-              id: "it-1",
-              name: "Ba chỉ bò Mỹ ướp sốt tiêu đen",
-              price: 129000,
-              quantity: 2,
-            },
-            {
-              id: "it-2",
-              name: "Khoai tây lắc phô mai giòn",
-              price: 45000,
-              quantity: 1,
-            },
-          ],
-        },
-        {
-          id: "b-2",
-          batchNumber: 2,
-          timestamp: "18:50",
-          items: [
-            {
-              id: "it-3",
-              name: "Bia thủ công IPA ướp lạnh",
-              price: 45000,
-              quantity: 3,
-            },
-          ],
-        },
-      ],
-    },
-  },
-  { id: "T-03", tableNumber: "Bàn 03", capacity: 2, status: "available" },
-  {
-    id: "T-04",
-    tableNumber: "Bàn 04",
-    capacity: 4,
-    status: "available",
-    activeReservationId: "res-01",
-  },
-  {
-    id: "T-05",
-    tableNumber: "Bàn 05",
-    capacity: 6,
-    status: "occupied",
-    currentSession: {
-      startedAt: "18:40",
-      batches: [
-        {
-          id: "b-5-1",
-          batchNumber: 1,
-          timestamp: "18:42",
-          items: [
-            {
-              id: "it-4",
-              name: "Lẩu Thái Tomyum hải sản chua cay",
-              price: 289000,
-              quantity: 1,
-            },
-            {
-              id: "it-5",
-              name: "Trà đào cam sả hạt chia",
-              price: 35000,
-              quantity: 4,
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    id: "T-06",
-    tableNumber: "Bàn 06",
-    capacity: 4,
-    status: "occupied",
-    currentSession: {
-      startedAt: "17:30",
-      batches: [
-        {
-          id: "b-6-1",
-          batchNumber: 1,
-          timestamp: "17:32",
-          items: [
-            {
-              id: "it-6",
-              name: "Lẩu riêu cua bắp bò sườn sụn",
-              price: 319000,
-              quantity: 1,
-            },
-            {
-              id: "it-7",
-              name: "Salad bò sốt chanh leo chua ngọt",
-              price: 69000,
-              quantity: 1,
-            },
-          ],
-        },
-      ],
-    },
-  },
-  { id: "T-07", tableNumber: "Bàn 07", capacity: 4, status: "available" },
-  {
-    id: "T-08",
-    tableNumber: "Bàn 08",
-    capacity: 6,
-    status: "available",
-    activeReservationId: "res-02",
-  },
-  {
-    id: "T-09",
-    tableNumber: "Bàn 09",
-    capacity: 8,
-    status: "available",
-    activeReservationId: "res-03",
-  },
-  { id: "T-10", tableNumber: "Bàn 10", capacity: 4, status: "available" },
-  { id: "T-11", tableNumber: "Bàn 11", capacity: 2, status: "available" },
-  { id: "T-12", tableNumber: "Bàn 12", capacity: 10, status: "available" },
-].map((table) => ({
-  ...table,
-  name: table.tableNumber,
-}));
 
 export const formatVND = (num) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(
@@ -289,13 +82,28 @@ const formatCashInput = (value) => {
 /* ==========================================================================
    2. GIAO DIỆN COMPONENT CHÍNH
    ========================================================================== */
+const formatDateTime = (value) => {
+  if (!value) return "—";
 
+  // Rút phần giây lẻ về tối đa 3 chữ số để trình duyệt đọc ổn định.
+  const normalized = String(value).replace(/(\.\d{3})\d+/, "$1");
+
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("vi-VN", {
+    hour12: false,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+};
 export default function StaffTableRestaurant() {
-  const [tables, setTables] = useState(MOCK_TABLES);
-  const [reservations, setReservations] = useState(MOCK_RESERVATIONS);
-  const [confirmedReservations, setConfirmedReservations] =
-    useState(MOCK_RESERVATIONS);
-  const [tableOrderVersion, setTableOrderVersion] = useState(0);
+  const [tables, setTables] = useState([]);
+  const [confirmedReservations, setConfirmedReservations] = useState([]);
 
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchTable, setSearchTable] = useState("");
@@ -307,118 +115,56 @@ export default function StaffTableRestaurant() {
   const [showMoveTableModal, setShowMoveTableModal] = useState(false);
   const [showItemsModal, setShowItemsModal] = useState(false);
   const [showBillModal, setShowBillModal] = useState(false);
-  const [showReservationModal, setShowReservationModal] = useState(false);
   const [tableOrderDetail, setTableOrderDetail] = useState(null);
   const [loadingTableOrderDetail, setLoadingTableOrderDetail] = useState(false);
   const [currentBillData, setCurrentBillData] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState("sepay");
+  const [paymentBusy, setPaymentBusy] = useState(false);
   const [cashReceived, setCashReceived] = useState("");
   const [moveTargetTableId, setMoveTargetTableId] = useState("");
 
-  const [resDateFilter, setResDateFilter] = useState("all");
+  const [resDateFilter, setResDateFilter] = useState("today");
+  const loadVersion = useRef(0);
 
   const loadTablesFromApi = useCallback(async () => {
-    if (USE_STAFF_TABLE_MOCK) return;
-
-    const [tableResult, reservationResult] = await Promise.allSettled([
-      tablesStaffService.getAllTableStaff(),
-      bookingStaffService.getAllBooking({
-        page: 0,
-        size: 100,
-        status: "CONFIRMED",
-      }),
-    ]);
-
-    if (tableResult.status === "fulfilled") {
-      const apiTables = tableResult.value?.data?.data || [];
-
-      setTables(
-        apiTables.map((table) => {
-          const tableId = String(table.id);
-          const tableNumber = String(table.tableNumber ?? tableId);
-          const reservation = table.reservationId
-            ? {
-                id: String(table.reservationId),
-                tableId,
-                tableName: tableNumber.startsWith("Bàn")
-                  ? tableNumber
-                  : `Bàn ${tableNumber}`,
-                customerName: table.customerName,
-                phone: table.customerPhone,
-                bookingDate: table.reservationTime?.slice(0, 10),
-                bookingTime: table.reservationTime?.slice(11, 16),
-                note: "",
-                status: table.reservationStatus?.toLowerCase(),
-              }
-            : null;
-
-          return {
-            id: tableId,
-            tableNumber,
-            name: tableNumber.startsWith("Bàn")
-              ? tableNumber
-              : `Bàn ${tableNumber}`,
-            capacity: Number(table.capacity || 0),
-            status: table.status || "available",
-            activeReservationId: reservation?.id || null,
-            apiReservation: reservation,
-            apiOrderId: table.orderId,
-            apiTotalPrice: table.totalPrice,
-          };
-        }),
-      );
-
-      setReservations(
-        apiTables
-          .filter((table) => table.reservationId)
-          .map((table) => ({
-            id: String(table.reservationId),
-            tableId: String(table.id),
-            tableName: table.tableNumber?.startsWith("Bàn")
-              ? table.tableNumber
-              : `Bàn ${table.tableNumber}`,
-            customerName: table.customerName,
-            phone: table.customerPhone,
-            bookingDate: table.reservationTime?.slice(0, 10),
-            bookingTime: table.reservationTime?.slice(11, 16),
-            note: "",
-            status: table.reservationStatus?.toLowerCase(),
-          })),
-      );
-    } else {
-      message.error(
-        tableResult.reason?.response?.data?.message ||
-          "Không tải được sơ đồ bàn",
-      );
-    }
-
-    if (reservationResult.status === "fulfilled") {
-      const reservationPayload = reservationResult.value?.data;
-      const confirmedReservationsData =
-        reservationPayload?.data?.content ||
-        reservationPayload?.content ||
-        (Array.isArray(reservationPayload?.data)
-          ? reservationPayload.data
-          : []);
-
-      setConfirmedReservations(
-        confirmedReservationsData.map((reservation) => ({
-          id: String(reservation.id),
-          tableName: reservation.tableNumber?.startsWith("Bàn")
-            ? reservation.tableNumber
-            : `Bàn ${reservation.tableNumber}`,
-          customerName: reservation.customerName,
-          phone: reservation.customerPhone,
-          bookingDate: reservation.reservationTime?.slice(0, 10),
-          bookingTime: reservation.reservationTime?.slice(11, 16),
-          note: "",
-          status: reservation.status?.toLowerCase(),
+    const version = ++loadVersion.current;
+    try {
+      const response = await tablesStaffService.getAllTableStaff();
+      if (version !== loadVersion.current) return;
+      const apiTables = response?.data?.data || [];
+      const bookings = apiTables.flatMap((table) =>
+        (table.reservations || []).map((r) => ({
+          id: String(r.id),
+          tableId: String(table.id),
+          tableName: String(table.tableNumber).startsWith("Bàn")
+            ? table.tableNumber
+            : `Bàn ${table.tableNumber}`,
+          customerName: r.customerName,
+          phone: r.customerPhone,
+          bookingDate: r.reservationTime?.slice(0, 10),
+          bookingTime: r.reservationTime?.slice(11, 16),
+          note: r.note || "",
+          status: "confirmed",
         })),
       );
-    } else {
+      setTables(
+        apiTables.map((table) => ({
+          ...table,
+          id: String(table.id),
+          tableNumber: String(table.tableNumber),
+          name: String(table.tableNumber).startsWith("Bàn")
+            ? table.tableNumber
+            : `Bàn ${table.tableNumber}`,
+          status: table.currentSession ? "occupied" : "available",
+          apiOrderId: table.orderId,
+          apiTotalPrice: table.totalPrice,
+        })),
+      );
+      setConfirmedReservations(bookings);
+    } catch (error) {
       message.error(
-        reservationResult.reason?.response?.data?.message ||
-          "Không tải được danh sách đặt bàn đã xác nhận",
+        error?.response?.data?.message ||
+          "Không tải được sơ đồ bàn và lịch đặt",
       );
     }
   }, []);
@@ -441,14 +187,12 @@ export default function StaffTableRestaurant() {
     const loadTableOrderDetail = async () => {
       try {
         setLoadingTableOrderDetail(true);
-        const response = await orderStaffService.getOrderDetail(
-          selectedTable.apiOrderId,
-        );
+        const response = await tablesStaffService.getSession(selectedTable.id);
         const order = response?.data?.data || response?.data || {};
         if (active) {
           setTableOrderDetail({
             tableId: selectedTable.id,
-            batches: normalizeOrderBatches(order),
+            batches: order.batches || [],
           });
         }
       } catch (error) {
@@ -469,45 +213,8 @@ export default function StaffTableRestaurant() {
     };
   }, [selectedTable, showItemsModal]);
 
-  useEffect(() => {
-    const refreshTableOrders = () =>
-      setTableOrderVersion((version) => version + 1);
-    const intervalId = window.setInterval(refreshTableOrders, 2000);
-
-    window.addEventListener("storage", refreshTableOrders);
-    return () => {
-      window.clearInterval(intervalId);
-      window.removeEventListener("storage", refreshTableOrders);
-    };
-  }, []);
-
-  const getTableOrderKeys = (table) => [
-    ...new Set([
-      table.id,
-      table.name,
-      table.id.replace(/^T-/, ""),
-      table.name.replace(/^Bàn\s*/i, ""),
-    ]),
-  ];
-
-  const getPendingCustomerOrders = (table) => {
-    void tableOrderVersion;
-    const orders = getTableOrderKeys(table).flatMap((key) =>
-      getTableOrderDetails(key),
-    );
-    return [
-      ...new Map(orders.map((order) => [order.orderCode, order])).values(),
-    ]
-      .sort((first, second) => {
-        if (!first.orderedAt || !second.orderedAt) {
-          return first.orderNumber - second.orderNumber;
-        }
-        return new Date(first.orderedAt) - new Date(second.orderedAt);
-      })
-      .map((order, index) => ({ ...order, orderNumber: index + 1 }));
-  };
-
   const getSessionTotal = (session) => {
+    if (session?.totalAmount != null) return Number(session.totalAmount);
     if (!session || !session.batches) return 0;
     return session.batches.reduce((sum, batch) => {
       return (
@@ -518,29 +225,6 @@ export default function StaffTableRestaurant() {
   };
 
   const handleSeatCustomer = async (tableId) => {
-    if (USE_STAFF_TABLE_MOCK) {
-      setTables((currentTables) =>
-        currentTables.map((table) =>
-          table.id === tableId
-            ? {
-                ...table,
-                status: "occupied",
-                activeReservationId: null,
-                currentSession: {
-                  startedAt: new Date().toLocaleTimeString("vi-VN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
-                  batches: [],
-                },
-              }
-            : table,
-        ),
-      );
-      message.success("Đã mở bàn (mock)");
-      return;
-    }
-
     try {
       await tablesStaffService.receiveCustomer(tableId);
       await loadTablesFromApi();
@@ -548,69 +232,9 @@ export default function StaffTableRestaurant() {
     } catch (error) {
       message.error(error?.response?.data?.message || "Không thể mở bàn");
     }
-    return;
-    /*
-    setTables((prev) =>
-      prev.map((t) => {
-        if (t.id === tableId) {
-          return {
-            ...t,
-            status: "occupied",
-            currentSession: {
-              startedAt: new Date().toLocaleTimeString("vi-VN", {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
-              batches: [
-                {
-                  id: `batch-${Date.now()}-1`,
-                  batchNumber: 1,
-                  timestamp: new Date().toLocaleTimeString("vi-VN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
-                  items: [],
-                },
-              ],
-            },
-          };
-        }
-        return t;
-      }),
-    ); */
   };
 
   const handleCheckinReservation = async (res) => {
-    if (USE_STAFF_TABLE_MOCK) {
-      setTables((currentTables) =>
-        currentTables.map((table) =>
-          table.id === res.tableId
-            ? {
-                ...table,
-                status: "occupied",
-                activeReservationId: null,
-                currentSession: {
-                  startedAt: new Date().toLocaleTimeString("vi-VN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
-                  batches: [],
-                },
-              }
-            : table,
-        ),
-      );
-      setReservations((currentReservations) =>
-        currentReservations.map((reservation) =>
-          reservation.id === res.id
-            ? { ...reservation, status: "checked_in" }
-            : reservation,
-        ),
-      );
-      message.success("Đã tiếp nhận khách (mock)");
-      return;
-    }
-
     try {
       await tablesStaffService.checkInReservation(res.id);
       await loadTablesFromApi();
@@ -620,41 +244,6 @@ export default function StaffTableRestaurant() {
         error?.response?.data?.message || "Không thể tiếp nhận khách",
       );
     }
-    return;
-    /*
-    setReservations((prev) =>
-      prev.map((r) => (r.id === res.id ? { ...r, status: "checked_in" } : r)),
-    );
-    setTables((prev) =>
-      prev.map((t) => {
-        if (t.id === res.tableId) {
-          return {
-            ...t,
-            status: "occupied",
-            activeReservationId: null,
-            currentSession: {
-              startedAt: new Date().toLocaleTimeString("vi-VN", {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
-              guestCount: res.guestCount,
-              batches: [
-                {
-                  id: `batch-${Date.now()}-1`,
-                  batchNumber: 1,
-                  timestamp: new Date().toLocaleTimeString("vi-VN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
-                  items: [],
-                },
-              ],
-            },
-          };
-        }
-        return t;
-      }),
-    ); */
   };
 
   const openMoveTableModal = (table) => {
@@ -663,86 +252,158 @@ export default function StaffTableRestaurant() {
     setShowMoveTableModal(true);
   };
 
-  const handleMoveTable = () => {
+  const handleMoveTable = async () => {
     if (!selectedTable || !moveTargetTableId) return;
-
-    setTables((prev) =>
-      prev.map((table) => {
-        if (table.id === selectedTable.id) {
-          return {
-            ...table,
-            status: "available",
-            currentSession: null,
-            activeReservationId: null,
-          };
-        }
-
-        if (table.id === moveTargetTableId) {
-          return {
-            ...table,
-            status: "occupied",
-            currentSession: selectedTable.currentSession,
-            activeReservationId: null,
-          };
-        }
-
-        return table;
-      }),
-    );
-    setShowMoveTableModal(false);
-    setSelectedTable(null);
-    setMoveTargetTableId("");
+    try {
+      await tablesStaffService.moveTable(selectedTable.id, moveTargetTableId);
+      await loadTablesFromApi();
+      setShowMoveTableModal(false);
+      setSelectedTable(null);
+      setMoveTargetTableId("");
+      message.success("Đã chuyển phiên sang bàn mới");
+    } catch (error) {
+      message.error(error?.response?.data?.message || "Không thể đổi bàn");
+    }
   };
 
-  const openPaymentModal = (table) => {
-    setSelectedTable(table);
-    setPaymentMethod("sepay");
-    setCashReceived("");
-    setShowPaymentModal(true);
+  const openPaymentModal = async (table) => {
+    try {
+      const response = await tablesStaffService.getSession(table.id);
+      const session = response.data?.data;
+      if (!session?.orderId) {
+        message.warning("Phiên chưa gọi món");
+        return;
+      }
+      setSelectedTable({ ...table, currentSession: session });
+      setPaymentMethod("cash");
+      setCashReceived("");
+      setShowPaymentModal(true);
+    } catch (error) {
+      message.error(
+        error?.response?.data?.message || "Không tải được phiên bàn",
+      );
+    }
   };
+
+  const selectTransfer = async () => {
+    setPaymentBusy(true);
+    try {
+      const response = await tablesStaffService.checkoutTable(
+        selectedTable.id,
+        {
+          sessionId: selectedTable.currentSession.id,
+          paymentMethod: "TRANSFER",
+          transferConfirmed: false,
+        },
+      );
+      setSelectedTable((table) => ({
+        ...table,
+        currentSession: response.data.data,
+      }));
+      setPaymentMethod("sepay");
+    } catch (error) {
+      message.error(error?.response?.data?.message || "Không tạo được QR");
+    } finally {
+      setPaymentBusy(false);
+    }
+  };
+
+  const paymentTableId = selectedTable?.id;
+  const paymentSessionId = selectedTable?.currentSession?.id;
+  const paymentOrderCode = selectedTable?.currentSession?.orderCode;
+  useEffect(() => {
+    if (!showPaymentModal || paymentMethod !== "sepay" || !paymentOrderCode)
+      return;
+    let cancelled = false;
+    let inFlight = false;
+    let finished = false;
+    const checkPayment = async () => {
+      if (cancelled || inFlight || finished) return;
+      inFlight = true;
+      try {
+        const response = await sepayService.getPaymentStatus(paymentOrderCode);
+        if (cancelled || response.data?.paymentStatus !== "PAID") return;
+        const history = await tablesStaffService.history();
+        if (cancelled) return;
+        const session = (history.data?.data || []).find(
+          (s) =>
+            String(s.id) === String(paymentSessionId) &&
+            String(s.tableId) === String(paymentTableId),
+        );
+        if (!session || session.paymentMethod !== "TRANSFER") return;
+        finished = true;
+        setCurrentBillData({
+          billNo: session.orderCode,
+          tableName: session.tableNumber,
+          startedAt: session.startedAt,
+          paidAt: session.endedAt,
+          paymentMethod: "Chuyển khoản",
+          totalAmount: session.totalAmount,
+          batches: session.batches,
+          cashReceived: null,
+          changeAmount: null,
+        });
+        setShowPaymentModal(false);
+        setShowBillModal(true);
+        setCashReceived("");
+        message.success("Đã nhận chuyển khoản và đóng phiên bàn");
+        void loadTablesFromApi();
+      } catch (error) {
+        // Retry on the next tick, without repeatedly showing error notifications.
+        console.error("Không kiểm tra được thanh toán bàn:", error);
+      } finally {
+        inFlight = false;
+      }
+    };
+    void checkPayment();
+    const timer = window.setInterval(checkPayment, 2000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [
+    showPaymentModal,
+    paymentMethod,
+    paymentOrderCode,
+    paymentSessionId,
+    paymentTableId,
+    loadTablesFromApi,
+  ]);
 
   const handleCompletePayment = async (table, method) => {
+    if (paymentBusy || paymentMethod !== "cash") return;
+    setPaymentBusy(true);
     try {
-      await tablesStaffService.checkoutTable(table.id);
+      const response = await tablesStaffService.checkoutTable(table.id, {
+        sessionId: table.currentSession.id,
+        paymentMethod: paymentMethod === "cash" ? "CASH" : "TRANSFER",
+        cashReceived: Number(String(cashReceived).replace(/\D/g, "")),
+      });
+      const session = response.data.data;
+      if (session.status !== "CLOSED") return;
+      setCurrentBillData({
+        billNo: session.orderCode,
+        tableName: table.name,
+        startedAt: session.startedAt,
+        paidAt: session.endedAt,
+        paymentMethod: method,
+        totalAmount: session.totalAmount,
+        batches: session.batches,
+        cashReceived: session.cashReceived,
+        changeAmount: session.changeAmount,
+      });
+      setShowPaymentModal(false);
+      setShowBillModal(true);
+      setCashReceived("");
       await loadTablesFromApi();
-      message.success("Thanh toán bàn thành công");
+      message.success("Đã thanh toán và đóng phiên bàn");
     } catch (error) {
       message.error(
         error?.response?.data?.message || "Không thể thanh toán bàn",
       );
-      return;
+    } finally {
+      setPaymentBusy(false);
     }
-
-    const total = getSessionTotal(table.currentSession);
-    const billData = {
-      billNo: `HD-${Math.floor(1000 + Math.random() * 9000)}`,
-      tableName: table.name,
-      guestCount: table.currentSession?.guestCount || 2,
-      startedAt: table.currentSession?.startedAt || "18:00",
-      paidAt: new Date().toLocaleTimeString("vi-VN"),
-      date: getTodayStr(),
-      paymentMethod: method,
-      totalAmount: total,
-      batches: table.currentSession?.batches || [],
-    };
-    setCurrentBillData(billData);
-    setShowPaymentModal(false);
-    setShowBillModal(true);
-    setCashReceived("");
-
-    setTables((prev) =>
-      prev.map((t) => {
-        if (t.id === table.id) {
-          return {
-            ...t,
-            status: "available",
-            currentSession: null,
-            activeReservationId: null,
-          };
-        }
-        return t;
-      }),
-    );
   };
 
   const handleConfirmPayment = () => {
@@ -755,98 +416,59 @@ export default function StaffTableRestaurant() {
 
     handleCompletePayment(
       selectedTable,
-      paymentMethod === "sepay" ? "SePay" : "Tiền mặt",
+      paymentMethod === "sepay" ? "Chuyển khoản" : "Tiền mặt",
     );
   };
 
-  const handleMarkItemServed = (tableId, batchId, itemId) => {
-    setTables((prev) =>
-      prev.map((table) => {
-        if (table.id !== tableId || !table.currentSession) return table;
-
-        return {
-          ...table,
-          currentSession: {
-            ...table.currentSession,
-            batches: table.currentSession.batches.map((batch) =>
-              batch.id !== batchId
-                ? batch
-                : {
-                    ...batch,
-                    items: batch.items.map((item) =>
-                      item.id !== itemId ? item : { ...item, status: "served" },
-                    ),
-                  },
-            ),
-          },
-        };
-      }),
-    );
-
-    setSelectedTable((current) => {
-      if (!current || current.id !== tableId || !current.currentSession) {
-        return current;
-      }
-
-      return {
-        ...current,
-        currentSession: {
-          ...current.currentSession,
-          batches: current.currentSession.batches.map((batch) =>
-            batch.id !== batchId
-              ? batch
-              : {
-                  ...batch,
-                  items: batch.items.map((item) =>
-                    item.id !== itemId ? item : { ...item, status: "served" },
-                  ),
-                },
-          ),
-        },
-      };
-    });
+  const handleMarkItemServed = async (tableId, batchId, itemId) => {
+    try {
+      await tablesStaffService.markServed(
+        tableId,
+        selectedTable.currentSession.id,
+        itemId,
+      );
+      const response = await tablesStaffService.getSession(tableId);
+      setSelectedTable((table) => ({
+        ...table,
+        currentSession: response.data.data,
+      }));
+      setTableOrderDetail({ tableId, batches: response.data.data.batches });
+      await loadTablesFromApi();
+    } catch (error) {
+      message.error(
+        error?.response?.data?.message || "Không cập nhật được món",
+      );
+    }
   };
 
-  const reservationDateLabel =
+  const selectedDate =
     resDateFilter === "today"
-      ? "Hôm Nay"
+      ? getTodayStr()
       : resDateFilter === "tomorrow"
-        ? "Ngày Mai"
-        : "Tất Cả";
-
-  const sortedReservations = confirmedReservations.filter((r) => {
-    if (resDateFilter === "today" && r.bookingDate !== getTodayStr())
-      return false;
-    if (resDateFilter === "tomorrow" && r.bookingDate !== getOffsetDate(1))
-      return false;
-    return true;
-  });
-
-  const getReservationSoonStatus = (res) => {
-    if (!res?.bookingDate || !res?.bookingTime) return false;
-
-    const bookingDateTime = new Date(
-      `${res.bookingDate}T${res.bookingTime}:00`,
-    );
-    const now = new Date();
-    const diffMinutes = (bookingDateTime - now) / 60000;
-
-    return diffMinutes > 0 && diffMinutes <= 180;
-  };
-
-  const filteredTables = tables.filter((t) => {
-    if (statusFilter !== "all" && t.status !== statusFilter) return false;
-    if (
-      searchTable &&
-      !t.name.toLowerCase().includes(searchTable.toLowerCase())
-    )
-      return false;
-    return true;
-  });
-
-  const availableCount = tables.filter((t) => t.status === "available").length;
-  const occupiedCount = tables.filter((t) => t.status === "occupied").length;
-  const reservedCount = tables.filter((t) => t.status === "reserved").length;
+        ? getOffsetDate(1)
+        : resDateFilter;
+  const reservationDateLabel =
+    resDateFilter === "all" ? "Tất cả" : selectedDate;
+  const { reservations: sortedReservations, tables: visibleTables } =
+    buildTablePlan(tables, confirmedReservations, selectedDate);
+  const getReservationSoonStatus = canCheckIn;
+  const filteredTables = visibleTables.filter(
+    (t) =>
+      (statusFilter === "all" ||
+        (statusFilter === "reserved"
+          ? t.dayBookings.length > 0
+          : t.status === statusFilter)) &&
+      t.name.toLowerCase().includes(searchTable.toLowerCase()),
+  );
+  const availableCount = visibleTables.filter(
+    (t) => t.status === "available",
+  ).length;
+  const occupiedCount = visibleTables.filter(
+    (t) => t.status === "occupied",
+  ).length;
+  const reservedCount = visibleTables.filter(
+    (t) => t.dayBookings.length,
+  ).length;
 
   const statusCards = [
     {
@@ -864,7 +486,7 @@ export default function StaffTableRestaurant() {
         setStatusFilter(statusFilter === "occupied" ? "all" : "occupied"),
     },
     {
-      title: "🟡 Khóa đặt trước",
+      title: "🟡 Có lịch ngày đang xem",
       value: reservedCount,
       suffix: "bàn",
       onClick: () =>
@@ -876,11 +498,43 @@ export default function StaffTableRestaurant() {
     <div className="str-container">
       <UserHeader
         title="Sơ đồ bàn"
-        description="Theo dõi trạng thái bàn và quản lý phục vụ tại nhà hàng"
-        handleAdd={() => setShowReservationModal(true)}
-        buttonText="Đặt bàn online mới"
+        description="Tiếp nhận khách, theo dõi món và thanh toán tại một nơi. Lịch đã xác nhận tự hủy khi khách trễ 30 phút."
+        handleAdd={() => void loadTablesFromApi()}
+        buttonText="Làm mới sơ đồ bàn"
       />
 
+      <div className="str-planning-toolbar">
+        <div>
+          <span className="str-toolbar-caption">LỊCH ĐẶT BÀN</span>
+          <label htmlFor="table-plan-date">Chọn ngày xem lịch</label>
+        </div>
+        <div className="str-date-controls">
+          <input
+            id="table-plan-date"
+            type="date"
+            value={resDateFilter === "all" ? "" : selectedDate}
+            onChange={(event) =>
+              setResDateFilter(event.target.value || "today")
+            }
+          />
+          <div className="str-date-presets">
+            {[
+              ["today", "Hôm nay"],
+              ["tomorrow", "Ngày mai"],
+              ["all", "Tất cả"],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={resDateFilter === value}
+                onClick={() => setResDateFilter(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
       <StatsCards items={statusCards} />
 
       {/* SƠ ĐỒ LƯỚI BÀN */}
@@ -898,6 +552,26 @@ export default function StaffTableRestaurant() {
           />
         </div>
 
+        <div className="str-map-legend">
+          <span>
+            <i className="is-available" /> Bàn trống
+          </span>
+          <span>
+            <i className="is-occupied" /> Đang phục vụ
+          </span>
+          <span>
+            <i className="is-reserved" /> Có lịch đặt
+          </span>
+          <small>
+            Trạng thái phục vụ hiện tại · Lịch đặt theo ngày đã chọn
+          </small>
+        </div>
+        {!filteredTables.length && (
+          <div className="str-empty-state">
+            Không có bàn phù hợp với bộ lọc. Hãy thử tên bàn khác hoặc chọn lại
+            trạng thái.
+          </div>
+        )}
         <div className="str-table-grid">
           {filteredTables.map((table) => {
             const isAvailable = table.status === "available";
@@ -906,22 +580,20 @@ export default function StaffTableRestaurant() {
 
             const total = getSessionTotal(table.currentSession);
             const batchCount = table.currentSession?.batches?.length || 0;
-            const pendingCustomerOrders = getPendingCustomerOrders(table);
-            const pendingCustomerOrderCount = pendingCustomerOrders.length;
-            const hasUncookedItems =
-              table.currentSession?.batches?.some((batch) =>
-                batch.items?.some((item) => item.status !== "served"),
-              ) || pendingCustomerOrderCount > 0;
-            const resInfo = reservations.find(
-              (r) => r.id === table.activeReservationId,
+            const hasUncookedItems = table.currentSession?.batches?.some(
+              (batch) => batch.items?.some((item) => item.status !== "served"),
             );
-            const isBookingSoon = getReservationSoonStatus(resInfo);
+            const resInfo =
+              table.dayBookings.find((r) => getReservationSoonStatus(r)) ||
+              table.dayBookings[0];
+            const isBookingSoon =
+              !isOccupied && getReservationSoonStatus(resInfo);
             const isOpenTable = isAvailable || isReserved;
 
             return (
               <div
                 key={table.id}
-                className={`str-table-card ${isBookingSoon ? "reserved" : isOpenTable ? "available" : table.status}`}
+                className={`str-table-card ${table.status}`}
                 onClick={() => {
                   if (isOccupied) {
                     setSelectedTable(table);
@@ -940,37 +612,38 @@ export default function StaffTableRestaurant() {
                     </span>
                   </div>
 
+                  <div className="str-table-illustration" aria-hidden="true">
+                    <span />
+                    <span />
+                    <div>{table.tableNumber || table.id}</div>
+                    <span />
+                    <span />
+                  </div>
                   <div className="str-table-body">
                     {(isOpenTable || isBookingSoon) && (
                       <>
                         <span
-                          className={`str-table-badge ${isBookingSoon ? "str-badge-yellow" : "str-badge-green"}`}
+                          className={`str-table-badge ${isReserved ? "str-badge-yellow" : "str-badge-green"}`}
                         >
                           {isBookingSoon ? (
                             <LockOutlined style={{ marginRight: "4px" }} />
                           ) : (
                             <UnlockOutlined style={{ marginRight: "4px" }} />
                           )}
-                          {isBookingSoon ? "Khóa 3h" : "Bàn Trống"}
+                          {isBookingSoon
+                            ? "Đang giữ bàn"
+                            : isReserved
+                              ? "Có lịch đặt"
+                              : "Bàn trống hiện tại"}
                         </span>
-                        {resInfo && (
-                          <div
-                            style={{
-                              fontSize: "11px",
-                              marginTop: "6px",
-                              fontWeight: "bold",
-                              color: isBookingSoon ? "#92400e" : "#166534",
-                            }}
-                          >
-                            Khách đã đặt bàn lúc {resInfo.bookingTime} ·{" "}
-                            {resInfo.customerName} · {resInfo.phone}
-                          </div>
-                        )}
                       </>
                     )}
 
                     {isOccupied && (
                       <div>
+                        <span className="str-table-badge str-badge-red">
+                          Đang phục vụ
+                        </span>
                         <div
                           style={{
                             display: "flex",
@@ -980,7 +653,10 @@ export default function StaffTableRestaurant() {
                           }}
                         >
                           <span>{batchCount} lần gọi</span>
-                          <span>{table.currentSession?.startedAt}</span>
+                          <span>
+                            Phiên #{table.currentSession?.id} ·{" "}
+                            {table.currentSession?.startedAt?.slice(11, 16)}
+                          </span>
                         </div>
                         <div className="str-table-price">
                           {total === 0 ? "Khách đang gọi đồ" : formatVND(total)}
@@ -988,74 +664,67 @@ export default function StaffTableRestaurant() {
                         {hasUncookedItems && (
                           <div className="str-table-order-alert">
                             <FireOutlined /> {table.name}: món chưa nấu
-                            {pendingCustomerOrderCount > 0 &&
-                              ` (${pendingCustomerOrderCount} đơn mới)`}
-                            {pendingCustomerOrders.length > 0 && (
-                              <div className="str-table-order-sequence">
-                                {pendingCustomerOrders.map((order) => (
-                                  <span key={order.orderCode}>
-                                    Lần gọi {order.orderNumber}:{" "}
-                                    {order.orderCode}\
-                                    {order.orderedAt &&
-                                      ` · ${new Date(
-                                        order.orderedAt,
-                                      ).toLocaleTimeString("vi-VN", {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                      })}`}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
                           </div>
                         )}
                       </div>
                     )}
 
-                    {isReserved && resInfo && (
-                      <div>
-                        <span className="str-table-badge str-badge-yellow">
-                          <LockOutlined style={{ marginRight: "4px" }} /> Khóa
-                          3h ({resInfo.bookingTime})
-                        </span>
-                        <div
-                          style={{
-                            fontSize: "11px",
-                            marginTop: "4px",
-                            fontWeight: "bold",
+                    {table.dayBookings.map((booking) => (
+                      <div
+                        key={booking.id}
+                        style={{ fontSize: "12px", marginTop: "8px" }}
+                      >
+                        <b>
+                          {booking.bookingDate} {booking.bookingTime}
+                        </b>{" "}
+                        · {booking.customerName} · {booking.phone}
+                        <div>
+                          {getReservationSoonStatus(booking)
+                            ? "Trong giờ tiếp nhận"
+                            : new Date(
+                                  `${booking.bookingDate}T${booking.bookingTime}:00`,
+                                ) < new Date()
+                              ? "Quá giờ — kiểm tra và xử lý trong Quản lý đặt bàn"
+                              : "Lịch sắp tới"}
+                        </div>
+                        <button
+                          className="str-btn-card str-btn-yellow"
+                          disabled={
+                            isOccupied || !getReservationSoonStatus(booking)
+                          }
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            handleCheckinReservation(booking);
                           }}
                         >
-                          {resInfo.customerName}
-                        </div>
+                          Nhận khách đặt bàn
+                        </button>
                       </div>
-                    )}
+                    ))}
                   </div>
                 </div>
 
                 <div className="str-table-actions">
-                  {(isOpenTable || isBookingSoon) && (
+                  {isOpenTable && (
                     <button
+                      className="str-btn-card str-btn-green"
+                      disabled={!table.walkInAllowed}
                       onClick={(event) => {
                         event.stopPropagation();
-
-                        if (isBookingSoon && resInfo) {
-                          handleCheckinReservation(resInfo);
-                          return;
-                        }
-
-                        handleSeatCustomer(table.id, table.capacity);
+                        handleSeatCustomer(table.id);
                       }}
-                      className={`str-btn-card ${isBookingSoon ? "str-btn-yellow" : "str-btn-green"}`}
                     >
-                      {isBookingSoon ? <CheckOutlined /> : <PlusOutlined />}
-                      {isBookingSoon ? "Khách đã đến" : "Mở Bàn"}
+                      {table.walkInAllowed
+                        ? "Nhận khách vãng lai"
+                        : "Đang giữ bàn — không nhận vãng lai"}
                     </button>
                   )}
 
                   {isOccupied && (
                     <div className="str-table-occupied-actions">
                       <button
-                        onClick={() => {
+                        onClick={(event) => {
+                          event.stopPropagation();
                           setSelectedTable(table);
                           setShowItemsModal(true);
                         }}
@@ -1063,6 +732,26 @@ export default function StaffTableRestaurant() {
                       >
                         <FileTextOutlined /> {batchCount} lần gọi
                       </button>
+                      {!table.currentSession?.batches?.length && (
+                        <button
+                          className="str-btn-card str-btn-outline"
+                          onClick={async (event) => {
+                            event.stopPropagation();
+                            try {
+                              await tablesStaffService.cancelReceive(table.id);
+                              await loadTablesFromApi();
+                              message.success("Đã hủy phiên chưa gọi món");
+                            } catch (error) {
+                              message.error(
+                                error?.response?.data?.message ||
+                                  "Không thể hủy phiên",
+                              );
+                            }
+                          }}
+                        >
+                          Hủy tiếp nhận
+                        </button>
+                      )}
                       <button
                         onClick={(event) => {
                           event.stopPropagation();
@@ -1073,15 +762,6 @@ export default function StaffTableRestaurant() {
                         <DollarOutlined /> Thanh Toán
                       </button>
                     </div>
-                  )}
-
-                  {isReserved && resInfo && (
-                    <button
-                      onClick={() => handleCheckinReservation(resInfo)}
-                      className="str-btn-card str-btn-yellow"
-                    >
-                      Tiếp Nhận Bàn
-                    </button>
                   )}
                 </div>
               </div>
@@ -1162,6 +842,13 @@ export default function StaffTableRestaurant() {
               </tr>
             </thead>
             <tbody>
+              {!sortedReservations.length && (
+                <tr>
+                  <td colSpan={5} className="str-empty-state">
+                    Chưa có lịch đặt đã xác nhận trong ngày đang xem.
+                  </td>
+                </tr>
+              )}
               {sortedReservations.map((res) => (
                 <tr key={res.id}>
                   <td>
@@ -1184,15 +871,15 @@ export default function StaffTableRestaurant() {
                     </div>
                   </td>
                   <td>
-                    {res.status === "locked_holding" ? (
+                    {getReservationSoonStatus(res) ? (
                       <span className="str-table-badge str-badge-yellow">
-                        <LockOutlined style={{ marginRight: "4px" }} /> Đang
-                        khóa 3h
+                        <LockOutlined style={{ marginRight: "4px" }} /> Đang giữ
+                        bàn
                       </span>
                     ) : (
                       <span className="str-table-badge str-badge-green">
-                        <UnlockOutlined style={{ marginRight: "4px" }} /> Chưa
-                        đến giờ khóa
+                        <UnlockOutlined style={{ marginRight: "4px" }} /> Đã xác
+                        nhận
                       </span>
                     )}
                   </td>
@@ -1274,7 +961,7 @@ export default function StaffTableRestaurant() {
                       }}
                     >
                       <span>Lần gọi {batch.batchNumber}</span>
-                      <span>{batch.timestamp}</span>
+                      <span>{formatDateTime(batch.timestamp)}</span>
                     </div>
 
                     {batch.items?.length ? (
@@ -1372,7 +1059,10 @@ export default function StaffTableRestaurant() {
             tableNumber: selectedTable.tableNumber || selectedTable.id,
           }
         }
-        onClose={() => setShowOrderModal(false)}
+        onClose={(changed) => {
+          setShowOrderModal(false);
+          if (changed) void loadTablesFromApi();
+        }}
       />
 
       {/* MODAL ĐỔI BÀN */}
@@ -1400,7 +1090,7 @@ export default function StaffTableRestaurant() {
               options={tables
                 .filter(
                   (table) =>
-                    table.status === "available" &&
+                    table.walkInAllowed &&
                     table.capacity >=
                       (selectedTable.currentSession?.guestCount || 0),
                 )
@@ -1473,7 +1163,7 @@ export default function StaffTableRestaurant() {
                     }}
                   >
                     <span>Lần gọi {batch.batchNumber}</span>
-                    <span>{batch.timestamp}</span>
+                    <span>{formatDateTime(batch.timestamp)}</span>
                   </div>
                   {batch.items?.length ? (
                     batch.items.map((item) => (
@@ -1542,16 +1232,18 @@ export default function StaffTableRestaurant() {
                   type="radio"
                   name="table-payment-method"
                   checked={paymentMethod === "sepay"}
-                  onChange={() => setPaymentMethod("sepay")}
+                  onChange={selectTransfer}
                 />
-                <QrcodeOutlined /> Thanh toán SePay
+                <QrcodeOutlined /> Chuyển khoản ngân hàng
               </label>
               <label className="str-payment-option">
                 <input
                   type="radio"
                   name="table-payment-method"
                   checked={paymentMethod === "cash"}
-                  onChange={() => setPaymentMethod("cash")}
+                  onChange={() => {
+                    setPaymentMethod("cash");
+                  }}
                 />
                 <DollarOutlined /> Thanh toán bằng tiền mặt
               </label>
@@ -1560,10 +1252,17 @@ export default function StaffTableRestaurant() {
             {paymentMethod === "sepay" && (
               <div className="str-payment-qr">
                 <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(`SePay|${selectedTable.name}|${getSessionTotal(selectedTable.currentSession)}`)}`}
+                  src={selectedTable.currentSession?.paymentUrl}
                   alt={`QR SePay ${selectedTable.name}`}
                 />
-                <span>Quét mã QR SePay để thanh toán</span>
+                <span>
+                  Quét QR chuyển khoản ·{" "}
+                  {selectedTable.currentSession?.orderCode}
+                </span>
+                <p>
+                  Đang chờ SePay xác nhận. Hệ thống tự cập nhật khi nhận đủ
+                  tiền, đúng mã đơn.
+                </p>
               </div>
             )}
 
@@ -1599,15 +1298,19 @@ export default function StaffTableRestaurant() {
               <button
                 onClick={handleConfirmPayment}
                 disabled={
-                  paymentMethod === "cash" &&
-                  Number(String(cashReceived).replace(/\D/g, "")) <
-                    getSessionTotal(selectedTable.currentSession)
+                  paymentBusy ||
+                  paymentMethod === "sepay" ||
+                  (paymentMethod === "cash" &&
+                    Number(String(cashReceived).replace(/\D/g, "")) <
+                      getSessionTotal(selectedTable.currentSession))
                 }
                 className="str-btn-card str-btn-green"
                 style={{ padding: "10px" }}
               >
-                <CheckOutlined style={{ marginRight: "6px" }} /> Xác nhận thanh
-                toán
+                <CheckOutlined style={{ marginRight: "6px" }} />{" "}
+                {paymentMethod === "sepay"
+                  ? "Đang chờ chuyển khoản..."
+                  : "Xác nhận thanh toán tiền mặt"}
               </button>
             </div>
           </div>
@@ -1644,7 +1347,7 @@ export default function StaffTableRestaurant() {
                 <span>
                   Bàn: <b>{currentBillData.tableName}</b>
                 </span>
-                <span>Khách: {currentBillData.guestCount} người</span>
+                <span>{currentBillData.paymentMethod}</span>
               </div>
               <div className="str-bill-dashed" />
               <div style={{ maxHeight: "180px", overflowY: "auto" }}>
@@ -1706,136 +1409,6 @@ export default function StaffTableRestaurant() {
                 Đóng
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL ĐẶT BÀN MỚI */}
-      {showReservationModal && (
-        <div className="str-modal-overlay">
-          <div className="str-modal-card">
-            <div className="str-modal-header">
-              <h3 className="str-modal-title">Đặt Bàn Online Mới</h3>
-              <button
-                onClick={() => setShowReservationModal(false)}
-                className="str-btn-close"
-              >
-                <CloseOutlined />
-              </button>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = e.target;
-                const newRes = {
-                  id: `res-${Date.now()}`,
-                  tableId: form.tableId.value,
-                  tableName:
-                    tables.find((t) => t.id === form.tableId.value)?.name ||
-                    "Bàn",
-                  customerName: form.customerName.value,
-                  phone: form.phone.value,
-                  guestCount: Number(form.guestCount.value),
-                  bookingDate: form.bookingDate.value,
-                  bookingTime: form.bookingTime.value,
-                  note: form.note.value,
-                  status: "upcoming_waiting",
-                };
-                setReservations((prev) => [newRes, ...prev]);
-                setShowReservationModal(false);
-              }}
-            >
-              <div className="str-form-group">
-                <label className="str-form-label">Chọn bàn:</label>
-                <select name="tableId" className="str-form-select">
-                  {tables.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name} ({t.capacity} chỗ)
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "8px",
-                }}
-              >
-                <div className="str-form-group">
-                  <label className="str-form-label">Tên khách:</label>
-                  <input
-                    name="customerName"
-                    required
-                    className="str-form-input"
-                    placeholder="Tên khách hàng"
-                  />
-                </div>
-                <div className="str-form-group">
-                  <label className="str-form-label">Số điện thoại:</label>
-                  <input
-                    name="phone"
-                    required
-                    className="str-form-input"
-                    placeholder="09xx..."
-                  />
-                </div>
-              </div>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr 1fr",
-                  gap: "8px",
-                }}
-              >
-                <div className="str-form-group">
-                  <label className="str-form-label">Ngày:</label>
-                  <select name="bookingDate" className="str-form-select">
-                    <option value={getTodayStr()}>Hôm nay</option>
-                    <option value={getOffsetDate(1)}>Ngày mai</option>
-                  </select>
-                </div>
-                <div className="str-form-group">
-                  <label className="str-form-label">Giờ:</label>
-                  <input
-                    type="time"
-                    name="bookingTime"
-                    defaultValue="19:00"
-                    className="str-form-input"
-                  />
-                </div>
-                <div className="str-form-group">
-                  <label className="str-form-label">Số khách:</label>
-                  <input
-                    type="number"
-                    name="guestCount"
-                    defaultValue="4"
-                    min="1"
-                    className="str-form-input"
-                  />
-                </div>
-              </div>
-              <div className="str-form-group">
-                <label className="str-form-label">Ghi chú:</label>
-                <textarea
-                  name="note"
-                  rows={2}
-                  className="str-form-textarea"
-                  placeholder="Yêu cầu..."
-                />
-              </div>
-              <button
-                type="submit"
-                className="str-btn-primary"
-                style={{
-                  width: "100%",
-                  padding: "10px",
-                  justifyContent: "center",
-                }}
-              >
-                Xác Nhận Đặt Bàn
-              </button>
-            </form>
           </div>
         </div>
       )}

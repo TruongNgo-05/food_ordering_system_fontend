@@ -3,8 +3,6 @@ import { Form, Input, Button } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-
-import "../../assets/styles/auth/Login.css";
 import Quenmatkhau from "../../components/modal/auth/Quenmatkhau";
 import BrandLogo from "../../components/common/BrandLogo";
 import { useAuth } from "../../hooks/useAuth";

@@ -18,8 +18,6 @@ import supportService from "../../services/customer/supportService";
 import SupportTable from "../../components/customer/SupportTable";
 import AppPagination from "../../components/common/AppPagination";
 
-import "../../assets/styles/customer/MySupport.css";
-
 const { Paragraph, Title } = Typography;
 
 const MySupport = () => {

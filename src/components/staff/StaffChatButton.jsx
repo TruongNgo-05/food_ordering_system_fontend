@@ -4,8 +4,6 @@ import {
   CloseOutlined,
   ArrowLeftOutlined,
 } from "@ant-design/icons";
-
-import "../../assets/styles/staff/StaffChatButton.css";
 import StaffChatDetail from "../modal/staff/StaffChatDetail";
 import chatService from "../../services/chatService";
 

@@ -155,7 +155,6 @@ const AdminReviews = () => {
   };
 
   useEffect(() => {
-    fetchFoods();
     fetchCategories();
   }, []);
 
@@ -198,12 +197,9 @@ const AdminReviews = () => {
   }, []);
 
   useEffect(() => {
-    fetchFoods(search, categoryFilter, page);
-  }, [page, size]);
-
-  if (loading) {
-    return <div>Đang tải dữ liệu...</div>;
-  }
+    const timer=setTimeout(()=>fetchFoods(search,categoryFilter,page),300);
+    return()=>clearTimeout(timer);
+  }, [page,size,search,categoryFilter]);
 
   return (
     <div>
@@ -237,33 +233,29 @@ const AdminReviews = () => {
         />
       ) : (
         <>
-          <div className="filter-bar">
+          <div className="filter-bar admin-review-filter">
             <div style={{ flex: 1, minWidth: 220 }}>
               <Input
                 placeholder="Tìm tên món..."
                 allowClear
+                value={search}
                 onChange={(e) => {
-                  const val = e.target.value;
-
-                  clearTimeout(searchTimeout.current);
-
-                  searchTimeout.current = setTimeout(() => {
-                    setSearch(val);
-                    setPage(0);
-                    fetchFoods(val, categoryFilter, 0);
-                  }, 300);
+                  setSearch(e.target.value);
+                  setPage(0);
                 }}
               />
             </div>
             <div className="filter-divider" />
             <Select
               placeholder="Danh mục"
+              aria-label="Danh mục đánh giá"
+              value={categoryFilter}
               allowClear
               style={{ width: 150 }}
               onChange={(v) => {
                 setCategoryFilter(v);
                 setPage(0);
-                fetchFoods(search, v, 0);
+
               }}
               options={categories.map((c) => ({
                 value: c.id,
@@ -272,6 +264,7 @@ const AdminReviews = () => {
             />
           </div>
 
+          {loading && <p role="status">Đang tải đánh giá...</p>}
           <FoodCardGrid foods={foods} onSelect={handleSelectFood} />
 
           {/* PAGINATION */}

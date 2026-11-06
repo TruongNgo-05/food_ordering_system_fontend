@@ -1,8 +1,9 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/authContext";
 const ProtectedRoute = ({ children, allowedRoles }) => {
-  const { isLoggedIn, role } = useAuth();
+  const { isLoggedIn, role, authLoading } = useAuth();
 
+  if (authLoading) return <div className="customer-loading">Đang tải...</div>;
   if (!isLoggedIn) {
     return <Navigate to="/login" replace />;
   }
@@ -15,7 +16,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
       return <Navigate to="/staff" replace />;
     }
     if (role === "CUSTOMER") {
-      return <Navigate to="/customer" replace />;
+      return <Navigate to="/" replace />;
     }
 
     return <Navigate to="/login" replace />;

@@ -17,8 +17,6 @@ import { getFoodByIdDetail, getFoods } from "../../services/userService";
 
 import { useCustomerData } from "../../context/CustomerDataContext";
 
-import "../../assets/styles/pages/CustomerDetail.css";
-
 const FoodDetail = () => {
   const navigate = useNavigate();
   const { id } = useParams();

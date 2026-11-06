@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
-import "../../assets/styles/user/Blog.css";
+import {editBlogField,trustedBlogMessage} from '../../utils/blogDocument';
+import blogService from "../../services/blogService";
+import EditableBlogText from "../../components/common/EditableBlogText";
+import React, { useState, useEffect, useRef } from "react";
 
 import BookingModal from "../../components/user/booking/BookingModal";
 import Banner from "../../components/customer/Banner";
-import CustomerChatWidget from "../../components/customer/CustomerChatWidget";
-import BackToTopButton from "../../components/common/BackToTopButton";
 import BrandLogo from "../../components/common/BrandLogo";
 import UserHeader from "../../components/user/UserHeader";
 import Footer from "../../layouts/Footer";
@@ -13,6 +13,30 @@ import { useNavigate } from "react-router-dom";
 import { getBanner, getFoods } from "../../services/userService";
 
 const Blog = () => {
+  const embedded = window.parent !== window && new URLSearchParams(window.location.search).get('adminPreview') === '1';
+  const [content,setContent]=useState({version:-1,fields:{}});
+  const [editing,setEditing]=useState(false);
+  const contentRef=useRef(content);contentRef.current=content;
+  useEffect(()=>{
+    let live=true;
+    const load=async()=>{try{const {data}=await blogService.get();if(live)setContent(data);}catch(e){console.error('Không tải được nội dung blog',e);}};
+    const receive=event=>{
+      if(!embedded || !trustedBlogMessage(event,window.parent,window.location.origin))return;
+      if(event.data?.type==='BLOG_REQUEST_PREVIEW')window.parent.postMessage({type:'BLOG_PREVIEW',document:contentRef.current},window.location.origin);
+      if(event.data?.type==='BLOG_DOCUMENT'){contentRef.current=event.data.document;setContent(event.data.document);setEditing(event.data.editing===true);}
+    };
+    const refresh=event=>{if(!embedded && (!event || event.type==='focus' || event.key==='blog-published'))void load();};
+    if(embedded){window.addEventListener('message',receive);window.parent.postMessage({type:'BLOG_READY'},window.location.origin);}
+    else{void load();window.addEventListener('storage',refresh);window.addEventListener('focus',refresh);}
+    return()=>{live=false;window.removeEventListener('message',receive);window.removeEventListener('storage',refresh);window.removeEventListener('focus',refresh);};
+  },[embedded]);
+  const text=(key,fallback)=><EditableBlogText key={key} value={content.fields?.[key] ?? fallback} editing={editing}
+    onChange={value=>{const next=editBlogField(contentRef.current,key,value);contentRef.current=next;setContent(next);
+      window.parent.postMessage({type:'BLOG_EDIT',field:key,value},window.location.origin);}}/>;
+  const address=content.fields?.["location.address"] || "Phố Cổ Hà Nội, Việt Nam";
+  const suppliedMaps=(content.fields?.["location.mapsUrl"] || "").trim();
+  const mapsHref=/^https?:\/\//i.test(suppliedMaps) ? suppliedMaps : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  const mapFrame=`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
   /* ── nav ── */
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -74,11 +98,11 @@ const Blog = () => {
     loadFoods();
   }, []);
 
-  if (slides.length === 0) {
-    return <div>Đang tải blog...</div>;
-  }
+
   return (
-    <div className="blog-page">
+    <div className={`blog-page ${editing ? 'blog-editing' : ''}`} onClickCapture={event=>{
+      if(embedded && !event.target.closest('[contenteditable], .customer-hero-dot, .header-burger, a[href^="#"]')) {event.preventDefault();event.stopPropagation();}
+    }}>
       {/* ══ NAVBAR ══ */}
       <header
         id="blog_navbar"
@@ -88,6 +112,8 @@ const Blog = () => {
           <BrandLogo
             as="button"
             className="header-logo-text"
+            fields={content.fields || {}}
+            renderText={text}
             onClick={() => navigate("/nhahangnqt")}
             ariaLabel="Về trang Blog"
           />
@@ -100,7 +126,7 @@ const Blog = () => {
               href="#blog_about-us"
               onClick={() => setMenuOpen(false)}
             >
-              Về Chúng Tôi
+              {text("nav.about", "Về Chúng Tôi")}
             </a>
           </li>
           <li>
@@ -109,7 +135,7 @@ const Blog = () => {
               href="#blog_food"
               onClick={() => setMenuOpen(false)}
             >
-              Thực Đơn
+              {text("nav.menu", "Thực Đơn")}
             </a>
           </li>
           <li>
@@ -118,7 +144,7 @@ const Blog = () => {
               href="#blog_location"
               onClick={() => setMenuOpen(false)}
             >
-              Địa Điểm
+              {text("nav.location", "Địa Điểm")}
             </a>
           </li>
 
@@ -130,7 +156,7 @@ const Blog = () => {
                 setMenuOpen(false);
               }}
             >
-              Đặt Bàn
+              {text("book.short", "Đặt Bàn")}
             </button>
           </li>
         </ul>
@@ -148,6 +174,8 @@ const Blog = () => {
 
       <Banner
         data={slides}
+        renderText={text}
+        paused={editing}
         className="blog_hero"
         hoursText="Mở cửa hàng ngày từ 8:00 sáng – 22:00 đêm"
         renderActions={() => (
@@ -157,15 +185,15 @@ const Blog = () => {
               className="customer-banner-btn-primary"
               onClick={() => setShowBookingModal(true)}
             >
-              Đặt Bàn Ngay
+              {text("book.cta", "Đặt Bàn Ngay")}
             </button>
             <a
-              href="https://maps.app.goo.gl/ZRvU42F4GJAFyTDk8"
+              href={mapsHref}
               target="_blank"
               rel="noreferrer"
               className="customer-banner-btn-outline"
             >
-              Đánh Giá &amp; Bản Đồ Google
+              {text("hero.maps", "Đánh Giá & Bản Đồ Google")}
             </a>
           </>
         )}
@@ -174,22 +202,18 @@ const Blog = () => {
       {/* ══ ABOUT ══ */}
       <section id="blog_about-us">
         <div className="blog_about-text-col">
-          <p className="blog_about-label">Chào Mừng Đến Với</p>
+          <p className="blog_about-label">{text("about.label", "Chào Mừng Đến Với")}</p>
           <h2 className="blog_about-title">
-            JLER Sky Restaurant
-            <br />
-            Hà Nội
+            {text("about.title", "JLER Sky Restaurant\nHà Nội")}
           </h2>
           <p className="blog_about-text">
-            Tận hưởng vẻ đẹp trọn vẹn khung cảnh Hà Nội từ tầng cao — nơi giao
-            thoa giữa hương vị Việt Nam thuần túy và không gian sân thượng hiện
-            đại. Điểm dừng lý tưởng cho những buổi chiều tà đẫm màu hoàng hôn.
+            {text("about.description", "Tận hưởng vẻ đẹp trọn vẹn khung cảnh Hà Nội từ tầng cao — nơi giao thoa giữa hương vị Việt Nam thuần túy và không gian sân thượng hiện đại. Điểm dừng lý tưởng cho những buổi chiều tà đẫm màu hoàng hôn.")}
           </p>
           <div className="blog_about-tags">
-            <span className="blog_about-tag">#Top_1_food_Hanoi</span>
-            <span className="blog_about-tag">#The_Best_Sky_Hanoi</span>
+            <span className="blog_about-tag">{text("about.tag1", "#Top_1_food_Hanoi")}</span>
+            <span className="blog_about-tag">{text("about.tag2", "#The_Best_Sky_Hanoi")}</span>
             <span className="blog_about-tag">
-              #Best_Bar_in_Hanoi_Stunning_View
+              {text("about.tag3", "#Best_Bar_in_Hanoi_Stunning_View")}
             </span>
           </div>
           <div style={{ display: "flex", gap: "14px", flexWrap: "wrap" }}>
@@ -197,14 +221,14 @@ const Blog = () => {
               className="customer-banner-btn-primary"
               onClick={() => setShowBookingModal(true)}
             >
-              Đặt Bàn Ngay
+              {text("book.cta", "Đặt Bàn Ngay")}
             </button>
 
             <button
               className="customer-banner-btn-outline"
               onClick={() => window.open("/", "_blank")}
             >
-              Trang chủ nhà hàng
+              {text("home.link", "Trang chủ nhà hàng")}
             </button>
           </div>
         </div>
@@ -221,9 +245,9 @@ const Blog = () => {
             alt=""
           />
           <div className="blog_about-stat">
-            <span className="blog_about-stat-num">PM28.05</span>
+            <span className="blog_about-stat-num">{text("about.stat", "PM28.05")}</span>
             <span className="blog_about-stat-lbl">
-              Đại học Kinh doanh &amp; Công nghệ
+              {text("about.statLabel", "Đại học Kinh doanh & Công nghệ")}
             </span>
           </div>
         </div>
@@ -232,13 +256,13 @@ const Blog = () => {
       {/* ══ FOOD ══ */}
       <section id="blog_food" className="blog_food-section">
         <UserHeader
-          title="Thực Đơn Việt Nam"
-          description="Thưởng thức ẩm thực Việt Nam chính thống — hương vị địa phương kết hợp tầm nhìn ngoạn mục thành phố."
+          title={text("food.title", "Thực Đơn Việt Nam")}
+          description={text("food.description", "Thưởng thức ẩm thực Việt Nam chính thống — hương vị địa phương kết hợp tầm nhìn ngoạn mục thành phố.")}
           extra={
             <div>
               <div className="section-header-rule" />
               <p className="blog_food-hours">
-                Phục vụ từ 08:00 – 22:00 · Gọi món cuối 21:30
+                {text("food.hours", "Phục vụ từ 08:00 – 22:00 · Gọi món cuối 21:30")}
               </p>
             </div>
           }
@@ -267,7 +291,7 @@ const Blog = () => {
             rel="noreferrer"
             className="customer-banner-btn-outline"
           >
-            Xem Thực Đơn Đầy Đủ
+            {text("food.fullMenu", "Xem Thực Đơn Đầy Đủ")}
           </a>
         </div>
       </section>
@@ -276,7 +300,7 @@ const Blog = () => {
       <section id="blog_location" className="blog_location-section">
         <div className="blog_location-info">
           <UserHeader
-            title="Tìm Chúng Tôi"
+            title={text("location.title", "Tìm Chúng Tôi")}
             extra={
               <div
                 className="section-header-rule"
@@ -288,41 +312,41 @@ const Blog = () => {
             <div className="blog_loc-row">
               <span>📍</span>
               <div>
-                <strong>Địa chỉ</strong>
-                <p>Phố Cổ Hà Nội, Việt Nam</p>
+                <strong>{text("location.addressLabel", "Địa chỉ")}</strong>
+                <p>{text("location.address", "Phố Cổ Hà Nội, Việt Nam")}</p>
               </div>
             </div>
             <div className="blog_loc-row">
               <span>🕐</span>
               <div>
-                <strong>Giờ mở cửa</strong>
-                <p>Hàng ngày: 08:00 – 22:00</p>
-                <p>Phục vụ ăn: 08:00 – 21:30</p>
+                <strong>{text("location.hoursLabel", "Giờ mở cửa")}</strong>
+                <p>{text("location.hours", "Hàng ngày: 08:00 – 22:00")}</p>
+                <p>{text("location.foodHours", "Phục vụ ăn: 08:00 – 21:30")}</p>
               </div>
             </div>
             <div className="blog_loc-row">
               <span>📞</span>
               <div>
-                <strong>Liên hệ</strong>
+                <strong>{text("location.contactLabel", "Liên hệ")}</strong>
                 <p>
-                  <a href="tel:+84389582843">+84 389 582 843</a>
+                  <a href="tel:+84389582843">{text("location.phone", "+84 389 582 843")}</a>
                 </p>
               </div>
             </div>
           </div>
           <a
-            href="https://maps.app.goo.gl/K84QFPxF5bxJs9Qy7"
+            href={mapsHref}
             target="_blank"
             rel="noreferrer"
             className="customer-banner-btn-primary"
           >
-            Google Maps &amp; Đánh Giá
+            {text("location.maps", "Google Maps & Đánh Giá")}
           </a>
         </div>
         <div className="blog_location-map">
           <iframe
             title="JLER Map"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7449.639347082264!2d105.87513381083463!3d20.999864380561522!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135aeaa17c35b81%3A0x79d8becf2f06f8dc!2zVHLGsOG7nW5nIMSQ4bqhaSBo4buNYyBLaW5oIGRvYW5oIHbDoCBDw7RuZyBuZ2jhu4cgSMOgIE7hu5lp!5e0!3m2!1svi!2s!4v1781265996050!5m2!1svi!2s"
+            src={mapFrame}
             width="100%"
             height="450"
             style={{ border: 0 }}
@@ -334,11 +358,9 @@ const Blog = () => {
       </section>
 
       {/* ══ FOOTER ══ */}
-      <Footer />
+      <Footer renderText={text} />
 
       {/* ══ FLOAT BUTTONS ══ */}
-      <CustomerChatWidget />
-      <BackToTopButton />
 
       {/* ══ MODALS ══ */}
       <BookingModal

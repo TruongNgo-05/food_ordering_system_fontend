@@ -7,7 +7,6 @@ import {
   ShopOutlined,
   TableOutlined,
 } from "@ant-design/icons";
-import "../../assets/styles/layout/Sider.css";
 import BrandLogo from "../../components/common/BrandLogo";
 
 const staffMenuItems = [

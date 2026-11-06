@@ -6,8 +6,7 @@ import AppPagination from "../../components/common/AppPagination";
 import BannerTable from "../../components/admin/BannerTable";
 import BannerCreateModal from "../../components/modal/admin/BannerCreateModal";
 import BannerUpdateModal from "../../components/modal/admin/BannerUpdateModal";
-import bannerService from "../../services/admin/BannerService";
-import "../../assets/styles/pages/AdminPages.css";
+import bannerService from "../../services/admin/bannerService";
 
 const pageSize = 5;
 
@@ -18,6 +17,7 @@ const AdminBanners = () => {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
 
+  const [saving, setSaving] = useState(false);
   const [openAdd, setOpenAdd] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
 
@@ -62,6 +62,7 @@ const AdminBanners = () => {
     try {
       const values = await addForm.validateFields();
 
+      setSaving(true);
       await bannerService.createBanner({
         title: values.title,
         description: values.desc,
@@ -73,9 +74,9 @@ const AdminBanners = () => {
       setOpenAdd(false);
       addForm.resetFields();
       fetchBanners();
-    } catch {
-      message.error("Thêm thất bại");
-    }
+    } catch (error) {
+      if(!error.errorFields)message.error(error.response?.data?.message || "Thêm thất bại");
+    } finally {setSaving(false);}
   };
 
   // ================= EDIT =================
@@ -83,6 +84,7 @@ const AdminBanners = () => {
     try {
       const values = await editForm.validateFields();
 
+      setSaving(true);
       await bannerService.updateBanner(editingRecord.id, {
         title: values.title,
         description: values.desc,
@@ -94,9 +96,9 @@ const AdminBanners = () => {
       setOpenEdit(false);
       setEditingRecord(null);
       fetchBanners();
-    } catch {
-      message.error("Cập nhật thất bại");
-    }
+    } catch (error) {
+      if(!error.errorFields)message.error(error.response?.data?.message || "Cập nhật thất bại");
+    } finally {setSaving(false);}
   };
 
   // ================= DELETE =================
@@ -192,6 +194,7 @@ const AdminBanners = () => {
         onCancel={() => setOpenAdd(false)}
         onSubmit={handleAdd}
         form={addForm}
+        saving={saving}
       />
 
       <BannerUpdateModal
@@ -199,6 +202,7 @@ const AdminBanners = () => {
         onCancel={() => setOpenEdit(false)}
         onSubmit={handleEdit}
         form={editForm}
+        saving={saving}
       />
     </>
   );

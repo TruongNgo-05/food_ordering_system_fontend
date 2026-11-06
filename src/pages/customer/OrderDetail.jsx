@@ -1,3 +1,4 @@
+import OrderRefund from "../../components/customer/OrderRefund";
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
@@ -13,6 +14,7 @@ import {
 
 import UserHeader from "../../components/user/UserHeader";
 import FoodImage from "../../components/common/FoodImage";
+import OrderProgress from "../../components/customer/OrderProgress";
 import { StatusBadge } from "../../components/customer/SharedUI";
 
 import { T, fmt } from "../../constants/customerTheme";
@@ -310,6 +312,9 @@ const OrderDetail = () => {
         {/* ==================================================
             CONTENT
         ================================================== */}
+        {detail.payment_method === "ONLINE" && detail.payment_status === "paid" &&
+          ["cancelled", "delivery_failed"].includes(detail.status) && <OrderRefund key={detail.id} orderId={detail.id} />}
+        <OrderProgress status={detail.status} />
         <div className="ord-detail-grid">
           {/* ==================================================
               ITEMS

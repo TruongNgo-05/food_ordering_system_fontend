@@ -6,7 +6,6 @@ import {
   PhoneOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import "../../assets/styles/auth/Login.css";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { createAccount } from "../../services/userService";

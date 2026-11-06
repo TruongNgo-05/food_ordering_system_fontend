@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeftOutlined, SendOutlined } from "@ant-design/icons";
-import "../../../assets/styles/staff/StaffChatDetail.css";
 import chatService from "../../../services/chatService";
 
 const PAGE_SIZE = 5;

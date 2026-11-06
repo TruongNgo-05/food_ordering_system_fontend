@@ -15,8 +15,6 @@ import { AuthContext } from "../../context/authContext";
 
 import { useCustomerData } from "../../context/CustomerDataContext";
 
-import "../../assets/styles/layout/Header.css";
-
 import CartModal from "../../components/user/CartModal";
 import BrandLogo from "../../components/common/BrandLogo";
 import UserProfileMenu from "../../components/common/UserProfileMenu";

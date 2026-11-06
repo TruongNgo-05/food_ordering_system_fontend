@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Modal } from "antd";
 import {
   CheckOutlined,
@@ -7,47 +7,40 @@ import {
   ShoppingOutlined,
 } from "@ant-design/icons";
 
-import "../../assets/styles/ConfirmOrderModal.css";
-
 const COUNTDOWN_TIME = 5;
 
 const ConfirmOrderModal = ({ open, loading = false, onCancel, onConfirm }) => {
   const [countdown, setCountdown] = useState(COUNTDOWN_TIME);
 
-  // Reset countdown mỗi lần mở modal
+  // One attempt per opening, shared by the timer and the confirm button.
+  const attempted = useRef(false);
+  const [submitted, setSubmitted] = useState(false);
+  const busy = loading || submitted;
+
   useEffect(() => {
     if (!open) {
+      attempted.current = false;
+      setSubmitted(false);
       setCountdown(COUNTDOWN_TIME);
-      return;
     }
-
-    setCountdown(COUNTDOWN_TIME);
   }, [open]);
 
-  // Đếm ngược
+  const confirmOnce = useCallback(() => {
+    if (!open || loading || attempted.current) return;
+    attempted.current = true;
+    setSubmitted(true);
+    onConfirm();
+  }, [open, loading, onConfirm]);
+
   useEffect(() => {
-    if (!open || loading) return;
-
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          return 0;
-        }
-
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [open, loading]);
-
-  // Hết 5 giây -> tự động đặt hàng
-  useEffect(() => {
-    if (open && countdown === 0 && !loading) {
-      onConfirm();
+    if (!open || busy) return;
+    if (countdown === 0) {
+      confirmOnce();
+      return;
     }
-  }, [countdown, open, loading, onConfirm]);
+    const timer = setTimeout(() => setCountdown(value => Math.max(0, value - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [open, busy, countdown, confirmOnce]);
 
   const progress = (countdown / COUNTDOWN_TIME) * 100;
 
@@ -107,7 +100,7 @@ const ConfirmOrderModal = ({ open, loading = false, onCancel, onConfirm }) => {
           <button
             type="button"
             className="confirm-order-cancel"
-            disabled={loading}
+            disabled={busy}
             onClick={onCancel}
           >
             <CloseOutlined />
@@ -117,10 +110,10 @@ const ConfirmOrderModal = ({ open, loading = false, onCancel, onConfirm }) => {
           <button
             type="button"
             className="confirm-order-confirm"
-            disabled={loading}
-            onClick={onConfirm}
+            disabled={busy}
+            onClick={confirmOnce}
           >
-            {loading ? (
+            {busy ? (
               "Đang đặt..."
             ) : (
               <>

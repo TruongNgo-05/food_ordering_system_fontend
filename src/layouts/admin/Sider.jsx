@@ -15,7 +15,6 @@ import {
   UnorderedListOutlined,
   CoffeeOutlined,
 } from "@ant-design/icons";
-import "../../assets/styles/layout/Sider.css";
 import BrandLogo from "../../components/common/BrandLogo";
 
 const adminMenuItems = [

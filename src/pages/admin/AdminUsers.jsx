@@ -8,7 +8,6 @@ import UserTable from "../../components/admin/UserTable";
 import AppPagination from "../../components/common/AppPagination";
 import UserHeader from "../../components/user/UserHeader";
 import StatsCards from "../../components/common/StatsCards";
-import "../../assets/styles/pages/AdminPages.css";
 import UserCreateModal from "../../components/modal/admin/UserCreateModal";
 import UserUpdateModal from "../../components/modal/admin/UserUpdateModal";
 const pageSize = 5;
@@ -86,8 +85,7 @@ const AdminUsers = () => {
         confirmPassword: values.confirmPassword,
         role: values.role,
       };
-      console.log("=== values từ form:", values);
-      console.log("=== payload gửi lên:", payload);
+      await adminUserService.createUser(payload);
       message.success("Thêm user thành công");
       setOpenAdd(false);
       addForm.resetFields();
@@ -181,7 +179,7 @@ const AdminUsers = () => {
       />
 
       {/* FILTER */}
-      <div className="filter-bar">
+      <div className="filter-bar admin-inline-filter admin-inline-filter--three">
         <div style={{ flex: 1, minWidth: 220 }}>
           <Input
             placeholder="Tìm tên hoặc email..."

@@ -1,259 +1,329 @@
-import { useMemo, useState } from "react";
-import { Button, Input } from "antd";
-import "../../assets/styles/admin/AdminRefund.css";
-
-function IconSearch(props) {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <circle cx="11" cy="11" r="8" />
-      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
-  );
-}
-
-function IconWarn(props) {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-      <line x1="12" y1="8" x2="12" y2="12" />
-      <line x1="12" y1="16" x2="12.01" y2="16" />
-    </svg>
-  );
-}
-
-function IconArrow(props) {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <line x1="5" y1="12" x2="19" y2="12" />
-      <polyline points="12 5 19 12 12 19" />
-    </svg>
-  );
-}
-
-const ORDERS = [
-  {
-    id: "DH-24081",
-    customer: "Nguyễn Thị Lan",
-    amount: 1250000,
-    date: "20/08/2026",
-    reason: "Đổi trả sản phẩm lỗi",
-    hasBank: true,
-    bank: "Vietcombank",
-    accountNumber: "0071000123456",
-    accountHolder: "NGUYEN THI LAN",
-  },
-  {
-    id: "DH-24079",
-    customer: "Trần Văn Hùng",
-    amount: 480000,
-    date: "19/08/2026",
-    reason: "Huỷ đơn trước khi giao",
-    hasBank: false,
-  },
-  {
-    id: "DH-24076",
-    customer: "Phạm Minh Anh",
-    amount: 2100000,
-    date: "18/08/2026",
-    reason: "Giao thiếu hàng",
-    hasBank: true,
-    bank: "ACB",
-    accountNumber: "21598400112",
-    accountHolder: "PHAM MINH ANH",
-  },
-  {
-    id: "DH-24071",
-    customer: "Lê Thị Hoa",
-    amount: 350000,
-    date: "17/08/2026",
-    reason: "Không đúng mô tả",
-    hasBank: false,
-  },
-  {
-    id: "DH-24065",
-    customer: "Đỗ Quang Huy",
-    amount: 890000,
-    date: "16/08/2026",
-    reason: "Đổi trả sản phẩm lỗi",
-    hasBank: true,
-    bank: "Techcombank",
-    accountNumber: "19036182223",
-    accountHolder: "DO QUANG HUY",
-  },
-  {
-    id: "DH-24058",
-    customer: "Vũ Thị Ngọc",
-    amount: 615000,
-    date: "15/08/2026",
-    reason: "Huỷ đơn trước khi giao",
-    hasBank: false,
-  },
-];
-
-const FILTERS = [
-  { key: "all", label: "Tất cả" },
-  { key: "missing", label: "Thiếu TK" },
-  { key: "has", label: "Đã có TK" },
-];
-
-function formatVND(n) {
-  return n.toLocaleString("vi-VN") + " đ";
-}
-
+import { ReloadOutlined } from "@ant-design/icons";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Descriptions,
+  Form,
+  Input,
+  Modal,
+  Select,
+  Space,
+  Table,
+  Tag,
+  message,
+} from "antd";
+import UserHeader from "../../components/user/UserHeader";
+import refundService from "../../services/refundService";
+const labels = {
+  WAITING_REQUEST: "Chờ thông tin ngân hàng",
+  PROCESSING: "Chờ hoàn tiền",
+  COMPLETED: "Đã hoàn tiền",
+};
+const money = (value) => Number(value || 0).toLocaleString("vi-VN") + " đ";
 export default function AdminRefund() {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("all");
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return ORDERS.filter((o) => {
-      const matchesQuery =
-        !q ||
-        o.id.toLowerCase().includes(q) ||
-        o.customer.toLowerCase().includes(q);
-      const matchesFilter =
-        filter === "all" ||
-        (filter === "missing" && !o.hasBank) ||
-        (filter === "has" && o.hasBank);
-      return matchesQuery && matchesFilter;
-    });
-  }, [query, filter]);
-
-  const missingCount = ORDERS.filter((o) => !o.hasBank).length;
-
+  const [rows, setRows] = useState([]),
+    [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1),
+    [query, setQuery] = useState(""),
+    [status, setStatus] = useState();
+  const [loading, setLoading] = useState(false),
+    [selected, setSelected] = useState(null),
+    [saving, setSaving] = useState(false);
+  const [form] = Form.useForm();
+  const requestNumber = useRef(0);
+  const load = useCallback(async () => {
+    const number = ++requestNumber.current;
+    setLoading(true);
+    try {
+      const { data } = await refundService.list({
+        page: page - 1,
+        size: 10,
+        q: query,
+        status,
+        sort: "id,desc",
+      });
+      if (number === requestNumber.current) {
+        setRows(data.content || []);
+        setTotal(data.totalElements || 0);
+      }
+    } catch (e) {
+      message.error(
+        e.response?.data?.message || "Không tải được yêu cầu hoàn tiền",
+      );
+    } finally {
+      if (number === requestNumber.current) setLoading(false);
+    }
+  }, [page, query, status]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const open = async (row) => {
+    try {
+      const { data } = await refundService.detail(row.id);
+      form.resetFields();
+      setSelected(data);
+    } catch (e) {
+      message.error(e.response?.data?.message || "Không tải được chi tiết");
+    }
+  };
+  const complete = async (values) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const { data } = await refundService.complete(selected.id, values);
+      setSelected(data);
+      await load();
+      message.success("Đã ghi nhận hoàn tiền");
+    } catch (e) {
+      message.error(
+        e.response?.data?.message || "Không thể ghi nhận hoàn tiền",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
   return (
     <div className="rf-page">
-      <div className="rf-shell">
-        <div className="rf-head">
-          <p className="rf-eyebrow">Hoàn tiền · {missingCount} đơn thiếu TK</p>
-          <h1 className="rf-title">Danh sách yêu cầu hoàn tiền</h1>
-          <p className="rf-sub">
-            Hiển thị <b>{filtered.length}</b> / {ORDERS.length} đơn
-          </p>
-        </div>
-
-        <div className="rf-controls">
-          <div className="rf-search">
-            <Input
-              prefix={<IconSearch />}
-              placeholder="Tìm theo mã đơn hoặc tên khách..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          <div
-            className="rf-tabs"
-            role="tablist"
-            aria-label="Lọc theo trạng thái TK"
-          >
-            {FILTERS.map((f) => (
-              <button
-                key={f.key}
-                className="rf-tab"
-                data-active={filter === f.key}
-                onClick={() => setFilter(f.key)}
-                role="tab"
-                aria-selected={filter === f.key}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="rf-list">
-          {filtered.length === 0 && (
-            <div className="rf-empty">Không tìm thấy đơn phù hợp.</div>
-          )}
-
-          {filtered.map((o) => (
-            <div className="rf-ticket" key={o.id}>
-              <div className="rf-ticket-body">
-                <div className="rf-ticket-top">
-                  <span className="rf-code">{o.id}</span>
-                  <span className="rf-date">{o.date}</span>
-                </div>
-                <div className="rf-customer">{o.customer}</div>
-                <div className="rf-reason">{o.reason}</div>
-                <div className="rf-amount">
-                  <span>Số tiền hoàn</span>
-                  {formatVND(o.amount)}
-                </div>
-              </div>
-
-              <div className="rf-perf" aria-hidden="true" />
-
-              <div className="rf-stub">
-                {o.hasBank ? (
-                  <>
-                    <span className="rf-badge ready">
-                      <span className="dot" />
-                      Đã có TK
-                    </span>
-                    <div className="rf-bank">
-                      <div className="name">{o.bank}</div>
-                      <div className="acc">{o.accountNumber}</div>
-                      <div className="holder">{o.accountHolder}</div>
-                    </div>
-                    <Button
-                      type="primary"
-                      className="rf-btn"
-                      icon={<IconArrow />}
-                    >
-                      Xử lý hoàn tiền
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <span className="rf-badge missing">
-                      <span className="dot" />
-                      Chưa có TK
-                    </span>
-                    <Button
-                      type="primary"
-                      danger
-                      className="rf-btn"
-                      icon={<IconWarn />}
-                    >
-                      Liên hệ khách hàng
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+      <UserHeader
+        title="Quản lý hoàn tiền"
+        description="Đơn online đã thanh toán, bị hủy hoặc giao hàng thất bại"
+      />
+      <Alert
+        type="info"
+        showIcon
+        title="Chuyển tiền qua ngân hàng trước, sau đó ghi nhận mã giao dịch tại đây. Nút xác nhận không tự chuyển tiền."
+      />
+      <div
+        className="filter-bar admin-inline-filter admin-inline-filter--refresh"
+        style={{ margin: "20px 0" }}
+      >
+        <Input.Search
+          placeholder="Mã đơn, tên hoặc số điện thoại"
+          allowClear
+          onSearch={(value) => {
+            setQuery(value);
+            setPage(1);
+          }}
+          style={{ width: 320 }}
+        />
+        <Select
+          placeholder="Tất cả trạng thái"
+          allowClear
+          value={status}
+          style={{ width: 230 }}
+          options={Object.entries(labels).map(([value, label]) => ({
+            value,
+            label,
+          }))}
+          onChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+        />
+        <Button
+          className="admin-filter-refresh"
+          aria-label="Làm mới"
+          icon={<ReloadOutlined />}
+          onClick={load}
+        >
+          <span className="admin-filter-refresh-label">Làm mới</span>
+        </Button>
       </div>
+      <Table
+        rowKey="id"
+        loading={loading}
+        dataSource={rows}
+        scroll={{ x: 800 }}
+        pagination={{
+          current: page,
+          total,
+          pageSize: 10,
+          showSizeChanger: false,
+          onChange: setPage,
+        }}
+        columns={[
+          { title: "Mã đơn", dataIndex: "orderCode" },
+          {
+            title: "Khách hàng",
+            render: (_, r) => (
+              <>
+                {r.customerName}
+                <br />
+                {r.customerPhone}
+              </>
+            ),
+          },
+          {
+            title: "Lý do",
+            render: (_, r) =>
+              r.orderStatus === "DELIVERY_FAILED"
+                ? "Giao thất bại / khách không nhận"
+                : "Đơn đã hủy",
+          },
+          { title: "Số tiền", dataIndex: "amount", render: money },
+          {
+            title: "Trạng thái",
+            dataIndex: "status",
+            render: (s) => (
+              <Tag
+                color={
+                  s === "COMPLETED"
+                    ? "green"
+                    : s === "PROCESSING"
+                      ? "blue"
+                      : "gold"
+                }
+              >
+                {labels[s]}
+              </Tag>
+            ),
+          },
+          {
+            title: "Thao tác",
+            render: (_, r) => (
+              <Button onClick={() => open(r)}>
+                {r.status === "PROCESSING" ? "Xử lý hoàn tiền" : "Chi tiết"}
+              </Button>
+            ),
+          },
+        ]}
+      />
+      <Modal
+        title={`Hoàn tiền · ${selected?.orderCode || ""}`}
+        open={!!selected}
+        onCancel={() => {
+          if (!saving) setSelected(null);
+        }}
+        footer={null}
+        destroyOnHidden
+      >
+        {selected && (
+          <>
+            <Descriptions
+              column={1}
+              bordered
+              size="small"
+              items={[
+                {
+                  key: "name",
+                  label: "Khách",
+                  children: selected.customerName,
+                },
+                {
+                  key: "phone",
+                  label: "Điện thoại",
+                  children: selected.customerPhone,
+                },
+                {
+                  key: "amount",
+                  label: "Số tiền phải hoàn",
+                  children: <strong>{money(selected.amount)}</strong>,
+                },
+                {
+                  key: "bank",
+                  label: "Ngân hàng",
+                  children: selected.bankName || "Chưa cung cấp",
+                },
+                {
+                  key: "account",
+                  label: "Số tài khoản",
+                  children: selected.bankAccountNumber || "—",
+                },
+                {
+                  key: "holder",
+                  label: "Chủ tài khoản",
+                  children: selected.bankAccountName || "—",
+                },
+                {
+                  key: "status",
+                  label: "Trạng thái",
+                  children: labels[selected.status],
+                },
+              ]}
+            />
+            {selected.status === "WAITING_REQUEST" && (
+              <Alert
+                style={{ marginTop: 16 }}
+                type="warning"
+                title="Khách vào Chi tiết đơn hàng để gửi tài khoản nhận tiền. Có thể liên hệ khách qua số điện thoại phía trên."
+              />
+            )}
+            {selected.status === "COMPLETED" && (
+              <Descriptions
+                column={1}
+                items={[
+                  {
+                    key: "tx",
+                    label: "Mã giao dịch",
+                    children: selected.transactionId,
+                  },
+                  {
+                    key: "time",
+                    label: "Đã hoàn lúc",
+                    children: selected.completedAt
+                      ? new Date(selected.completedAt).toLocaleString("vi-VN")
+                      : "—",
+                  },
+                  {
+                    key: "note",
+                    label: "Ghi chú",
+                    children: selected.note || "—",
+                  },
+                ]}
+              />
+            )}
+            {selected.status === "PROCESSING" && (
+              <Form
+                form={form}
+                layout="vertical"
+                onFinish={complete}
+                style={{ marginTop: 20 }}
+              >
+                <Form.Item
+                  label="Mã giao dịch chuyển tiền hoàn"
+                  name="transactionId"
+                  rules={[
+                    {
+                      required: true,
+                      whitespace: true,
+                      message: "Nhập mã giao dịch ngân hàng",
+                    },
+                  ]}
+                >
+                  <Input maxLength={255} />
+                </Form.Item>
+                <Form.Item label="Ghi chú" name="note">
+                  <Input.TextArea maxLength={2000} rows={2} />
+                </Form.Item>
+                <Form.Item
+                  name="confirmed"
+                  valuePropName="checked"
+                  rules={[
+                    {
+                      validator: (_, v) =>
+                        v
+                          ? Promise.resolve()
+                          : Promise.reject(
+                              new Error("Vui lòng xác nhận đã chuyển tiền"),
+                            ),
+                    },
+                  ]}
+                >
+                  <Checkbox>
+                    Tôi đã chuyển đủ {money(selected.amount)} tới đúng tài khoản
+                    phía trên.
+                  </Checkbox>
+                </Form.Item>
+                <Button type="primary" htmlType="submit" loading={saving}>
+                  Ghi nhận đã hoàn tiền
+                </Button>
+              </Form>
+            )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 }

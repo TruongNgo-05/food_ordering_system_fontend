@@ -31,14 +31,14 @@ const chatService = {
   getConversations: () => api.get("/staff/chat/conversations"),
 
   // Lấy tin nhắn theo conversation
-getStaffMessages(conversationId, beforeId = null, size = 5) {
-  return api.get(`/staff/chat/messages/${conversationId}`, {
-    params: {
-      beforeId,
-      size,
-    },
-  });
-},
+  getStaffMessages(conversationId, beforeId = null, size = 5) {
+    return api.get(`/staff/chat/messages/${conversationId}`, {
+      params: {
+        beforeId,
+        size,
+      },
+    });
+  },
 
   // Staff gửi tin nhắn
   sendStaffMessage: (data) => api.post("/staff/chat/send", data),

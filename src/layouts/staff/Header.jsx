@@ -1,6 +1,5 @@
 import React from "react";
 import { MenuOutlined } from "@ant-design/icons";
-import "../../assets/styles/layout/Header.css";
 import UserProfileMenu from "../../components/common/UserProfileMenu";
 
 const Header = ({ onMenuToggle }) => {

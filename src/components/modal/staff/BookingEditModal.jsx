@@ -3,7 +3,7 @@ import { Modal, Button, Select, Tag } from "antd";
 
 const bookingStatusFlow = {
   PENDING: ["CONFIRMED", "CANCELED"],
-  CONFIRMED: [],
+  CONFIRMED: ["CANCELED"],
   CANCELED: [],
   CHECKED_IN: [],
   COMPLETED: [],
@@ -31,7 +31,7 @@ const getStatusLabel = (status) => {
     PENDING: "Chờ xác nhận",
     CONFIRMED: "Đã xác nhận",
     CHECKED_IN: "Đã check-in",
-    COMPLETED: "Hoàn thành",
+    COMPLETED: "Khách đã đến",
     CANCELED: "Đã hủy",
   };
 
@@ -154,7 +154,7 @@ const BookingEditModal = ({
               }}
             >
               {record.status === "CONFIRMED" &&
-                "Đặt bàn đã được xác nhận và không thể hủy."}
+                "Khách chưa đến: có thể hủy lịch sau khi kiểm tra."}
 
               {record.status === "CANCELED" &&
                 "Đặt bàn đã bị hủy và không thể xác nhận lại."}

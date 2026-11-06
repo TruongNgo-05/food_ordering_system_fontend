@@ -1,38 +1,37 @@
 import React, { useEffect, useState } from "react";
 import { ArrowUpOutlined } from "@ant-design/icons";
-import "../../assets/styles/pages/CustomerHome.css";
 
-const BackToTopButton = ({
+export default function BackToTopButton({
   threshold = 280,
+  inline = false,
   label = "Về đầu trang",
   className = "",
-}) => {
+}) {
   const [visible, setVisible] = useState(false);
-
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > threshold);
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    return () => window.removeEventListener("scroll", onScroll);
+    const update = () => setVisible(window.scrollY > threshold);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
   }, [threshold]);
-
-  if (!visible) return null;
-
+  if (!inline && !visible) return null;
   return (
     <button
       type="button"
-      className={`customer-back-to-top-btn ${className}`.trim()}
+      className={`customer-back-to-top-btn ${inline ? "is-inline" : ""} ${className}`}
       aria-label={label}
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() =>
+        window.scrollTo({
+          top: 0,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "instant"
+            : "smooth",
+        })
+      }
     >
-      <span className="customer-back-to-top-icon">
-        <ArrowUpOutlined />
-      </span>
-      <span className="customer-back-to-top-text">{label}</span>
+      <ArrowUpOutlined />
+      <span className="contact-tooltip">{label}</span>
     </button>
   );
-};
-
-export default BackToTopButton;
+}

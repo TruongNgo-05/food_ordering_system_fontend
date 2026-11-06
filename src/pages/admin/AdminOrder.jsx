@@ -1,3 +1,4 @@
+import ConsoleDateFilter from "../../components/common/ConsoleDateFilter";
 import React, { useState, useEffect, useCallback } from "react";
 import { Input, message, DatePicker } from "antd";
 import UserHeader from "../../components/user/UserHeader";
@@ -107,34 +108,10 @@ const AdminOrder = () => {
       />
 
       {/* FILTER */}
-      <div className="filter-bar">
-        <div style={{ flex: 1, minWidth: 220 }}>
-          <Input
-            placeholder="Tìm mã đơn ..."
-            allowClear
-            onChange={(e) => {
-              setPage(0);
-              setSearch(e.target.value);
-            }}
-          />
-        </div>
+      <ConsoleDateFilter search={search} onSearch={value=>{setPage(0);setSearch(value);}} placeholder="Tìm mã đơn..."
+        minDate={minDate} maxDate={maxDate} onMinDate={value=>{setPage(0);setMinDate(value);}} onMaxDate={value=>{setPage(0);setMaxDate(value);}}>
 
-        <DatePicker
-          placeholder="Từ ngày"
-          onChange={(v) => {
-            setPage(0);
-            setMinDate(v);
-          }}
-        />
-
-        <DatePicker
-          placeholder="Đến ngày"
-          onChange={(v) => {
-            setPage(0);
-            setMaxDate(v);
-          }}
-        />
-      </div>
+      </ConsoleDateFilter>
 
       {/* TABLE */}
       <div className="admin-table-wrapper">

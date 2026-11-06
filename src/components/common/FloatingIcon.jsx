@@ -21,7 +21,7 @@ const FloatingIcon = ({ type = "zalo", label, onClick, className = "" }) => {
         target="_blank"
         rel="noopener noreferrer"
         className={`${baseClass} ${className}`}
-        title="Chat Zalo"
+        aria-label={label || "Liên hệ Zalo"}
       >
         <span className="floating-icon-ping" />
         <span className="floating-icon-content">
@@ -38,7 +38,12 @@ const FloatingIcon = ({ type = "zalo", label, onClick, className = "" }) => {
 
   if (type === "chat") {
     return (
-      <button className={`${baseClass} ${className}`} onClick={onClick}>
+      <button
+        type="button"
+        aria-label={label || "Chat với nhà hàng"}
+        className={`${baseClass} ${className}`}
+        onClick={onClick}
+      >
         <span className="floating-icon-ping" />
         <span className="floating-icon-content">
           <MessageOutlined />

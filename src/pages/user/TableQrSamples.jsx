@@ -13,7 +13,6 @@ import {
 import { CopyOutlined, ExportOutlined } from "@ant-design/icons";
 import { toast } from "react-toastify";
 import UserHeader from "../../components/user/UserHeader";
-import "../../assets/styles/pages/CustomerTableQrSamples.css";
 import tableService from "../../services/user/tableService";
 
 const { Text } = Typography;

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import "../../assets/styles/customer/ChatModal.css";
 import chatService from "../../services/chatService";
 
 const PAGE_SIZE = 5;

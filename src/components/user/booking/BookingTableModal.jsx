@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import "../../../assets/styles/user/BookingTable.css";
 import tableService from "../../../services/user/tableService";
 
 const WHEEL_ITEM_HEIGHT = 44;
@@ -7,7 +6,7 @@ const WHEEL_VISIBLE_ITEMS = 5;
 const MAX_PEOPLE = 20;
 
 // ====== Vòng quay chọn số người ======
-const PeopleWheelPicker = ({ value, onChange, onClose }) => {
+export const PeopleWheelPicker = ({ value, onChange, onClose }) => {
   const listRef = useRef(null);
   const options = [
     null,
@@ -29,6 +28,8 @@ const PeopleWheelPicker = ({ value, onChange, onClose }) => {
 
   const handleScroll = () => {
     if (!listRef.current) return;
+    const current = Math.round(listRef.current.scrollTop / WHEEL_ITEM_HEIGHT);
+    setActiveIndex(Math.max(0, Math.min(options.length - 1, current)));
     clearTimeout(scrollTimeout.current);
 
     scrollTimeout.current = setTimeout(() => {
@@ -52,8 +53,11 @@ const PeopleWheelPicker = ({ value, onChange, onClose }) => {
     });
   };
 
+  useEffect(() => () => clearTimeout(scrollTimeout.current), []);
+
   const handleConfirm = () => {
-    onChange(options[activeIndex]);
+    const current = Math.round((listRef.current?.scrollTop || 0) / WHEEL_ITEM_HEIGHT);
+    onChange(options[Math.max(0, Math.min(options.length - 1, current))]);
     onClose();
   };
 
@@ -76,6 +80,16 @@ const PeopleWheelPicker = ({ value, onChange, onClose }) => {
           <div
             className="bktm-wheel-list"
             ref={listRef}
+            role="listbox"
+            aria-label="Số người đến"
+            tabIndex={0}
+            onKeyDown={event => {
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault(); handleItemClick(Math.max(0, Math.min(options.length - 1, activeIndex + (event.key === "ArrowDown" ? 1 : -1))));
+              }
+              if (event.key === "Enter") handleConfirm();
+              if (event.key === "Escape") onClose();
+            }}
             onScroll={handleScroll}
             style={{
               paddingTop:
@@ -89,6 +103,8 @@ const PeopleWheelPicker = ({ value, onChange, onClose }) => {
               return (
                 <div
                   key={opt ?? "all"}
+                  role="option"
+                  aria-selected={idx === activeIndex}
                   className={[
                     "bktm-wheel-item",
                     idx === activeIndex ? "bktm-wheel-item-active" : "",
@@ -97,7 +113,7 @@ const PeopleWheelPicker = ({ value, onChange, onClose }) => {
                     .join(" ")}
                   style={{
                     height: WHEEL_ITEM_HEIGHT,
-                    opacity: Math.max(0.25, 1 - distance * 0.35),
+                    opacity: Math.max(0.65, 1 - distance * 0.12),
                     transform: `scale(${Math.max(0.75, 1 - distance * 0.12)})`,
                   }}
                   onClick={() => handleItemClick(idx)}
@@ -176,6 +192,8 @@ const BookingTableModal = ({
 
     return () => clearTimeout(timer);
   }, [isOpen, peopleFilter, loadTables]);
+
+  useEffect(() => { if (!isOpen) setWheelOpen(false); }, [isOpen]);
 
   // Click nền để đóng
   const handleBackdrop = (e) => {

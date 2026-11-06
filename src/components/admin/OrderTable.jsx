@@ -33,8 +33,8 @@ const getPaymentStatusText = (status) => {
 const getPaymentMethodText = (method) => {
   const map = {
     COD: "Tiền mặt (COD)",
-    ONLINE: "Thanh toán online",
-    AT_TABLE: "Tiền mặt tại bàn",
+    ONLINE: "Thanh toán Online",
+    CASH: "Tiền mặt tại bàn",
   };
 
   return map[method] || method || "Chưa xác định";

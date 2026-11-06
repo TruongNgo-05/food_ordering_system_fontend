@@ -25,6 +25,7 @@ import PublicRoute from "./routers/PublicRoute";
 // ERROR
 // ==============================
 import NotFound from "./errors/NotFound";
+import CustomerChatWidget from "./components/customer/CustomerChatWidget";
 
 // ==============================
 // ADMIN
@@ -41,6 +42,7 @@ import AdminTable from "./pages/admin/AdminTable";
 import AdminBlog from "./pages/admin/AdminBlog";
 import AdminOrder from "./pages/admin/AdminOrder";
 import AdminSupport from "./pages/admin/AdminSupport";
+import AdminRefund from "./pages/admin/AdminRefund";
 
 // ==============================
 // STAFF
@@ -67,25 +69,28 @@ import FoodDetail from "./pages/customer/FoodDetail";
 import MySupport from "./pages/customer/MySupport";
 import CustomerTableOrder from "./pages/user/TableOrder";
 import TableQrSamples from "./pages/user/TableQrSamples";
-import AdminRefund from "./pages/admin/AdminRefund";
 
+// ==============================
+// TRANG CHỦ THEO ROLE
+// ==============================
 const HomeRedirect = () => {
-  const { isAuthenticated } = useContext(AuthContext);
+  const { isLoggedIn, authLoading } = useContext(AuthContext);
 
   const role = localStorage.getItem("role");
+  if (authLoading) return <div className="customer-loading">Đang tải...</div>;
 
-  // ADMIN
-  if (role === "ADMIN") {
+  // ADMIN -> Trang quản trị
+  if (isLoggedIn && role === "ADMIN") {
     return <Navigate to="/admin" replace />;
   }
 
-  // STAFF
-  if (role === "STAFF") {
+  // STAFF -> Trang nhân viên
+  if (isLoggedIn && role === "STAFF") {
     return <Navigate to="/staff" replace />;
   }
 
-  // CUSTOMER hoặc chưa đăng nhập
-  return <Navigate to="/home" replace />;
+  // CUSTOMER hoặc chưa đăng nhập -> Trang chủ
+  return <CustomerLayout />;
 };
 
 // ==============================
@@ -95,14 +100,20 @@ const App = () => {
   return (
     <>
       <Routes>
-        <Route path="/" element={<HomeRedirect />} />
+        {/* =========================
+            TRANG CHỦ
+        ========================= */}
+        <Route path="/" element={<HomeRedirect />}>
+          <Route index element={<CustomerHome />} />
+        </Route>
+
+        {/* Link cũ /home chuyển về / */}
+        <Route path="/home" element={<Navigate to="/" replace />} />
 
         {/* =========================
             CUSTOMER
         ========================= */}
         <Route element={<CustomerLayout />}>
-          <Route path="/home" element={<CustomerHome />} />
-
           <Route path="/foods/:id" element={<FoodDetail />} />
 
           <Route path="/carts" element={<CustomerCart />} />
@@ -127,7 +138,14 @@ const App = () => {
 
         <Route path="/table-order" element={<CustomerTableOrder />} />
 
-        <Route path="/table-qr" element={<TableQrSamples />} />
+        <Route
+          path="/table-qr"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN", "STAFF"]}>
+              <TableQrSamples />
+            </ProtectedRoute>
+          }
+        />
 
         {/* =========================
             AUTH
@@ -204,7 +222,7 @@ const App = () => {
         <Route
           path="/staff"
           element={
-            <ProtectedRoute allowedRoles={["STAFF"]}>
+            <ProtectedRoute allowedRoles={["STAFF", "ADMIN"]}>
               <StaffLayout />
             </ProtectedRoute>
           }
@@ -232,6 +250,7 @@ const App = () => {
       {/* =========================
           TOAST
       ========================= */}
+      <CustomerChatWidget />
       <ToastContainer
         position="top-right"
         autoClose={3000}

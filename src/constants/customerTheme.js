@@ -33,22 +33,22 @@ export const STATUS_CFG = {
 
   processing: {
     label: "Đã xác nhận",
-    color: T.primary,
-    bg: T.primaryLight,
+    color: "#93C5FD",
+    bg: "rgba(59,130,246,.14)",
     icon: "✅",
   },
 
   preparing: {
     label: "Đang chuẩn bị",
-    color: T.primary,
-    bg: T.primaryLight,
+    color: "#FDBA74",
+    bg: "rgba(249,115,22,.14)",
     icon: "👨‍🍳",
   },
 
   delivering: {
     label: "Đang giao",
-    color: T.primary,
-    bg: T.primaryLight,
+    color: "#C4B5FD",
+    bg: "rgba(139,92,246,.14)",
     icon: "🛵",
   },
 
@@ -67,14 +67,14 @@ export const STATUS_CFG = {
   },
 
   cancelled: {
-    label: "Nhà hàng đã hủy",
+    label: "Đã hủy",
     color: T.red,
     bg: T.redBg,
     icon: "❌",
   },
 
   canceled: {
-    label: "Nhà hàng đã hủy",
+    label: "Đã hủy",
     color: T.red,
     bg: T.redBg,
     icon: "❌",

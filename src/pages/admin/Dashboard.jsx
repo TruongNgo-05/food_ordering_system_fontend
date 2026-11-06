@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from "react";
-
-import "../../assets/styles/pages/Dashboard.css";
 import UserHeader from "../../components/user/UserHeader";
 import StatsCards from "../../components/common/StatsCards";
 import adminDashboardService from "../../services/admin/adminDashboardService";
