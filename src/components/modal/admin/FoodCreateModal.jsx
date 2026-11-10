@@ -1,4 +1,5 @@
-import React from "react";
+import { useState } from "react";
+import adminCategoriesService from "../../../services/admin/adminCategoriesService";
 import { Form, Input, InputNumber, Modal, Select, message } from "antd";
 import { Upload, Image, Button, Row, Col } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
@@ -12,7 +13,38 @@ const fileToDataUrl = (file) =>
     reader.readAsDataURL(file);
   });
 
-const FoodCreateModal = ({ open, onCancel, onSubmit, categories, form }) => {
+const FoodCreateModal = ({
+  open,
+  onCancel,
+  onSubmit,
+  categories,
+  form,
+  onCategoriesChange,
+}) => {
+  const [categoryName, setCategoryName] = useState("");
+  const [categoryBusy, setCategoryBusy] = useState(false);
+  const addCategory = async () => {
+    if (!categoryName.trim()) return;
+    setCategoryBusy(true);
+    try {
+      const res = await adminCategoriesService.createCategories({
+        name: categoryName.trim(),
+      });
+      const refreshed = await onCategoriesChange?.();
+      const category = res.data?.data?.id
+        ? res.data.data
+        : refreshed?.find(
+            (c) => c.name.toLowerCase() === categoryName.trim().toLowerCase(),
+          );
+      if (category?.id) form.setFieldValue("category", category.id);
+      setCategoryName("");
+      message.success("Đã thêm danh mục");
+    } catch (e) {
+      message.error(e.response?.data?.message || "Không thể thêm danh mục");
+    } finally {
+      setCategoryBusy(false);
+    }
+  };
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
@@ -25,9 +57,9 @@ const FoodCreateModal = ({ open, onCancel, onSubmit, categories, form }) => {
   const handleCancel = () => {
     form.resetFields();
     form.setFieldValue("image", "");
-    form.setFieldValue("imageFile", null); 
+    form.setFieldValue("imageFile", null);
     form.setFieldValue("additionalImages", "");
-    form.setFieldValue("imageFiles", []); 
+    form.setFieldValue("imageFiles", []);
     onCancel();
   };
 
@@ -77,34 +109,50 @@ const FoodCreateModal = ({ open, onCancel, onSubmit, categories, form }) => {
                     value: c.id,
                     label: c.name,
                   }))}
+                  popupRender={(menu) => (
+                    <>
+                      {menu}
+                      <div style={{ display: "flex", gap: 8, padding: 8 }}>
+                        <Input
+                          value={categoryName}
+                          onChange={(e) => setCategoryName(e.target.value)}
+                          placeholder="Danh mục mới"
+                          onKeyDown={(e) => e.stopPropagation()}
+                        />
+                        <Button loading={categoryBusy} onClick={addCategory}>
+                          Thêm
+                        </Button>
+                      </div>
+                    </>
+                  )}
                   placeholder="Chọn danh mục"
                 />
               </Form.Item>
             </Col>
           </Row>
 
-            <Row gutter={12}>
-              <Col span={12}>
-                <Form.Item
-                  name="priceInThousand"
-                  label="Giá (nghìn)"
-                  rules={[{ required: true, message: "Nhập giá" }]}
-                >
-                  <InputNumber
-                    min={1}
-                    style={{ width: "100%" }}
-                    addonAfter=".000 đ"
-                  />
-                </Form.Item>
-              </Col>
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item
+                name="priceInThousand"
+                label="Giá (nghìn)"
+                rules={[{ required: true, message: "Nhập giá" }]}
+              >
+                <InputNumber
+                  min={1}
+                  style={{ width: "100%" }}
+                  addonAfter=".000 đ"
+                />
+              </Form.Item>
+            </Col>
 
-              <Col span={12}>
-                <Form.Item name="desc" label="Mô tả">
-                  <Input.TextArea rows={3} />
-                </Form.Item>
-              </Col>
-            </Row>
-          </div>
+            <Col span={12}>
+              <Form.Item name="desc" label="Mô tả">
+                <Input.TextArea rows={3} />
+              </Form.Item>
+            </Col>
+          </Row>
+        </div>
 
         {/* ================= IMAGE ================= */}
         <div

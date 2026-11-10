@@ -1,6 +1,6 @@
 import ConsoleDateFilter from "../../components/common/ConsoleDateFilter";
-import React, { useMemo, useState, useEffect, useCallback } from "react";
-import { Input, Select, message, DatePicker } from "antd";
+import { useState, useEffect, useCallback } from "react";
+import { Select, message } from "antd";
 import UserHeader from "../../components/user/UserHeader";
 import AppPagination from "../../components/common/AppPagination";
 import BookingTable from "../../components/staff/BookingTable";
@@ -21,7 +21,7 @@ const StaffTableBookings = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [editingRecord, setEditingRecord] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [editMode, setEditMode] = useState(false);
+  const [, setEditMode] = useState(false);
   const [newStatus, setNewStatus] = useState("");
   const [minDate, setMinDate] = useState(null);
   const [maxDate, setMaxDate] = useState(null);
@@ -44,10 +44,12 @@ const StaffTableBookings = () => {
       const params = {
         page,
         size: pageSize,
+        sort: "id,desc",
       };
 
       if (search.trim()) {
-        if (/^[+\d\s.-]+$/.test(search.trim())) params.customerPhone = search.trim();
+        if (/^[+\d\s.-]+$/.test(search.trim()))
+          params.customerPhone = search.trim();
         else params.reservationCode = search.trim();
       }
       if (statusFilter !== "all") params.status = statusFilter;
@@ -77,7 +79,7 @@ const StaffTableBookings = () => {
       );
 
       setTotal(pageData.totalElements || 0);
-    } catch (e) {
+    } catch {
       message.error("Không tải được danh sách đơn hàng");
     } finally {
       setLoading(false);
@@ -93,7 +95,7 @@ const StaffTableBookings = () => {
       setBookingDetail(res?.data?.data);
 
       setDetailModalOpen(true);
-    } catch (error) {
+    } catch {
       message.error("Không lấy được chi tiết đặt bàn");
     } finally {
       setDetailLoading(false);
@@ -121,12 +123,6 @@ const StaffTableBookings = () => {
       );
     }
   };
-  const handleStatusChange = (newStatus) => {
-    setEditingRecord((prev) => ({
-      ...prev,
-      status: newStatus,
-    }));
-  };
 
   useEffect(() => {
     fetchOrders();
@@ -139,8 +135,24 @@ const StaffTableBookings = () => {
         description="Theo dõi các yêu cầu đặt bàn và xác nhận"
       />
 
-      <ConsoleDateFilter search={search} onSearch={value=>{setPage(0);setSearch(value);}} placeholder="Tìm mã hoặc số điện thoại..."
-        minDate={minDate} maxDate={maxDate} onMinDate={value=>{setPage(0);setMinDate(value);}} onMaxDate={value=>{setPage(0);setMaxDate(value);}}>
+      <ConsoleDateFilter
+        search={search}
+        onSearch={(value) => {
+          setPage(0);
+          setSearch(value);
+        }}
+        placeholder="Tìm mã hoặc số điện thoại..."
+        minDate={minDate}
+        maxDate={maxDate}
+        onMinDate={(value) => {
+          setPage(0);
+          setMinDate(value);
+        }}
+        onMaxDate={(value) => {
+          setPage(0);
+          setMaxDate(value);
+        }}
+      >
         <Select
           placeholder="Trạng thái"
           allowClear
@@ -151,10 +163,10 @@ const StaffTableBookings = () => {
           }}
           value={statusFilter === "all" ? undefined : statusFilter}
           options={[
-            {value: "PENDING", label: "Chờ xác nhận"},
-            {value: "CONFIRMED", label: "Đã xác nhận"},
-            {value: "COMPLETED", label: "Khách đã đến"},
-            {value: "CANCELED", label: "Đã hủy"},
+            { value: "PENDING", label: "Chờ xác nhận" },
+            { value: "CONFIRMED", label: "Đã xác nhận" },
+            { value: "COMPLETED", label: "Khách đã đến" },
+            { value: "CANCELED", label: "Đã hủy" },
           ]}
         />
       </ConsoleDateFilter>

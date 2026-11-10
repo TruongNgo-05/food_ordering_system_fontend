@@ -1,4 +1,4 @@
-import React from "react";
+import { useState } from "react";
 import { CheckCircleOutlined, TagsOutlined } from "@ant-design/icons";
 import { T, fmt } from "../../../constants/customerTheme";
 
@@ -10,70 +10,117 @@ export default function VoucherSection({
   onApplyVoucher,
   onRemoveVoucher,
 }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
   return (
     <div
-      style={{
-        background: T.card,
-        borderRadius: 18,
-        border: `1px solid ${T.border}`,
-        padding: "18px 22px",
-      }}
+      style={
+        isExpanded || voucherResult
+          ? {
+              background: T.card,
+              borderRadius: 18,
+              border: `1px solid ${T.border}`,
+              padding: "18px 22px",
+            }
+          : undefined
+      }
     >
-      <p
-        style={{
-          margin: "0 0 12px",
-          fontWeight: 800,
-          color: T.text,
-          fontSize: 15,
-        }}
-      >
-        <TagsOutlined style={{ marginRight: 8 }} />
-        Mã giảm giá
-      </p>
+      {isExpanded ? (
+        <>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: 12,
+            }}
+          >
+            <p
+              style={{
+                margin: 0,
+                fontWeight: 800,
+                color: T.text,
+                fontSize: 15,
+              }}
+            >
+              <TagsOutlined style={{ marginRight: 8 }} />
+              Mã giảm giá
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsExpanded(false)}
+              style={{
+                padding: 0,
+                border: "none",
+                background: "transparent",
+                color: T.sub,
+                cursor: "pointer",
+                fontSize: 13,
+              }}
+            >
+              Ẩn
+            </button>
+          </div>
 
-      {/* INPUT */}
-      <div style={{ display: "flex", gap: 10, marginBottom: 10 }}>
-        <input
-          className="cart-voucher-input"
-          value={voucherInput}
-          onChange={(e) => onVoucherInputChange(e.target.value.toUpperCase())}
-          placeholder="Nhập mã voucher..."
-          style={{
-            flex: 1,
-            padding: "11px 14px",
-            borderRadius: 11,
-            border: `1.5px solid ${
-              voucherError ? T.red : voucherResult ? T.green : T.border
-            }`,
-            fontSize: 14,
-            outline: "none",
-          }}
-        />
+          <div style={{ display: "flex", gap: 10, marginBottom: 10 }}>
+            <input
+              className="cart-voucher-input"
+              value={voucherInput}
+              onChange={(e) => onVoucherInputChange(e.target.value.toUpperCase())}
+              placeholder="Nhập mã voucher..."
+              style={{
+                flex: 1,
+                padding: "11px 14px",
+                borderRadius: 11,
+                border: `1.5px solid ${
+                  voucherError ? T.red : voucherResult ? T.green : T.border
+                }`,
+                fontSize: 14,
+                outline: "none",
+              }}
+            />
+            <button
+              className="cart-voucher-apply"
+              onClick={() => onApplyVoucher(voucherInput)}
+              style={{
+                padding: "11px 22px",
+                background: T.primary,
+                color: "#0a0a0a",
+                border: "none",
+                borderRadius: 11,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              Áp dụng
+            </button>
+          </div>
+
+          {voucherError && (
+            <p style={{ margin: "0 0 8px", fontSize: 13, color: T.red }}>
+              {voucherError}
+            </p>
+          )}
+        </>
+      ) : (
         <button
-          className="cart-voucher-apply"
-          onClick={() => onApplyVoucher(voucherInput)}
+          type="button"
+          onClick={() => setIsExpanded(true)}
           style={{
-            padding: "11px 22px",
-            background: T.primary,
-            color: "#0a0a0a",
+            padding: 0,
             border: "none",
-            borderRadius: 11,
+            background: "transparent",
+            color: T.primary,
+            fontSize: 14,
             fontWeight: 700,
+            textDecoration: "underline",
             cursor: "pointer",
           }}
         >
-          Áp dụng
+          Có mã ưu đãi ?
         </button>
-      </div>
-
-      {/* ERROR */}
-      {voucherError && (
-        <p style={{ margin: "0 0 8px", fontSize: 13, color: T.red }}>
-          {voucherError}
-        </p>
       )}
 
-      {/* APPLIED */}
       {voucherResult && (
         <div
           style={{
@@ -86,6 +133,7 @@ export default function VoucherSection({
             marginBottom: 10,
             display: "flex",
             justifyContent: "space-between",
+            marginTop: 10,
           }}
         >
           <span>

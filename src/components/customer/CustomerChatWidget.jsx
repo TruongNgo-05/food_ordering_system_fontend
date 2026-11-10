@@ -1,16 +1,14 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import FloatingIcon from "../common/FloatingIcon";
 import BackToTopButton from "../common/BackToTopButton";
 import ChatModal from "./ChatModal";
 
-export default function CustomerChatWidget() {
-  const { isLoggedIn } = useAuth();
-  const { pathname } = useLocation();
+function CustomerChatSession({ isLoggedIn, pathname }) {
   const [visible, setVisible] = useState(false);
   const [showChat, setShowChat] = useState(false);
-  const canChat = isLoggedIn && !/^\/(blog|nhahangnqt)(\/|$)/.test(pathname);
+  const canChat = isLoggedIn && !/^\/nhahangnqt(\/|$)/.test(pathname);
   const hiddenRoute =
     /^\/(admin|staff|login|register|reset-password|oauth-success)(\/|$)/.test(
       pathname,
@@ -21,15 +19,12 @@ export default function CustomerChatWidget() {
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, [pathname]);
-  useEffect(() => {
-    setShowChat(false);
-  }, [pathname, isLoggedIn]);
-  if (hiddenRoute) return null;
+  if (hiddenRoute || /^\/table-order(\/|$)/.test(pathname)) return null;
   return (
     <>
       {visible && (
         <aside
-          className={`floating-contact-widget ${pathname === "/table-order" ? "has-order-bar" : ""}`}
+          className="floating-contact-widget"
           aria-label="Liên hệ và điều hướng"
         >
           {canChat && (
@@ -47,5 +42,17 @@ export default function CustomerChatWidget() {
         <ChatModal title="Nhà hàng" onClose={() => setShowChat(false)} />
       )}
     </>
+  );
+}
+
+export default function CustomerChatWidget() {
+  const { isLoggedIn } = useAuth();
+  const { pathname } = useLocation();
+  return (
+    <CustomerChatSession
+      key={`${pathname}-${isLoggedIn}`}
+      isLoggedIn={isLoggedIn}
+      pathname={pathname}
+    />
   );
 }

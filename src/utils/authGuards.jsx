@@ -3,7 +3,6 @@ import { Modal } from "antd";
 let isLoginModalOpen = false;
 
 export const confirmLoginWithModal = (navigate, onDecline) => {
-
   if (isLoginModalOpen) return;
 
   isLoginModalOpen = true;

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Empty, Input, Modal, Spin, message } from "antd";
 import FoodImage from "../../common/FoodImage";
 import { addTableOrderCode } from "../../../data/detailOrderTable";

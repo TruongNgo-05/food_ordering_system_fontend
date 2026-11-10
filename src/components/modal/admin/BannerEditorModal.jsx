@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { Form, Input, Modal, Switch } from "antd";
 import ImageSourceInput from "../../common/ImageSourceInput";
+
 export default function BannerEditorModal({
   open,
   onCancel,
@@ -10,9 +11,6 @@ export default function BannerEditorModal({
   saving = false,
 }) {
   const [uploading, setUploading] = useState(false);
-  useEffect(() => {
-    if (!open) setUploading(false);
-  }, [open]);
   return (
     <Modal
       title={title}

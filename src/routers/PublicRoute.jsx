@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/authContext";
+
 const PublicRoute = ({ children }) => {
   const { isLoggedIn, role, authLoading } = useAuth();
   if (authLoading) return <div className="customer-loading">Đang tải...</div>;

@@ -1,41 +1,21 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { mediaUrl } from "../../../utils/mediaUrl";
+import { useState, useMemo } from "react";
 import { Modal, Tag } from "antd";
 import FoodImage from "../../common/FoodImage";
 
 const formatPrice = (v) => `${Number(v || 0).toLocaleString("vi-VN")}đ`;
-const IMG_URL = import.meta.env.VITE_IMG_URL;
-
-const getImageUrl = (url) => {
-  if (!url) return "";
-
-  if (
-    url.startsWith("http://") ||
-    url.startsWith("https://") ||
-    url.startsWith("data:image")
-  ) {
-    return url;
-  }
-
-  return `${IMG_URL}${url}`;
-};
-const FoodViewModal = ({ open, onCancel, record, categories = [] }) => {
+const FoodViewContent = ({ open, onCancel, record, categories = [] }) => {
   const [activeImage, setActiveImage] = useState("");
 
   const galleryImages = useMemo(() => {
     if (!record) return [];
 
     return [
-      ...(record.image ? [getImageUrl(record.image)] : []),
+      ...(record.image ? [mediaUrl(record.image)] : []),
 
-      ...(record.images || []).map((img) => getImageUrl(img.url)),
+      ...(record.images || []).map((img) => mediaUrl(img.url)),
     ];
   }, [record]);
-
-  useEffect(() => {
-    if (!record) return;
-
-    setActiveImage(record.image ? getImageUrl(record.image) : "");
-  }, [record?.id, open]);
 
   const displayImage = activeImage || galleryImages[0] || record?.image || "";
 
@@ -227,4 +207,11 @@ const FoodViewModal = ({ open, onCancel, record, categories = [] }) => {
   );
 };
 
-export default FoodViewModal;
+export default function FoodViewModal(props) {
+  return (
+    <FoodViewContent
+      key={`${props.record?.id ?? "none"}-${props.open}`}
+      {...props}
+    />
+  );
+}

@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  Table,
   Card,
   Tag,
   Button,
@@ -10,15 +9,14 @@ import {
   Spin,
   message,
 } from "antd";
-import { EyeOutlined, ArrowLeftOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-
 import UserHeader from "../../components/user/UserHeader";
 import supportService from "../../services/customer/supportService";
 import SupportTable from "../../components/customer/SupportTable";
 import AppPagination from "../../components/common/AppPagination";
 
-const { Paragraph, Title } = Typography;
+const { Paragraph } = Typography;
 
 const MySupport = () => {
   const navigate = useNavigate();
@@ -31,11 +29,7 @@ const MySupport = () => {
   const [openDetail, setOpenDetail] = useState(false);
   const [selectedSupport, setSelectedSupport] = useState(null);
 
-  useEffect(() => {
-    loadSupports();
-  }, [page, size]);
-
-  const loadSupports = async () => {
+  const loadSupports = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -45,12 +39,15 @@ const MySupport = () => {
 
       setSupports(data.content || []);
       setTotal(data.totalElements || 0);
-    } catch (error) {
+    } catch {
       message.error("Không thể tải danh sách yêu cầu hỗ trợ.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, size]);
+  useEffect(() => {
+    loadSupports();
+  }, [loadSupports, page, size]);
 
   const getStatusTag = (status) => {
     switch (status) {

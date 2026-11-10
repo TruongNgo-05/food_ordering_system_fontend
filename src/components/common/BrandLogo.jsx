@@ -1,6 +1,30 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import blogService from "../../services/blogService";
 import { mediaUrl } from "../../utils/mediaUrl";
+
+let publishedFieldsCache = null;
+let publishedFieldsRequest = null;
+
+const loadPublishedFields = (refresh = false) => {
+  if (publishedFieldsRequest) {
+    return publishedFieldsRequest;
+  }
+  if (!refresh && publishedFieldsCache) {
+    return Promise.resolve(publishedFieldsCache);
+  }
+
+  publishedFieldsRequest = blogService
+    .get()
+    .then(({ data }) => {
+      publishedFieldsCache = data?.fields || {};
+      return publishedFieldsCache;
+    })
+    .finally(() => {
+      publishedFieldsRequest = null;
+    });
+
+  return publishedFieldsRequest;
+};
 
 export default function BrandLogo({
   as: Component = "a",
@@ -19,27 +43,33 @@ export default function BrandLogo({
   useEffect(() => {
     if (fixed || fields) return;
     let live = true;
-    const load = async () => {
+    const load = async (refresh = false) => {
       try {
-        const { data } = await blogService.get();
-        if (live) setPublished(data?.fields || {});
+        const nextFields = await loadPublishedFields(refresh);
+        if (live) setPublished(nextFields);
       } catch {
         /* Built-in brand remains available offline. */
       }
     };
+    if (publishedFieldsCache) {
+      setPublished(publishedFieldsCache);
+    } else {
+      void load();
+    }
     const refresh = (event) => {
-      if (!event || event.type !== "storage" || event.key === "blog-published")
-        void load();
+      if (
+        event?.type === "blog-published" ||
+        (event?.type === "storage" && event.key === "blog-published")
+      ) {
+        void load(true);
+      }
     };
-    void load();
     window.addEventListener("storage", refresh);
     window.addEventListener("blog-published", refresh);
-    window.addEventListener("focus", refresh);
     return () => {
       live = false;
       window.removeEventListener("storage", refresh);
       window.removeEventListener("blog-published", refresh);
-      window.removeEventListener("focus", refresh);
     };
   }, [fixed, fields]);
   const source = fixed ? {} : fields || published;

@@ -1,42 +1,97 @@
-import {editBlogField,trustedBlogMessage} from '../../utils/blogDocument';
+import { editBlogField, trustedBlogMessage } from "../../utils/blogDocument";
 import blogService from "../../services/blogService";
 import EditableBlogText from "../../components/common/EditableBlogText";
-import React, { useState, useEffect, useRef } from "react";
-
+import { useState, useEffect, useRef } from "react";
 import BookingModal from "../../components/user/booking/BookingModal";
 import Banner from "../../components/customer/Banner";
 import BrandLogo from "../../components/common/BrandLogo";
 import UserHeader from "../../components/user/UserHeader";
 import Footer from "../../layouts/Footer";
-
 import { useNavigate } from "react-router-dom";
 import { getBanner, getFoods } from "../../services/userService";
 
 const Blog = () => {
-  const embedded = window.parent !== window && new URLSearchParams(window.location.search).get('adminPreview') === '1';
-  const [content,setContent]=useState({version:-1,fields:{}});
-  const [editing,setEditing]=useState(false);
-  const contentRef=useRef(content);contentRef.current=content;
-  useEffect(()=>{
-    let live=true;
-    const load=async()=>{try{const {data}=await blogService.get();if(live)setContent(data);}catch(e){console.error('Không tải được nội dung blog',e);}};
-    const receive=event=>{
-      if(!embedded || !trustedBlogMessage(event,window.parent,window.location.origin))return;
-      if(event.data?.type==='BLOG_REQUEST_PREVIEW')window.parent.postMessage({type:'BLOG_PREVIEW',document:contentRef.current},window.location.origin);
-      if(event.data?.type==='BLOG_DOCUMENT'){contentRef.current=event.data.document;setContent(event.data.document);setEditing(event.data.editing===true);}
+  const embedded =
+    window.parent !== window &&
+    new URLSearchParams(window.location.search).get("adminPreview") === "1";
+  const [content, setContent] = useState({ version: -1, fields: {} });
+  const [editing, setEditing] = useState(false);
+  const contentRef = useRef(content);
+  useEffect(() => {
+    contentRef.current = content;
+  }, [content]);
+  useEffect(() => {
+    let live = true;
+    const load = async () => {
+      try {
+        const { data } = await blogService.get();
+        if (live) setContent(data);
+      } catch (e) {
+        console.error("Không tải được nội dung blog", e);
+      }
     };
-    const refresh=event=>{if(!embedded && (!event || event.type==='focus' || event.key==='blog-published'))void load();};
-    if(embedded){window.addEventListener('message',receive);window.parent.postMessage({type:'BLOG_READY'},window.location.origin);}
-    else{void load();window.addEventListener('storage',refresh);window.addEventListener('focus',refresh);}
-    return()=>{live=false;window.removeEventListener('message',receive);window.removeEventListener('storage',refresh);window.removeEventListener('focus',refresh);};
-  },[embedded]);
-  const text=(key,fallback)=><EditableBlogText key={key} value={content.fields?.[key] ?? fallback} editing={editing}
-    onChange={value=>{const next=editBlogField(contentRef.current,key,value);contentRef.current=next;setContent(next);
-      window.parent.postMessage({type:'BLOG_EDIT',field:key,value},window.location.origin);}}/>;
-  const address=content.fields?.["location.address"] || "Phố Cổ Hà Nội, Việt Nam";
-  const suppliedMaps=(content.fields?.["location.mapsUrl"] || "").trim();
-  const mapsHref=/^https?:\/\//i.test(suppliedMaps) ? suppliedMaps : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
-  const mapFrame=`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
+    const receive = (event) => {
+      if (
+        !embedded ||
+        !trustedBlogMessage(event, window.parent, window.location.origin)
+      )
+        return;
+      if (event.data?.type === "BLOG_REQUEST_PREVIEW")
+        window.parent.postMessage(
+          { type: "BLOG_PREVIEW", document: contentRef.current },
+          window.location.origin,
+        );
+      if (event.data?.type === "BLOG_DOCUMENT") {
+        contentRef.current = event.data.document;
+        setContent(event.data.document);
+        setEditing(event.data.editing === true);
+      }
+    };
+    const refresh = (event) => {
+      if (
+        !embedded &&
+        (!event || event.type === "focus" || event.key === "blog-published")
+      )
+        void load();
+    };
+    if (embedded) {
+      window.addEventListener("message", receive);
+      window.parent.postMessage({ type: "BLOG_READY" }, window.location.origin);
+    } else {
+      void load();
+      window.addEventListener("storage", refresh);
+      window.addEventListener("focus", refresh);
+    }
+    return () => {
+      live = false;
+      window.removeEventListener("message", receive);
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [embedded]);
+  const text = (key, fallback) => (
+    <EditableBlogText
+      key={key}
+      value={content.fields?.[key] ?? fallback}
+      editing={editing}
+      onChange={(value) => {
+        const next = editBlogField(contentRef.current, key, value);
+        contentRef.current = next;
+        setContent(next);
+        window.parent.postMessage(
+          { type: "BLOG_EDIT", field: key, value },
+          window.location.origin,
+        );
+      }}
+    />
+  );
+  const address =
+    content.fields?.["location.address"] || "Phố Cổ Hà Nội, Việt Nam";
+  const suppliedMaps = (content.fields?.["location.mapsUrl"] || "").trim();
+  const mapsHref = /^https?:\/\//i.test(suppliedMaps)
+    ? suppliedMaps
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  const mapFrame = `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
   /* ── nav ── */
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,18 +101,60 @@ const Blog = () => {
   const [foods, setFoods] = useState([]);
 
   /* ── gallery lightbox ── */
-  const [lightbox, setLightbox] = useState(null);
 
   /* ── modals ── */
   const [showBookingModal, setShowBookingModal] = useState(false);
+  const [mapLoaded, setMapLoaded] = useState(false);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setMapLoaded(false);
+  }, [mapFrame]);
 
   /* scroll */
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 60);
     window.addEventListener("scroll", fn);
     return () => window.removeEventListener("scroll", fn);
+  }, []);
+
+  // useEffect(() => {
+  //   const aboutSection = document.getElementById("blog_about-us");
+  //   if (!aboutSection) return;
+
+  //   const observer = new IntersectionObserver(
+  //     ([entry]) => {
+  //       if (entry.isIntersecting) {
+  //         aboutSection.classList.add("blog-about-visible");
+  //         observer.disconnect();
+  //       }
+  //     },
+  //     { threshold: 0.15 },
+  //   );
+
+  //   observer.observe(aboutSection);
+  //   return () => observer.disconnect();
+  // }, []);
+  useEffect(() => {
+    const sections = ["blog_about-us", "blog_food", "blog_location"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("blog-in-view");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 },
+    );
+
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -98,11 +195,21 @@ const Blog = () => {
     loadFoods();
   }, []);
 
-
   return (
-    <div className={`blog-page ${editing ? 'blog-editing' : ''}`} onClickCapture={event=>{
-      if(embedded && !event.target.closest('[contenteditable], .customer-hero-dot, .header-burger, a[href^="#"]')) {event.preventDefault();event.stopPropagation();}
-    }}>
+    <div
+      className={`blog-page ${editing ? "blog-editing" : ""}`}
+      onClickCapture={(event) => {
+        if (
+          embedded &&
+          !event.target.closest(
+            '[contenteditable], .customer-hero-dot, .header-burger, a[href^="#"]',
+          )
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}
+    >
       {/* ══ NAVBAR ══ */}
       <header
         id="blog_navbar"
@@ -202,16 +309,25 @@ const Blog = () => {
       {/* ══ ABOUT ══ */}
       <section id="blog_about-us">
         <div className="blog_about-text-col">
-          <p className="blog_about-label">{text("about.label", "Chào Mừng Đến Với")}</p>
+          <p className="blog_about-label">
+            {text("about.label", "Chào Mừng Đến Với")}
+          </p>
           <h2 className="blog_about-title">
             {text("about.title", "JLER Sky Restaurant\nHà Nội")}
           </h2>
           <p className="blog_about-text">
-            {text("about.description", "Tận hưởng vẻ đẹp trọn vẹn khung cảnh Hà Nội từ tầng cao — nơi giao thoa giữa hương vị Việt Nam thuần túy và không gian sân thượng hiện đại. Điểm dừng lý tưởng cho những buổi chiều tà đẫm màu hoàng hôn.")}
+            {text(
+              "about.description",
+              "Tận hưởng vẻ đẹp trọn vẹn khung cảnh Hà Nội từ tầng cao — nơi giao thoa giữa hương vị Việt Nam thuần túy và không gian sân thượng hiện đại. Điểm dừng lý tưởng cho những buổi chiều tà đẫm màu hoàng hôn.",
+            )}
           </p>
           <div className="blog_about-tags">
-            <span className="blog_about-tag">{text("about.tag1", "#Top_1_food_Hanoi")}</span>
-            <span className="blog_about-tag">{text("about.tag2", "#The_Best_Sky_Hanoi")}</span>
+            <span className="blog_about-tag">
+              {text("about.tag1", "#Top_1_food_Hanoi")}
+            </span>
+            <span className="blog_about-tag">
+              {text("about.tag2", "#The_Best_Sky_Hanoi")}
+            </span>
             <span className="blog_about-tag">
               {text("about.tag3", "#Best_Bar_in_Hanoi_Stunning_View")}
             </span>
@@ -245,7 +361,9 @@ const Blog = () => {
             alt=""
           />
           <div className="blog_about-stat">
-            <span className="blog_about-stat-num">{text("about.stat", "PM28.05")}</span>
+            <span className="blog_about-stat-num">
+              {text("about.stat", "PM28.05")}
+            </span>
             <span className="blog_about-stat-lbl">
               {text("about.statLabel", "Đại học Kinh doanh & Công nghệ")}
             </span>
@@ -257,12 +375,18 @@ const Blog = () => {
       <section id="blog_food" className="blog_food-section">
         <UserHeader
           title={text("food.title", "Thực Đơn Việt Nam")}
-          description={text("food.description", "Thưởng thức ẩm thực Việt Nam chính thống — hương vị địa phương kết hợp tầm nhìn ngoạn mục thành phố.")}
+          description={text(
+            "food.description",
+            "Thưởng thức ẩm thực Việt Nam chính thống — hương vị địa phương kết hợp tầm nhìn ngoạn mục thành phố.",
+          )}
           extra={
             <div>
               <div className="section-header-rule" />
               <p className="blog_food-hours">
-                {text("food.hours", "Phục vụ từ 08:00 – 22:00 · Gọi món cuối 21:30")}
+                {text(
+                  "food.hours",
+                  "Phục vụ từ 08:00 – 22:00 · Gọi món cuối 21:30",
+                )}
               </p>
             </div>
           }
@@ -270,11 +394,7 @@ const Blog = () => {
         <div className="blog_food-slider">
           <div className="blog_food-track">
             {[...foods, ...foods].map((food, index) => (
-              <div
-                className="blog_food-card"
-                key={`${food.id}-${index}`}
-                onClick={() => setLightbox(food.image)}
-              >
+              <div className="blog_food-card" key={`${food.id}-${index}`}>
                 <img src={food.image} alt={food.name} loading="lazy" />
 
                 <div className="blog_food-overlay">
@@ -329,7 +449,9 @@ const Blog = () => {
               <div>
                 <strong>{text("location.contactLabel", "Liên hệ")}</strong>
                 <p>
-                  <a href="tel:+84389582843">{text("location.phone", "+84 389 582 843")}</a>
+                  <a href="tel:+84389582843">
+                    {text("location.phone", "+84 389 582 843")}
+                  </a>
                 </p>
               </div>
             </div>
@@ -344,12 +466,20 @@ const Blog = () => {
           </a>
         </div>
         <div className="blog_location-map">
+          {!mapLoaded && (
+            <div className="blog-map-loading" role="status" aria-live="polite">
+              <span className="blog-map-loading-spinner" aria-hidden="true" />
+              <span>Đang tải bản đồ...</span>
+            </div>
+          )}
           <iframe
+            key={mapFrame}
             title="JLER Map"
             src={mapFrame}
             width="100%"
             height="450"
             style={{ border: 0 }}
+            onLoad={() => setMapLoaded(true)}
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"

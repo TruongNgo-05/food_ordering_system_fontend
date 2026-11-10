@@ -1,18 +1,8 @@
-
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-
+import { useCallback, useEffect, useMemo, useState } from "react";
 import cartService from "../services/customer/cartService";
 import favoriteService from "../services/customer/favoriteService";
 import { useAuth } from "../hooks/useAuth";
-
-const CustomerDataContext = createContext(null);
+import { CustomerDataContext } from "./customerDataContext";
 
 export const CustomerDataProvider = ({ children }) => {
   const { isLoggedIn } = useAuth();
@@ -22,8 +12,6 @@ export const CustomerDataProvider = ({ children }) => {
 
   const [loadingCart, setLoadingCart] = useState(false);
   const [loadingFavorites, setLoadingFavorites] = useState(false);
-
- 
 
   const loadCart = useCallback(async () => {
     if (!isLoggedIn) {
@@ -55,8 +43,6 @@ export const CustomerDataProvider = ({ children }) => {
       setLoadingCart(false);
     }
   }, [isLoggedIn]);
-
-
 
   const loadFavorites = useCallback(async () => {
     if (!isLoggedIn) {
@@ -91,8 +77,6 @@ export const CustomerDataProvider = ({ children }) => {
     }
   }, [isLoggedIn]);
 
- 
-
   useEffect(() => {
     if (!isLoggedIn) {
       setCart([]);
@@ -103,8 +87,6 @@ export const CustomerDataProvider = ({ children }) => {
     loadCart();
     loadFavorites();
   }, [isLoggedIn, loadCart, loadFavorites]);
-
-
 
   const addToCart = useCallback(
     async (item, quantity = 1) => {
@@ -129,8 +111,6 @@ export const CustomerDataProvider = ({ children }) => {
     },
     [isLoggedIn, loadCart],
   );
-
- 
 
   const updateCart = useCallback(
     async (id, delta) => {
@@ -168,8 +148,6 @@ export const CustomerDataProvider = ({ children }) => {
     [cart, isLoggedIn, loadCart],
   );
 
-
-
   const setCartQuantity = useCallback(
     async (id, quantity) => {
       if (!isLoggedIn) {
@@ -198,8 +176,6 @@ export const CustomerDataProvider = ({ children }) => {
     [isLoggedIn, loadCart],
   );
 
-
-
   const removeItem = useCallback(
     async (id) => {
       if (!isLoggedIn) {
@@ -219,8 +195,6 @@ export const CustomerDataProvider = ({ children }) => {
     },
     [isLoggedIn, loadCart],
   );
-
-
 
   const toggleFavorite = useCallback(
     async (id) => {
@@ -265,26 +239,19 @@ export const CustomerDataProvider = ({ children }) => {
     [favorites, isLoggedIn],
   );
 
-
   const cartMap = useMemo(() => {
     return Object.fromEntries(
       cart.map((item) => [Number(item.item_id), Number(item.qty) || 0]),
     );
   }, [cart]);
 
-
-
   const cartCount = useMemo(() => {
     return cart.reduce((total, item) => total + (Number(item?.qty) || 0), 0);
   }, [cart]);
 
-
-
   const favoriteCount = useMemo(() => {
     return favorites.length;
   }, [favorites]);
-
-
 
   const cartSubtotal = useMemo(() => {
     return cart.reduce(
@@ -293,8 +260,6 @@ export const CustomerDataProvider = ({ children }) => {
       0,
     );
   }, [cart]);
-
-
 
   const value = useMemo(
     () => ({
@@ -349,18 +314,4 @@ export const CustomerDataProvider = ({ children }) => {
       {children}
     </CustomerDataContext.Provider>
   );
-};
-
-
-
-export const useCustomerData = () => {
-  const context = useContext(CustomerDataContext);
-
-  if (!context) {
-    throw new Error(
-      "useCustomerData phải được sử dụng bên trong CustomerDataProvider",
-    );
-  }
-
-  return context;
 };

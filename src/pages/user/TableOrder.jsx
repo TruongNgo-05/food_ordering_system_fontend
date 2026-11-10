@@ -1,65 +1,85 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-
-import UserHeader from "../../components/user/UserHeader";
 import FoodImage from "../../components/common/FoodImage";
-import Categories from "../../components/common/Categories";
+import BrandLogo from "../../components/common/BrandLogo";
+import CustomerMenuFilters from "../../components/common/CustomerMenuFilters";
 import ConfirmOrderModal from "../../components/user/ConfirmOrderModal";
-import CustomerSearch from "../../components/common/CustomerSearch";
-
 import { T, fmt } from "../../constants/customerTheme";
 import { addTableOrderCode } from "../../data/detailOrderTable";
 import { getCategories } from "../../services/userService";
 import tableService from "../../services/user/tableService";
-import Footer from "../../layouts/Footer";
+
+const getTimeGreeting = (hour) => {
+  if (hour < 5 || hour >= 18) return "Chào buổi tối";
+  if (hour < 11) return "Chào buổi sáng";
+  if (hour < 13) return "Chào buổi trưa";
+  return "Chào buổi chiều";
+};
 
 const TableOrder = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const timeGreeting = getTimeGreeting(new Date().getHours());
 
-  // =========================================================
   // TABLE
-  // =========================================================
 
   const tableFromQr = searchParams.get("table") || "";
 
   const [tableNumber, setTableNumber] = useState(tableFromQr);
 
-  // =========================================================
   // MENU
-  // =========================================================
 
   const [foods, setFoods] = useState([]);
   const [categories, setCategories] = useState([]);
 
   const [activeCategory, setActiveCategory] = useState(0);
   const [search, setSearch] = useState("");
+  const [searchPlaceholder, setSearchPlaceholder] = useState("");
 
   const [qtyMap, setQtyMap] = useState({});
   const [showCart, setShowCart] = useState(false);
+  const [flyingFood, setFlyingFood] = useState(null);
+  const cartButtonRef = useRef(null);
+  const flyingFoodId = useRef(0);
 
   const [loading, setLoading] = useState(true);
 
-  // =========================================================
+  useEffect(() => {
+    const text = "Tìm món ăn...";
+    let index = 0;
+    let deleting = false;
+    let timeoutId;
+
+    const animatePlaceholder = () => {
+      index += deleting ? -1 : 1;
+      setSearchPlaceholder(text.slice(0, index));
+
+      if (index === text.length) deleting = true;
+      if (index === 0) deleting = false;
+
+      const delay =
+        index === text.length ? 900 : index === 0 ? 400 : deleting ? 65 : 105;
+      timeoutId = window.setTimeout(animatePlaceholder, delay);
+    };
+
+    timeoutId = window.setTimeout(animatePlaceholder, 400);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
   // ORDER MODAL
-  // =========================================================
 
   const [showConfirmOrderModal, setShowConfirmOrderModal] = useState(false);
 
   const [ordering, setOrdering] = useState(false);
 
-  // =========================================================
   // CUSTOMER INFORMATION
-  // =========================================================
 
   const [orderFormData, setOrderFormData] = useState({
     note: "",
   });
 
-  // =========================================================
   // LOAD CATEGORY
-  // =========================================================
 
   const fetchCategories = async () => {
     try {
@@ -84,11 +104,9 @@ const TableOrder = () => {
     }
   };
 
-  // =========================================================
   // LOAD MENU
-  // =========================================================
 
-  const loadMenuTable = async () => {
+  const loadMenuTable = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -110,11 +128,9 @@ const TableOrder = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [tableFromQr]);
 
-  // =========================================================
   // INITIAL LOAD
-  // =========================================================
 
   useEffect(() => {
     if (!tableFromQr) {
@@ -127,11 +143,9 @@ const TableOrder = () => {
 
     loadMenuTable();
     fetchCategories();
-  }, [tableFromQr]);
+  }, [loadMenuTable, tableFromQr]);
 
-  // =========================================================
   // NORMALIZE SEARCH
-  // =========================================================
 
   const normalizeText = (text = "") => {
     return text
@@ -142,9 +156,7 @@ const TableOrder = () => {
       .trim();
   };
 
-  // =========================================================
   // FILTER FOOD
-  // =========================================================
 
   const filteredFoods = useMemo(() => {
     const keyword = normalizeText(search);
@@ -165,9 +177,7 @@ const TableOrder = () => {
     });
   }, [foods, activeCategory, search]);
 
-  // =========================================================
   // SELECTED ITEMS
-  // =========================================================
 
   const selectedItems = useMemo(() => {
     return foods
@@ -178,9 +188,7 @@ const TableOrder = () => {
       }));
   }, [foods, qtyMap]);
 
-  // =========================================================
   // SUBTOTAL
-  // =========================================================
 
   const subtotal = useMemo(() => {
     return selectedItems.reduce(
@@ -189,9 +197,7 @@ const TableOrder = () => {
     );
   }, [selectedItems]);
 
-  // =========================================================
   // UPDATE QUANTITY
-  // =========================================================
 
   const updateQty = (foodId, delta) => {
     setQtyMap((prev) => {
@@ -214,6 +220,28 @@ const TableOrder = () => {
     });
   };
 
+  const addFoodToCart = (food, event) => {
+    updateQty(food.id, 1);
+
+    const cartButton = cartButtonRef.current;
+    if (!cartButton) return;
+
+    const source = event.currentTarget.getBoundingClientRect();
+    const target = cartButton.getBoundingClientRect();
+    const startX = source.left + source.width / 2 - 22;
+    const startY = source.top + source.height / 2 - 22;
+
+    setFlyingFood({
+      id: ++flyingFoodId.current,
+      image: food.image,
+      name: food.name,
+      startX,
+      startY,
+      deltaX: target.left + target.width / 2 - (startX + 22),
+      deltaY: target.top + target.height / 2 - (startY + 22),
+    });
+  };
+
   const removeSelectedItem = (foodId) => {
     setQtyMap((prev) => {
       const next = { ...prev };
@@ -224,9 +252,7 @@ const TableOrder = () => {
     });
   };
 
-  // =========================================================
   // CLICK GỬI GỌI MÓN
-  // =========================================================
 
   const submitTableOrder = () => {
     if (!tableNumber.trim()) {
@@ -245,9 +271,7 @@ const TableOrder = () => {
     setShowConfirmOrderModal(true);
   };
 
-  // =========================================================
   // FORM CHANGE
-  // =========================================================
 
   const handleFormInputChange = (field, value) => {
     setOrderFormData((prev) => ({
@@ -256,18 +280,14 @@ const TableOrder = () => {
     }));
   };
 
-  // =========================================================
   // CONFIRM CREATE TABLE ORDER
-  // =========================================================
 
   const confirmOrderSubmit = async () => {
     if (ordering) {
       return;
     }
 
-    // -----------------------------------------
     // VALIDATE ITEMS
-    // -----------------------------------------
 
     if (selectedItems.length === 0) {
       setShowConfirmOrderModal(false);
@@ -293,9 +313,7 @@ const TableOrder = () => {
         })),
       };
 
-      // =====================================================
       // CALL API
-      // =====================================================
 
       const response = await tableService.orderTable(payload);
 
@@ -309,9 +327,7 @@ const TableOrder = () => {
 
       addTableOrderCode(tableNumber.trim(), orderCode);
 
-      // =====================================================
       // SUCCESS
-      // =====================================================
 
       setQtyMap({});
 
@@ -340,9 +356,7 @@ const TableOrder = () => {
     }
   };
 
-  // =========================================================
   // LOADING
-  // =========================================================
 
   if (loading) {
     return (
@@ -359,9 +373,7 @@ const TableOrder = () => {
     );
   }
 
-  // =========================================================
   // RENDER
-  // =========================================================
 
   return (
     <div
@@ -375,43 +387,35 @@ const TableOrder = () => {
             HEADER
         ================================================= */}
 
-        <UserHeader
-          title="Gọi món tại bàn"
-          description="Quét QR và chọn món trực tiếp tại nhà hàng"
-          extra={
+        <div className="table-order-sticky-context">
+          <div className="table-order-header-row">
+            <BrandLogo
+              as="button"
+              ariaLabel="Cuộn lên đầu trang"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            />
+            <span className="table-order-greeting">{timeGreeting}</span>
             <div className="table-order-table-input-wrap">
               <label>Số bàn</label>
-
               <span className="table-order-table-value">{tableNumber}</span>
             </div>
-          }
-        />
+          </div>
 
-        {/* =================================================
-            CATEGORY
-        ================================================= */}
-
-        <Categories
-          categories={categories}
-          activeCategoryId={activeCategory}
-          onChange={(id) => setActiveCategory(id)}
-        />
-
-        {/* =================================================
-            SEARCH
-        ================================================= */}
-
-        <CustomerSearch
-          keyword={search}
-          onKeywordChange={setSearch}
-          placeholder="Tìm món ăn..."
-        />
-
+          <CustomerMenuFilters
+            keyword={search}
+            onKeywordChange={setSearch}
+            placeholder={searchPlaceholder}
+            categories={categories}
+            activeCategoryId={activeCategory}
+            resultsTargetId="table-order-menu-results"
+            onCategoryChange={(id) => setActiveCategory(id)}
+          />
+        </div>
         {/* =================================================
             FOOD GRID
         ================================================= */}
 
-        <div className="table-order-grid">
+        <div id="table-order-menu-results" className="table-order-grid">
           {filteredFoods.length === 0 ? (
             <div
               style={{
@@ -427,7 +431,10 @@ const TableOrder = () => {
               const qty = qtyMap[food.id] || 0;
 
               return (
-                <div className="table-order-card" key={food.id}>
+                <div
+                  className={`table-order-card ${food.status === false ? "is-unavailable" : ""}`}
+                  key={food.id}
+                >
                   {/* FOOD */}
 
                   <div className="table-order-card-top">
@@ -447,18 +454,29 @@ const TableOrder = () => {
 
                   {/* QUANTITY */}
 
-                  <div className="table-order-actions">
-                    <button
-                      onClick={() => updateQty(food.id, -1)}
-                      disabled={qty === 0}
-                    >
-                      −
-                    </button>
+                  {food.status === false ? (
+                    <div className="table-order-unavailable">
+                      <span>Tạm hết</span>
+                    </div>
+                  ) : (
+                    <div className="table-order-actions">
+                      <button
+                        onClick={() => updateQty(food.id, -1)}
+                        disabled={qty === 0}
+                      >
+                        −
+                      </button>
 
-                    <span>{qty}</span>
+                      <span>{qty}</span>
 
-                    <button onClick={() => updateQty(food.id, 1)}>+</button>
-                  </div>
+                      <button
+                        disabled={food.status === false}
+                        onClick={(event) => addFoodToCart(food, event)}
+                      >
+                        {food.status === false ? "Tạm hết" : "+"}
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })
@@ -471,6 +489,7 @@ const TableOrder = () => {
 
         <div className="table-order-summary">
           <button
+            ref={cartButtonRef}
             className="table-order-cart-button"
             onClick={() => setShowCart(true)}
             disabled={selectedItems.length === 0}
@@ -478,6 +497,28 @@ const TableOrder = () => {
             Giỏ hàng ({selectedItems.reduce((sum, item) => sum + item.qty, 0)})
           </button>
         </div>
+
+        {flyingFood && (
+          <div
+            key={flyingFood.id}
+            className="table-order-flying-food"
+            style={{
+              left: flyingFood.startX,
+              top: flyingFood.startY,
+              "--fly-x": `${flyingFood.deltaX}px`,
+              "--fly-y": `${flyingFood.deltaY}px`,
+            }}
+            aria-hidden="true"
+            onAnimationEnd={() => setFlyingFood(null)}
+          >
+            <FoodImage
+              src={flyingFood.image}
+              size={44}
+              radius={22}
+              textSize={22}
+            />
+          </div>
+        )}
 
         {showCart && (
           <div
@@ -602,8 +643,6 @@ const TableOrder = () => {
           onConfirm={confirmOrderSubmit}
         />
       </div>
-
-      <Footer />
     </div>
   );
 };

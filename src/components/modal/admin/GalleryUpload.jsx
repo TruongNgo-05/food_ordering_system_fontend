@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Input, Button, Image, Upload, message, Form } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
-import adminFoodService from "../../../services/admin/adminFoodService";
 
 const fileToDataUrl = (file) =>
   new Promise((resolve, reject) => {
@@ -17,12 +16,12 @@ const parseAdditionalImages = (value) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-const GalleryUpload = ({ form, onDeleteImage }) => {
-  const imageFiles = Form.useWatch("imageFiles", form) || [];
+const EMPTY_FILES = [];
+
+const GalleryUpload = ({ form }) => {
+  const imageFiles = Form.useWatch("imageFiles", form) || EMPTY_FILES;
 
   const additionalImages = Form.useWatch("additionalImages", form) || "";
-
-  const existingImages = Form.useWatch("existingImages", form) || [];
 
   const imageUrls = parseAdditionalImages(additionalImages);
 
@@ -58,12 +57,12 @@ const GalleryUpload = ({ form, onDeleteImage }) => {
     list.splice(index, 1);
     form.setFieldValue("imageFiles", list);
   };
-  const IMG_URL = import.meta.env.VITE_IMG_URL;
 
   return (
     <>
       <Input.Search
         placeholder="Nhập link ảnh phụ"
+        className="gallery-add-search"
         enterButton="Thêm"
         onSearch={(value) => {
           if (!value.trim()) return;
@@ -104,8 +103,7 @@ const GalleryUpload = ({ form, onDeleteImage }) => {
           </div>
         ))}
 
-        {/* ================= FILE IMAGES ================= */}
-        {/* ================= FILE IMAGES ================= */}
+        {/* FILE IMAGES */}
         {imageFiles.map((file, i) => (
           <div
             key={`file-${i}`}

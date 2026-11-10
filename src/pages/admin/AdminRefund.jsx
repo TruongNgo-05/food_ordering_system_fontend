@@ -9,13 +9,14 @@ import {
   Input,
   Modal,
   Select,
-  Space,
-  Table,
   Tag,
   message,
 } from "antd";
+import AppPagination from "../../components/common/AppPagination";
+import BaseTable from "../../components/common/BaseTable";
 import UserHeader from "../../components/user/UserHeader";
 import refundService from "../../services/refundService";
+
 const labels = {
   WAITING_REQUEST: "Chờ thông tin ngân hàng",
   PROCESSING: "Chờ hoàn tiền",
@@ -90,11 +91,6 @@ export default function AdminRefund() {
         title="Quản lý hoàn tiền"
         description="Đơn online đã thanh toán, bị hủy hoặc giao hàng thất bại"
       />
-      <Alert
-        type="info"
-        showIcon
-        title="Chuyển tiền qua ngân hàng trước, sau đó ghi nhận mã giao dịch tại đây. Nút xác nhận không tự chuyển tiền."
-      />
       <div
         className="filter-bar admin-inline-filter admin-inline-filter--refresh"
         style={{ margin: "20px 0" }}
@@ -131,64 +127,67 @@ export default function AdminRefund() {
           <span className="admin-filter-refresh-label">Làm mới</span>
         </Button>
       </div>
-      <Table
-        rowKey="id"
-        loading={loading}
-        dataSource={rows}
-        scroll={{ x: 800 }}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 10,
-          showSizeChanger: false,
-          onChange: setPage,
-        }}
-        columns={[
-          { title: "Mã đơn", dataIndex: "orderCode" },
-          {
-            title: "Khách hàng",
-            render: (_, r) => (
-              <>
-                {r.customerName}
-                <br />
-                {r.customerPhone}
-              </>
-            ),
-          },
-          {
-            title: "Lý do",
-            render: (_, r) =>
-              r.orderStatus === "DELIVERY_FAILED"
-                ? "Giao thất bại / khách không nhận"
-                : "Đơn đã hủy",
-          },
-          { title: "Số tiền", dataIndex: "amount", render: money },
-          {
-            title: "Trạng thái",
-            dataIndex: "status",
-            render: (s) => (
-              <Tag
-                color={
-                  s === "COMPLETED"
-                    ? "green"
-                    : s === "PROCESSING"
-                      ? "blue"
-                      : "gold"
-                }
-              >
-                {labels[s]}
-              </Tag>
-            ),
-          },
-          {
-            title: "Thao tác",
-            render: (_, r) => (
-              <Button onClick={() => open(r)}>
-                {r.status === "PROCESSING" ? "Xử lý hoàn tiền" : "Chi tiết"}
-              </Button>
-            ),
-          },
-        ]}
+      <div className="admin-table-wrapper">
+        <BaseTable
+          loading={loading}
+          data={rows}
+          columns={[
+            {
+              title: "Mã đơn",
+              dataIndex: "orderCode",
+              render: (orderCode) => <strong>{orderCode}</strong>,
+            },
+            {
+              title: "Khách hàng",
+              render: (_, r) => (
+                <>
+                  {r.customerName}
+                  <br />
+                  {r.customerPhone}
+                </>
+              ),
+            },
+            {
+              title: "Lý do",
+              render: (_, r) =>
+                r.orderStatus === "DELIVERY_FAILED"
+                  ? "Giao thất bại / khách không nhận"
+                  : "Đơn đã hủy",
+            },
+            { title: "Số tiền", dataIndex: "amount", render: money },
+            {
+              title: "Trạng thái",
+              dataIndex: "status",
+              render: (s) => (
+                <Tag
+                  color={
+                    s === "COMPLETED"
+                      ? "green"
+                      : s === "PROCESSING"
+                        ? "blue"
+                        : "gold"
+                  }
+                >
+                  {labels[s]}
+                </Tag>
+              ),
+            },
+            {
+              title: "Thao tác",
+              render: (_, r) => (
+                <Button onClick={() => open(r)}>
+                  {r.status === "PROCESSING" ? "Xử lý hoàn tiền" : "Chi tiết"}
+                </Button>
+              ),
+            },
+          ]}
+        />
+      </div>
+      <AppPagination
+        page={page - 1}
+        size={10}
+        total={total}
+        onChange={(p) => setPage(p + 1)}
       />
       <Modal
         title={`Hoàn tiền · ${selected?.orderCode || ""}`}

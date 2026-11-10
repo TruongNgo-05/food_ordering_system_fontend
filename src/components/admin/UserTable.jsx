@@ -1,4 +1,3 @@
-import React from "react";
 import { Switch } from "antd";
 import TableActions from "../common/TableActions";
 import BaseTable from "../common/BaseTable";
@@ -13,11 +12,6 @@ const UserTable = ({
   currentUser,
 }) => {
   const columns = [
-    {
-      title: "ID",
-      dataIndex: "id",
-      render: (id) => id || "—",
-    },
     { title: "Họ Tên", dataIndex: "name" },
     { title: "Email", dataIndex: "email" },
     { title: "SĐT", dataIndex: "phone" },

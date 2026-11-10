@@ -1,7 +1,6 @@
-import React from "react";
 import { Row, Col, Card, Statistic } from "antd";
 
-const StatsCards = ({ items }) => {
+const StatsCards = ({ items, loading = false }) => {
   const span = 24 / items.length;
 
   return (
@@ -16,6 +15,7 @@ const StatsCards = ({ items }) => {
               title={item.title}
               value={item.value}
               suffix={item.suffix}
+              loading={loading}
             />
           </Card>
         </Col>

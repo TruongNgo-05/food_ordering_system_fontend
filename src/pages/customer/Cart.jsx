@@ -1,8 +1,7 @@
-import React, { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { EnvironmentOutlined, FileTextOutlined } from "@ant-design/icons";
-
 import { T, fmt } from "../../constants/customerTheme";
 import { EmptyState } from "../../components/customer/SharedUI";
 import UserHeader from "../../components/user/UserHeader";
@@ -13,20 +12,18 @@ import PaymentMethodSection from "../../components/customer/cart/PaymentMethodSe
 import OrderSummarySection from "../../components/customer/cart/OrderSummarySection";
 import cartService from "../../services/customer/cartService";
 import voucherService from "../../services/customer/voucherService";
-import { useAuth } from "../../hooks/useAuth";
-import { useCustomerData } from "../../context/CustomerDataContext";
-const CUSTOMER_DATA_UPDATED_EVENT = "customer-data-updated";
+import { useCustomerData } from "../../hooks/useCustomerData";
 import orderService from "../../services/customer/orderService";
 import sepayService from "../../services/sepayService";
 import PaymentQrModal from "../../components/customer/PaymentQrModal";
 import ConfirmOrderModal from "../../components/user/ConfirmOrderModal";
+
 const Cart = () => {
   const navigate = useNavigate();
 
   const { loadCart } = useCustomerData();
 
   const [cart, setCart] = useState([]);
-  const [loadingCart, setLoadingCart] = useState(false);
 
   const [voucherInput, setVoucherInput] = useState("");
   const [voucherError, setVoucherError] = useState("");
@@ -37,7 +34,6 @@ const Cart = () => {
     receiverPhone: "",
   });
   const [openAddressModal, setOpenAddressModal] = useState(false);
-  const [placed, setPlaced] = useState(false);
   const [openQrModal, setOpenQrModal] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState("");
   const [note, setNote] = useState("");
@@ -55,7 +51,7 @@ const Cart = () => {
     discount: 0,
   });
 
-  const refreshSummary = async (code = "", cartData = null) => {
+  const refreshSummary = useCallback(async (code = "", cartData = []) => {
     try {
       const res = await voucherService.checkVoucher(code);
       const data = res.data?.data;
@@ -69,7 +65,7 @@ const Cart = () => {
 
       setVoucherError("");
     } catch (err) {
-      const targetCart = cartData || cart;
+      const targetCart = cartData;
       const totalBefore = targetCart.reduce(
         (sum, item) => sum + item.price * item.qty,
         0,
@@ -90,11 +86,10 @@ const Cart = () => {
 
       throw new Error(message);
     }
-  };
+  }, []);
   useEffect(() => {
     const loadCart = async () => {
       try {
-        setLoadingCart(true);
         const res = await cartService.getCart();
         const data = res.data?.data;
 
@@ -110,48 +105,40 @@ const Cart = () => {
         await refreshSummary("", mapped);
       } catch (err) {
         console.error("Load cart error:", err);
-      } finally {
-        setLoadingCart(false);
       }
     };
 
     loadCart();
-  }, []);
+  }, [refreshSummary]);
 
-  const updateQty = useCallback(
-    async (id, delta) => {
-      try {
-        const item = cart.find((c) => c.item_id === id);
-        if (!item) return;
+  const updateQty = async (id, delta) => {
+    try {
+      const item = cart.find((c) => c.item_id === id);
+      if (!item) return;
 
-        const newQty = item.qty + delta;
+      const newQty = item.qty + delta;
 
-        if (newQty <= 0) {
-          await cartService.deleteCart(id);
-        } else {
-          await cartService.updateCart(id, { quantity: newQty });
-        }
-        await refreshCartAndVoucher();
-      } catch (err) {
-        console.error("Update cart error:", err);
-        toast.error("Cập nhật giỏ hàng thất bại");
-      }
-    },
-    [cart, appliedVoucher],
-  );
-
-  const removeItem = useCallback(
-    async (id) => {
-      try {
+      if (newQty <= 0) {
         await cartService.deleteCart(id);
-        await refreshCartAndVoucher();
-      } catch (err) {
-        console.error("Remove cart item error:", err);
-        toast.error("Xóa món thất bại");
+      } else {
+        await cartService.updateCart(id, { quantity: newQty });
       }
-    },
-    [appliedVoucher],
-  );
+      await refreshCartAndVoucher();
+    } catch (err) {
+      console.error("Update cart error:", err);
+      toast.error("Cập nhật giỏ hàng thất bại");
+    }
+  };
+
+  const removeItem = async (id) => {
+    try {
+      await cartService.deleteCart(id);
+      await refreshCartAndVoucher();
+    } catch (err) {
+      console.error("Remove cart item error:", err);
+      toast.error("Xóa món thất bại");
+    }
+  };
 
   const applyVoucher = async (customCode) => {
     const code = (customCode || voucherInput).trim();
@@ -162,7 +149,7 @@ const Cart = () => {
     }
 
     try {
-      await refreshSummary(code);
+      await refreshSummary(code, cart);
       setAppliedVoucher(code);
       setVoucherInput("");
       toast.success("Áp dụng voucher thành công");
@@ -188,9 +175,6 @@ const Cart = () => {
 
     await refreshSummary(appliedVoucher || "", mapped);
   };
-  const finalSubtotal = summary.totalBefore;
-  const finalTotal = summary.totalAfter;
-  const discount = summary.discount;
 
   const finalizeOrder = async () => {
     try {
@@ -248,7 +232,7 @@ const Cart = () => {
     setCountdown(60);
 
     const timer = setInterval(() => {
-      setCountdown(prev => Math.max(0, prev - 1));
+      setCountdown((prev) => Math.max(0, prev - 1));
     }, 1000);
 
     return () => clearInterval(timer);
@@ -259,7 +243,7 @@ const Cart = () => {
 
       toast.warning("Mã QR đã hết hạn");
     } catch (err) {
-      console.log(err);
+      console.error(err);
     } finally {
       // Luôn đóng QR
       setOpenQrModal(false);
@@ -273,7 +257,13 @@ const Cart = () => {
   }, [orderCode, navigate]);
 
   useEffect(() => {
-    if (!openQrModal || !orderCode || countdown !== 0 || handledQr.current === orderCode) return;
+    if (
+      !openQrModal ||
+      !orderCode ||
+      countdown !== 0 ||
+      handledQr.current === orderCode
+    )
+      return;
     handledQr.current = orderCode;
     void handleExpireQr();
   }, [openQrModal, orderCode, countdown, handleExpireQr]);
@@ -307,13 +297,16 @@ const Cart = () => {
           navigate("/orders");
         }
       } catch (err) {
-        console.log(err);
+        console.error(err);
       } finally {
         inFlight = false;
       }
     }, 2000);
 
-    return () => { cancelled = true; clearInterval(interval); };
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [openQrModal, orderCode, loadCart, navigate]);
 
   const placeOrder = () => {
@@ -342,16 +335,6 @@ const Cart = () => {
     setAppliedVoucher(null);
     await refreshSummary("", cart); // reset về cart gốc
   };
-
-  if (placed) {
-    return (
-      <div className="cart-placed-screen" style={{ background: T.bg }}>
-        <div className="cart-placed-emoji">🎉</div>
-        <h2 className="cart-placed-title">Đặt hàng thành công!</h2>
-        <p className="cart-placed-sub">Đang chuyển đến trang đơn hàng...</p>
-      </div>
-    );
-  }
 
   if (cart.length === 0) {
     return (
@@ -564,7 +547,12 @@ const Cart = () => {
         onCancel={async () => {
           try {
             await sepayService.deletePendingOrder(orderCode);
-          } catch (e) {}
+          } catch {
+            toast.warning(
+              "Chưa hủy được đơn chờ thanh toán. Vui lòng thử lại.",
+            );
+            return;
+          }
 
           setOpenQrModal(false);
           setOrderCode("");

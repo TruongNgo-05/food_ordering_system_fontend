@@ -1,4 +1,5 @@
 import api from "../apiClient";
+
 export async function uploadImage(file, folder = "banners") {
   const data = new FormData();
   data.append("file", file);

@@ -1,5 +1,4 @@
-import {escapeHtml} from "../../../utils/escapeHtml";
-import React from "react";
+import { escapeHtml } from "../../../utils/escapeHtml";
 import { Modal, Button, Space, message } from "antd";
 import {
   CopyOutlined,
@@ -20,9 +19,8 @@ const TableQrViewModal = ({ open, table, onCancel }) => {
     tableNumber,
   )}`;
 
-  // =========================================================
   // COPY LINK
-  // =========================================================
+
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(tableUrl);
@@ -33,9 +31,8 @@ const TableQrViewModal = ({ open, table, onCancel }) => {
     }
   };
 
-  // =========================================================
   // OPEN TABLE
-  // =========================================================
+
   const openTable = () => {
     window.open(
       `/table-order?table=${encodeURIComponent(tableNumber)}`,
@@ -43,9 +40,8 @@ const TableQrViewModal = ({ open, table, onCancel }) => {
     );
   };
 
-  // =========================================================
   // PRINT QR
-  // =========================================================
+
   const printQr = () => {
     if (!qrCode) {
       message.warning(`Bàn ${tableNumber} chưa có mã QR`);
@@ -155,9 +151,8 @@ const TableQrViewModal = ({ open, table, onCancel }) => {
 
     printWindow.document.close();
 
-    // =======================================================
     // ĐỢI ẢNH BACKEND LOAD XONG RỒI MỚI IN
-    // =======================================================
+
     const printImage = printWindow.document.querySelector(".qr-image");
 
     if (printImage) {
@@ -178,9 +173,8 @@ const TableQrViewModal = ({ open, table, onCancel }) => {
     }
   };
 
-  // =========================================================
   // RENDER
-  // =========================================================
+
   return (
     <Modal
       open={open}

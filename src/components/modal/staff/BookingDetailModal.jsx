@@ -1,4 +1,3 @@
-import React from "react";
 import { Modal, Descriptions, Tag, Spin } from "antd";
 import dayjs from "dayjs";
 

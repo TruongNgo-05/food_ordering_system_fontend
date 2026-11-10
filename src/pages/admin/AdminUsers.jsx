@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { Form, Modal, Input, Select, message } from "antd";
+import { useCallback, useState, useEffect } from "react";
+import { Form, Input, Select, message } from "antd";
 import AdminViewDrawer from "../../components/modal/admin/UserViewDrawer";
-
 import adminUserService from "../../services/admin/adminUserService";
 import { useAuth } from "../../hooks/useAuth";
 import UserTable from "../../components/admin/UserTable";
@@ -10,6 +9,7 @@ import UserHeader from "../../components/user/UserHeader";
 import StatsCards from "../../components/common/StatsCards";
 import UserCreateModal from "../../components/modal/admin/UserCreateModal";
 import UserUpdateModal from "../../components/modal/admin/UserUpdateModal";
+
 const pageSize = 5;
 
 const AdminUsers = () => {
@@ -30,7 +30,7 @@ const AdminUsers = () => {
   const [editForm] = Form.useForm();
 
   // ================= LOAD DATA =================
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
       const res = await adminUserService.getAllUser({
@@ -70,7 +70,7 @@ const AdminUsers = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, roleFilter, search, size, statusFilter]);
 
   // ================= ADD =================
   const handleAdd = async () => {
@@ -91,7 +91,7 @@ const AdminUsers = () => {
       addForm.resetFields();
       fetchUsers();
     } catch (err) {
-      console.log(err);
+      console.error(err);
       message.error("Thêm thất bại");
     }
   };
@@ -111,7 +111,7 @@ const AdminUsers = () => {
       fetchUsers();
     } catch (err) {
       message.error("Cập nhật thất bại");
-      console.log(err);
+      console.error(err);
     }
   };
 
@@ -121,7 +121,7 @@ const AdminUsers = () => {
       await adminUserService.deleteUser(id);
       message.success("Xóa thành công");
       fetchUsers();
-    } catch (err) {
+    } catch {
       message.error("Xóa thất bại");
     }
   };
@@ -140,7 +140,7 @@ const AdminUsers = () => {
       }
       message.success("Cập nhật trạng thái thành công");
       fetchUsers();
-    } catch (err) {
+    } catch {
       message.error("Lỗi đổi trạng thái");
     }
   };
@@ -150,7 +150,7 @@ const AdminUsers = () => {
       fetchUsers();
     }, 300);
     return () => clearTimeout(delay);
-  }, [search, statusFilter, roleFilter, page, size]);
+  }, [search, statusFilter, roleFilter, page, size, fetchUsers]);
 
   const activeUsers = items.filter(
     (user) => user.raw?.status === "ACTIVED",

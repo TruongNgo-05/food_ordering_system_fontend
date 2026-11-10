@@ -41,7 +41,7 @@
   font-size: 10px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: #111;
   font-family: "Montserrat", sans-serif;
   margin-bottom: 8px;
 }
@@ -52,7 +52,7 @@
   font-size: 30px;
   font-weight: 300;
   letter-spacing: 3px;
-  color: var(--text);
+  color: #111;
 }
 
 .bktm-close {
@@ -84,7 +84,7 @@
   font-size: 10px;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #c9a84c;
+  color: #111;
   font-family: "Montserrat", sans-serif;
 }
 
@@ -141,55 +141,73 @@
 
 .bktm-table-card {
   position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 18px;
+  min-height: 175px;
+  border: 2px solid #b0dcca;
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(145deg, #f7fdfa, #edf9f2);
+  color: #205841;
   cursor: pointer;
-  transition: 0.25s;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .bktm-table-card:hover {
-  border-color: var(--gold);
-  background: var(--primary-light);
+  border-color: #65ae8c;
+  box-shadow: 0 4px 12px rgba(32, 88, 65, 0.12);
+  transform: translateY(-2px);
 }
 
 .bktm-table-card-selected {
-  border: 2px solid var(--gold);
-  background: rgba(201, 168, 76, 0.12);
+  border-color: #16835d;
+  background: linear-gradient(145deg, #e8f8ef, #d6f1e2);
+  box-shadow: 0 0 0 2px rgba(22, 131, 93, 0.16);
 }
 
-.bktm-card-accent {
-  height: 2px;
-  margin: -18px -18px 18px;
-  background: var(--gold);
+.bktm-table-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .bktm-card-body {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  justify-content: center;
+  margin: 8px 0;
 }
 
 .bktm-icon-wrap {
-  width: 42px;
+  width: 58px;
 }
 
 .bktm-icon {
   width: 100%;
-  color: #c9a84c;
+  color: #16835d;
 }
 
 .bktm-table-number {
-  font-family: "Cormorant Garamond", serif;
-  font-size: 24px;
-  color: var(--text);
+  font-size: 16px;
+  font-weight: 900;
+  color: #1c1917;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .bktm-table-capacity {
-  font-size: 12px;
-  color: var(--muted);
-  font-family: "Montserrat", sans-serif;
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #57534e;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .bktm-check {
@@ -250,7 +268,7 @@
 .bktm-close-btn {
   border: 1px solid var(--gold);
   background: transparent;
-  color: var(--gold);
+  color: #111;
   padding: 10px 24px;
   cursor: pointer;
   text-transform: uppercase;
@@ -713,12 +731,23 @@
 }
 /* ─── Responsive ─── */
 @media (max-width: 600px) {
+  .bm__modal {
+    max-width: calc(100vw - 24px);
+    margin: 12px auto;
+  }
+
+  .bm__modal .ant-modal-content {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+
   .bm__modal .ant-modal-body {
-    padding: 28px 20px 24px;
+    padding: 24px 16px 20px;
   }
 
   .bm__form {
     grid-template-columns: 1fr;
+    min-width: 0;
   }
 
   .bm__full {
@@ -730,8 +759,128 @@
   }
 
   .bm__captcha-box {
-    min-width: 100px;
-    font-size: 18px;
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    font-size: 17px;
+    letter-spacing: 3px;
+  }
+
+  .bm__captcha-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1.2fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  .bm__refresh-btn {
+    width: 42px;
+  }
+
+  .bm__captcha-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 11px 8px;
+  }
+
+  .bm__table-row {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .bm__table-label {
+    min-width: 0;
+    padding: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .bm__choose-btn {
+    padding: 10px 12px;
+    letter-spacing: 0.5px;
+  }
+
+  .bktm-overlay {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .bktm-panel {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    min-height: 0;
+  }
+
+  .bktm-header,
+  .bktm-filter,
+  .bktm-grid-wrap,
+  .bktm-footer {
+    padding: 16px;
+  }
+
+  .bktm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .bktm-table-card {
+    min-width: 0;
+    padding: 12px 8px;
+    min-height: 150px;
+  }
+
+  .bktm-table-number {
+    font-size: 14px;
+  }
+
+  .bktm-table-capacity {
+    font-size: 10px;
+    padding: 2px 5px;
+  }
+
+  .bktm-icon-wrap {
+    width: 48px;
+  }
+}
+
+@media (hover: none) {
+  .bktm-close:hover,
+  .bktm-close-btn:hover {
+    background: transparent;
+    color: var(--gold);
+  }
+
+  .bktm-people-btn:hover {
+    border-color: var(--border);
+    background: var(--surface-2);
+  }
+
+  .bktm-table-card:not(.bktm-table-card-selected):hover {
+    border-color: #b0dcca;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .bktm-wheel-cancel:hover {
+    background: #f2f2f2;
+  }
+
+  .bktm-wheel-confirm:hover {
+    background: #c9a84c;
+  }
+
+  .bm__choose-btn:hover {
+    background: transparent;
+    color: #c9a84c;
+  }
+
+  .bm__refresh-btn:hover {
+    color: #888;
+  }
+
+  .bm__submit-btn:hover {
+    background: #c9a84c;
+    transform: none;
   }
 }
 
@@ -1479,16 +1628,6 @@
   white-space: nowrap;
 }
 
-.customer-table-order-page .table-order-table-input-wrap input {
-  background: transparent;
-  border: none;
-  outline: none;
-  color: var(--white);
-  font-size: 20px;
-  font-weight: 600;
-  width: 60px;
-}
-
 /* ─── GRID MÓN ĂN ─── */
 .customer-table-order-page .table-order-grid {
   display: grid;
@@ -1952,7 +2091,6 @@
 /* Source: assets/styles/admin/AdminRefund.css */
 .rf-page {
   min-height: 100vh;
-  padding: 24px;
   background: var(--bg);
   color: var(--text);
 }
@@ -2137,10 +2275,6 @@
 }
 
 @media (max-width: 600px) {
-  .rf-page {
-    padding: 16px;
-  }
-
   .rf-ticket {
     display: block;
   }

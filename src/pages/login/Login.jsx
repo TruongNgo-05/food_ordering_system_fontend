@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Form, Input, Button } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import Quenmatkhau from "../../components/modal/auth/Quenmatkhau";
 import BrandLogo from "../../components/common/BrandLogo";
+import { backendBaseUrl } from "../../utils/backendUrl";
 import { useAuth } from "../../hooks/useAuth";
 
 const Login = () => {
@@ -16,7 +17,7 @@ const Login = () => {
 
   const { login } = useAuth();
 
-  const BACKEND_URL = import.meta.env.VITE_IMG_URL;
+  const BACKEND_URL = backendBaseUrl();
 
   // ==================== OAUTH2 ====================
 
@@ -35,10 +36,6 @@ const Login = () => {
 
     try {
       const userData = await login(values);
-
-      if (userData.failCount > 0) {
-        toast.warning(`Bạn đã nhập sai ${userData.failCount} lần`);
-      }
 
       toast.success("Đăng nhập thành công!");
 
@@ -201,12 +198,9 @@ const Login = () => {
           </div>
         </div>
 
-        {/* ==================== INFO SIDE ==================== */}
-
         <div className="info-side">
           <div className="info-content">
             <h2>Ẩm thực trọn vị tại Jler Sky Restaurant</h2>
-
             <p>Đăng nhập để khám phá thực đơn, ưu đãi và đặt món dễ dàng.</p>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Popconfirm, Rate } from "antd";
 
 const RatingBadge = ({ rating }) => {

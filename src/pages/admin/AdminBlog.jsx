@@ -1,9 +1,10 @@
 import { editBlogField, trustedBlogMessage } from "../../utils/blogDocument";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Input, Modal, Space, message } from "antd";
+import { Alert, Button, Input, Modal, Space, Spin, message } from "antd";
 import ImageSourceInput from "../../components/common/ImageSourceInput";
 import UserHeader from "../../components/user/UserHeader";
 import blogService from "../../services/blogService";
+
 export default function AdminBlog() {
   const [saved, setSaved] = useState(null),
     [draft, setDraft] = useState(null),
@@ -125,167 +126,199 @@ export default function AdminBlog() {
         title="Quản lý Blog"
         description="Chỉnh sửa trực tiếp chữ trên trang, xem trước rồi lưu để xuất bản"
       />
-      {error && (
-        <Alert
-          type="error"
-          title={error}
-          action={<Button onClick={load}>Thử lại</Button>}
-        />
-      )}
-      <Space wrap className="blog-editor-toolbar">
-        {mode === "view" ? (
-          <Button
-            type="primary"
-            disabled={!draft}
-            loading={loading}
-            onClick={() => setMode("edit")}
-          >
-            Chỉnh sửa Blog
-          </Button>
-        ) : (
-          <>
+      <Spin spinning={loading} tip="Đang tải nội dung blog...">
+        <>
+          {error && (
+            <Alert
+              type="error"
+              title={error}
+              action={<Button onClick={load}>Thử lại</Button>}
+            />
+          )}
+          <Space wrap className="blog-editor-toolbar">
+            {mode === "view" ? (
+              <Button
+                type="primary"
+                disabled={!draft}
+                loading={loading}
+                onClick={() => setMode("edit")}
+              >
+                Chỉnh sửa Blog
+              </Button>
+            ) : (
+              <>
+                <Button
+                  disabled={saving || uploading}
+                  onClick={() => {
+                    if (mode === "edit")
+                      frame.current?.contentWindow?.postMessage(
+                        { type: "BLOG_REQUEST_PREVIEW" },
+                        window.location.origin,
+                      );
+                    else setMode("edit");
+                  }}
+                >
+                  {mode === "edit" ? "Xem trước" : "Tiếp tục chỉnh sửa"}
+                </Button>
+                <Button
+                  type="primary"
+                  loading={saving}
+                  disabled={uploading || mode !== "preview" || !dirty}
+                  onClick={save}
+                >
+                  Lưu và cập nhật Blog
+                </Button>
+                <Button disabled={saving || uploading} onClick={discard}>
+                  Hủy chỉnh sửa
+                </Button>
+              </>
+            )}
             <Button
-              disabled={saving || uploading}
+              disabled={saving || loading || uploading}
               onClick={() => {
-                if (mode === "edit")
-                  frame.current?.contentWindow?.postMessage(
-                    { type: "BLOG_REQUEST_PREVIEW" },
-                    window.location.origin,
-                  );
-                else setMode("edit");
+                if (dirty)
+                  Modal.confirm({
+                    title: "Tải lại và bỏ bản nháp chưa lưu?",
+                    onOk: load,
+                  });
+                else void load();
               }}
             >
-              {mode === "edit" ? "Xem trước" : "Tiếp tục chỉnh sửa"}
+              Tải lại nội dung
             </Button>
-            <Button
-              type="primary"
-              loading={saving}
-              disabled={uploading || mode !== "preview" || !dirty}
-              onClick={save}
+            <Button href="/nhahangnqt" target="_blank">
+              Mở trang chính
+            </Button>
+            <span>
+              {mode === "edit"
+                ? "Bấm vào chữ có viền để sửa. Thay đổi chưa được xuất bản."
+                : mode === "preview"
+                  ? "Đang xem trước bản nháp. Bấm Lưu khi nội dung đã phù hợp."
+                  : "Nội dung đang xuất bản"}
+            </span>
+          </Space>
+          {mode === "edit" && draft && (
+            <section
+              className="blog-settings-panel"
+              aria-label="Logo header và địa điểm"
             >
-              Lưu và cập nhật Blog
-            </Button>
-            <Button disabled={saving || uploading} onClick={discard}>
-              Hủy chỉnh sửa
-            </Button>
-          </>
-        )}
-        <Button
-          disabled={saving || loading || uploading}
-          onClick={() => {
-            if (dirty)
-              Modal.confirm({
-                title: "Tải lại và bỏ bản nháp chưa lưu?",
-                onOk: load,
-              });
-            else void load();
-          }}
-        >
-          Tải lại nội dung
-        </Button>
-        <Button href="/nhahangnqt" target="_blank">
-          Mở trang chính
-        </Button>
-        <span>
-          {mode === "edit"
-            ? "Bấm vào chữ có viền để sửa. Thay đổi chưa được xuất bản."
-            : mode === "preview"
-              ? "Đang xem trước bản nháp. Bấm Lưu khi nội dung đã phù hợp."
-              : "Nội dung đang xuất bản"}
-        </span>
-      </Space>
-      {mode === "edit" && draft && (
-        <section
-          className="blog-settings-panel"
-          aria-label="Logo header và địa điểm"
-        >
-          <div>
-            <h3>Logo trên header</h3>
-            <p>Áp dụng cho header của website. Logo ở footer giữ nguyên.</p>
-            <label>
-              Tên thương hiệu
-              <Input
-                aria-label="Tên thương hiệu header"
-                maxLength={80}
-                value={draft.fields?.["header.brandMain"] ?? "JLER"}
-                onChange={(event) =>
-                  setDraft((prev) =>
-                    editBlogField(prev, "header.brandMain", event.target.value),
-                  )
-                }
-              />
-            </label>
-            <label>
-              Dòng mô tả logo
-              <Input
-                aria-label="Dòng mô tả logo header"
-                maxLength={120}
-                value={draft.fields?.["header.brandSub"] ?? "SKY RESTAURANT"}
-                onChange={(event) =>
-                  setDraft((prev) =>
-                    editBlogField(prev, "header.brandSub", event.target.value),
-                  )
-                }
-              />
-            </label>
-            <label className="blog-settings-label">Ảnh logo (tùy chọn)</label>
-            <ImageSourceInput
-              folder="logos"
-              value={draft.fields?.["header.logoUrl"] || ""}
-              onBusyChange={setUploading}
-              onChange={(url) =>
-                setDraft((prev) => editBlogField(prev, "header.logoUrl", url))
-              }
+              <div>
+                <h3>Logo trên header</h3>
+                <p>Áp dụng cho header của website. Logo ở footer giữ nguyên.</p>
+                <label>
+                  Tên thương hiệu
+                  <Input
+                    aria-label="Tên thương hiệu header"
+                    maxLength={80}
+                    value={draft.fields?.["header.brandMain"] ?? "JLER"}
+                    onChange={(event) =>
+                      setDraft((prev) =>
+                        editBlogField(
+                          prev,
+                          "header.brandMain",
+                          event.target.value,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                <label>
+                  Dòng mô tả logo
+                  <Input
+                    aria-label="Dòng mô tả logo header"
+                    maxLength={120}
+                    value={
+                      draft.fields?.["header.brandSub"] ?? "SKY RESTAURANT"
+                    }
+                    onChange={(event) =>
+                      setDraft((prev) =>
+                        editBlogField(
+                          prev,
+                          "header.brandSub",
+                          event.target.value,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                <label className="blog-settings-label">
+                  Ảnh logo (tùy chọn)
+                </label>
+                <ImageSourceInput
+                  folder="logos"
+                  value={draft.fields?.["header.logoUrl"] || ""}
+                  onBusyChange={setUploading}
+                  onChange={(url) =>
+                    setDraft((prev) =>
+                      editBlogField(prev, "header.logoUrl", url),
+                    )
+                  }
+                />
+              </div>
+              <div>
+                <h3>Địa điểm nhà hàng</h3>
+                <p>
+                  Đổi địa chỉ để cập nhật phần thông tin và bản đồ trên blog.
+                </p>
+                <label>
+                  Địa chỉ nhà hàng
+                  <Input.TextArea
+                    aria-label="Địa chỉ nhà hàng"
+                    rows={3}
+                    maxLength={500}
+                    value={
+                      draft.fields?.["location.address"] ??
+                      "Phố Cổ Hà Nội, Việt Nam"
+                    }
+                    onChange={(event) =>
+                      setDraft((prev) =>
+                        editBlogField(
+                          prev,
+                          "location.address",
+                          event.target.value,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                <label>
+                  Liên kết Google Maps (tùy chọn)
+                  <Input
+                    aria-label="Liên kết Google Maps"
+                    placeholder="https://maps.app.goo.gl/..."
+                    value={draft.fields?.["location.mapsUrl"] || ""}
+                    onChange={(event) =>
+                      setDraft((prev) =>
+                        editBlogField(
+                          prev,
+                          "location.mapsUrl",
+                          event.target.value,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+                <small>
+                  Để trống liên kết, nút chỉ đường sẽ tìm theo địa chỉ bạn nhập.
+                </small>
+              </div>
+            </section>
+          )}
+          <div className="blog-preview-wrapper">
+            <iframe
+              ref={frame}
+              src="/nhahangnqt?adminPreview=1"
+              title="Chỉnh sửa và xem trước Blog"
+              onLoad={send}
+              style={{
+                width: "100%",
+                height: "75vh",
+                border: "1px solid #ddd",
+              }}
             />
           </div>
-          <div>
-            <h3>Địa điểm nhà hàng</h3>
-            <p>Đổi địa chỉ để cập nhật phần thông tin và bản đồ trên blog.</p>
-            <label>
-              Địa chỉ nhà hàng
-              <Input.TextArea
-                aria-label="Địa chỉ nhà hàng"
-                rows={3}
-                maxLength={500}
-                value={
-                  draft.fields?.["location.address"] ??
-                  "Phố Cổ Hà Nội, Việt Nam"
-                }
-                onChange={(event) =>
-                  setDraft((prev) =>
-                    editBlogField(prev, "location.address", event.target.value),
-                  )
-                }
-              />
-            </label>
-            <label>
-              Liên kết Google Maps (tùy chọn)
-              <Input
-                aria-label="Liên kết Google Maps"
-                placeholder="https://maps.app.goo.gl/..."
-                value={draft.fields?.["location.mapsUrl"] || ""}
-                onChange={(event) =>
-                  setDraft((prev) =>
-                    editBlogField(prev, "location.mapsUrl", event.target.value),
-                  )
-                }
-              />
-            </label>
-            <small>
-              Để trống liên kết, nút chỉ đường sẽ tìm theo địa chỉ bạn nhập.
-            </small>
-          </div>
-        </section>
-      )}
-      <div className="blog-preview-wrapper">
-        <iframe
-          ref={frame}
-          src="/nhahangnqt?adminPreview=1"
-          title="Chỉnh sửa và xem trước Blog"
-          onLoad={send}
-          style={{ width: "100%", height: "75vh", border: "1px solid #ddd" }}
-        />
-      </div>
+        </>
+      </Spin>
     </>
   );
 }

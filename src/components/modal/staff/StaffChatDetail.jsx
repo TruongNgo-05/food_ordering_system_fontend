@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeftOutlined, SendOutlined } from "@ant-design/icons";
 import chatService from "../../../services/chatService";
 
@@ -13,24 +13,10 @@ const StaffChatDetail = ({ chat, onBack }) => {
   const bodyRef = useRef(null);
   const endRef = useRef(null);
 
-  // ===============================
   // Load lần đầu khi mở chat
-  // ===============================
 
-  useEffect(() => {
-    if (!chat?.id) return;
-
-    firstLoad.current = true;
-
-    loadMessages();
-
-    const interval = setInterval(refreshLatest, 2000);
-
-    return () => clearInterval(interval);
-  }, [chat?.id]);
-  // ===============================
   // Scroll xuống cuối khi mở chat
-  // ===============================
+
   const firstLoad = useRef(true);
 
   useEffect(() => {
@@ -60,65 +46,66 @@ const StaffChatDetail = ({ chat, onBack }) => {
     }
   }, [messages]);
 
-  // ===============================
   // Load message
-  // ===============================
-  const loadMessages = async (beforeId = null) => {
-    try {
-      if (beforeId) setLoadingMore(true);
 
-      const res = await chatService.getStaffMessages(
-        chat.id,
-        beforeId,
-        PAGE_SIZE,
-      );
+  const loadMessages = useCallback(
+    async (beforeId = null) => {
+      try {
+        if (beforeId) setLoadingMore(true);
 
-      const list = res.data;
+        const res = await chatService.getStaffMessages(
+          chat.id,
+          beforeId,
+          PAGE_SIZE,
+        );
 
-      if (beforeId == null) {
-        setMessages((prev) => {
-          if (prev.length === 0) return list;
+        const list = res.data;
 
-          const ids = new Set(prev.map((m) => m.id));
-          const newMessages = list.filter((m) => !ids.has(m.id));
+        if (beforeId == null) {
+          setMessages((prev) => {
+            if (prev.length === 0) return list;
 
-          return [...prev, ...newMessages];
-        });
+            const ids = new Set(prev.map((m) => m.id));
+            const newMessages = list.filter((m) => !ids.has(m.id));
 
-        setHasMore(list.length === PAGE_SIZE);
-
-        requestAnimationFrame(() => {
-          endRef.current?.scrollIntoView({
-            behavior: "auto",
+            return [...prev, ...newMessages];
           });
-        });
-      } else {
-        // Load tin nhắn cũ
-        const oldHeight = bodyRef.current.scrollHeight;
 
-        setMessages((prev) => [...list, ...prev]);
+          setHasMore(list.length === PAGE_SIZE);
 
-        setTimeout(() => {
-          const newHeight = bodyRef.current.scrollHeight;
+          requestAnimationFrame(() => {
+            endRef.current?.scrollIntoView({
+              behavior: "auto",
+            });
+          });
+        } else {
+          // Load tin nhắn cũ
+          const oldHeight = bodyRef.current.scrollHeight;
 
-          bodyRef.current.scrollTop = newHeight - oldHeight;
-        }, 0);
+          setMessages((prev) => [...list, ...prev]);
 
-        if (list.length < PAGE_SIZE) {
-          setHasMore(false);
+          setTimeout(() => {
+            const newHeight = bodyRef.current.scrollHeight;
+
+            bodyRef.current.scrollTop = newHeight - oldHeight;
+          }, 0);
+
+          if (list.length < PAGE_SIZE) {
+            setHasMore(false);
+          }
         }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoadingMore(false);
       }
-    } catch (err) {
-      console.log(err);
-    } finally {
-      setLoadingMore(false);
-    }
-  };
+    },
+    [chat.id],
+  );
 
-  // ===============================
   // Refresh tin nhắn mới
-  // ===============================
-  const refreshLatest = async () => {
+
+  const refreshLatest = useCallback(async () => {
     try {
       const res = await chatService.getStaffMessages(chat.id, null, PAGE_SIZE);
 
@@ -132,13 +119,23 @@ const StaffChatDetail = ({ chat, onBack }) => {
         return [...prev, ...newMessages];
       });
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
-  };
+  }, [chat.id]);
+  useEffect(() => {
+    if (!chat?.id) return;
 
-  // ===============================
+    firstLoad.current = true;
+
+    loadMessages();
+
+    const interval = setInterval(refreshLatest, 2000);
+
+    return () => clearInterval(interval);
+  }, [chat?.id, loadMessages, refreshLatest]);
+
   // Scroll lên đầu -> load cũ
-  // ===============================
+
   const handleScroll = () => {
     if (!bodyRef.current) return;
 
@@ -153,9 +150,8 @@ const StaffChatDetail = ({ chat, onBack }) => {
     }
   };
 
-  // ===============================
   // Send
-  // ===============================
+
   const handleSend = async () => {
     if (!message.trim()) return;
 
@@ -175,7 +171,7 @@ const StaffChatDetail = ({ chat, onBack }) => {
         });
       }, 50);
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 

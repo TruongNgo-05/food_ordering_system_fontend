@@ -1,11 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Popconfirm } from "antd";
 import { toast } from "react-toastify";
-
 import { useAuth } from "../../hooks/useAuth";
 import { T } from "../../constants/customerTheme";
 import UserHeader from "../../components/user/UserHeader";
-
 import orderService from "../../services/customer/orderService";
 import reviewService from "../../services/customer/reviewService";
 
@@ -25,23 +23,60 @@ const FoodReviews = ({
   const [editingReviewId, setEditingReviewId] = useState(null);
   const [reviewSort, setReviewSort] = useState("newest");
 
-  const fetchReviews = async () => {
-    try {
-      const res = await reviewService.getReviewByFood(itemId);
+  const [reviewPage, setReviewPage] = useState(0);
+  const [reviewTotal, setReviewTotal] = useState(0);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const reviewRequest = useRef(0);
+  const fetchReviews = useCallback(
+    async (page = 0) => {
+      const request = ++reviewRequest.current;
+      setReviewsLoading(true);
+      try {
+        const res = await reviewService.getReviewByFood(itemId, {
+          page,
+          size: 10,
+          sort:
+            reviewSort === "highest"
+              ? "rating,desc"
+              : reviewSort === "lowest"
+                ? "rating,asc"
+                : "id,desc",
+        });
 
-      setReviews(res?.data?.data?.content || []);
-    } catch (err) {
-      console.error("Lỗi load review:", err);
+        if (request !== reviewRequest.current) return;
+        const data = res?.data?.data || {};
+        setReviews((prev) =>
+          page === 0
+            ? data.content || []
+            : [
+                ...prev,
+                ...(data.content || []).filter(
+                  (next) => !prev.some((old) => old.id === next.id),
+                ),
+              ],
+        );
+        setReviewPage(page);
+        setReviewTotal(data.totalElements || 0);
+      } catch (err) {
+        console.error("Lỗi load review:", err);
 
-      setReviews([]);
-    }
-  };
+        if (page === 0 && request === reviewRequest.current) setReviews([]);
+      } finally {
+        if (request === reviewRequest.current) setReviewsLoading(false);
+      }
+    },
+    [itemId, reviewSort],
+  );
 
   useEffect(() => {
-    if (itemId) {
+    const counter = reviewRequest;
+    if (itemId && showReviews) {
       fetchReviews();
     }
-  }, [itemId]);
+    return () => {
+      counter.current++;
+    };
+  }, [itemId, showReviews, reviewSort, fetchReviews]);
 
   const [reviewEligibility, setReviewEligibility] = useState({
     loading: false,
@@ -107,36 +142,41 @@ const FoodReviews = ({
 
   const { user } = useAuth();
 
-  const currentUserName = useMemo(() => {
-    if (!user) return "Bạn";
-    return user.username || user.fullName || user.name || user.email || "Bạn";
-  }, [user]);
+  const isOwnReview = useCallback(
+    (review) => {
+      if (!user || !review) return false;
 
-  const isOwnReview = (review) => {
-    if (!user || !review) return false;
+      const reviewName = String(
+        review.username || review.userName || "",
+      ).trim();
+      const candidateNames = [
+        user.username,
+        user.fullName,
+        user.name,
+        user.email,
+      ]
+        .filter(Boolean)
+        .map((value) => String(value).trim());
 
-    const reviewName = String(review.username || review.userName || "").trim();
-    const candidateNames = [user.username, user.fullName, user.name, user.email]
-      .filter(Boolean)
-      .map((value) => String(value).trim());
+      if (candidateNames.includes(reviewName)) {
+        return true;
+      }
 
-    if (candidateNames.includes(reviewName)) {
-      return true;
-    }
+      if (review.userId && (user.id || user.userId)) {
+        return (
+          String(review.userId) === String(user.id) ||
+          String(review.userId) === String(user.userId)
+        );
+      }
 
-    if (review.userId && (user.id || user.userId)) {
-      return (
-        String(review.userId) === String(user.id) ||
-        String(review.userId) === String(user.userId)
-      );
-    }
-
-    return false;
-  };
+      return false;
+    },
+    [user],
+  );
 
   const ownReview = useMemo(() => {
     return reviews.find((review) => isOwnReview(review));
-  }, [reviews, user]);
+  }, [isOwnReview, reviews]);
 
   const sortedReviews = useMemo(() => {
     const list = [...reviews];
@@ -152,22 +192,11 @@ const FoodReviews = ({
     return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }, [reviews, reviewSort]);
 
-  const avgReview = useMemo(() => {
-    if (!reviews.length) {
-      return Number(fallbackRating || 0);
-    }
-
-    const total = reviews.reduce(
-      (sum, review) => sum + Number(review.rating || 0),
-      0,
-    );
-
-    return Number((total / reviews.length).toFixed(1));
-  }, [reviews, fallbackRating]);
+  const avgReview = Number(fallbackRating || 0);
 
   useEffect(() => {
-    onStatsChange?.({ avgReview, count: reviews.length });
-  }, [avgReview, reviews.length]);
+    if (showReviews) onStatsChange?.({ avgReview, count: reviewTotal });
+  }, [avgReview, onStatsChange, reviewTotal, showReviews]);
 
   const handleEditOwnReview = () => {
     if (!ownReview) {
@@ -305,7 +334,7 @@ const FoodReviews = ({
         <div className="fd-reviews-section">
           <UserHeader
             title="Đánh giá & comment"
-            description={`${reviews.length} đánh giá`}
+            description={`${reviewTotal} đánh giá`}
           />
 
           {/* WRITE REVIEW */}
@@ -439,7 +468,7 @@ const FoodReviews = ({
                 </p>
 
                 <p className="fd-review-count" style={{ color: T.sub }}>
-                  Dựa trên {reviews.length} nhận xét
+                  Dựa trên {reviewTotal} nhận xét
                 </p>
               </div>
             </div>
@@ -467,6 +496,7 @@ const FoodReviews = ({
             </div>
           </div>
 
+          {reviewsLoading && <p>Đang tải đánh giá...</p>}
           {/* LIST */}
 
           {reviews.length === 0 ? (
@@ -538,6 +568,15 @@ const FoodReviews = ({
                 </div>
               ))}
             </div>
+          )}
+          {reviews.length < reviewTotal && (
+            <button
+              disabled={reviewsLoading}
+              onClick={() => fetchReviews(reviewPage + 1)}
+              className="fd-toggle-reviews-btn"
+            >
+              {reviewsLoading ? "Đang tải..." : "Tải thêm 10 đánh giá"}
+            </button>
           )}
         </div>
       )}

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Form, Input, Modal, message } from "antd";
+import { useCallback, useState, useEffect } from "react";
+import { Form, message } from "antd";
 import UserHeader from "../../components/user/UserHeader";
 import StatsCards from "../../components/common/StatsCards";
 import AppPagination from "../../components/common/AppPagination";
@@ -27,7 +27,7 @@ const AdminBanners = () => {
   const [editForm] = Form.useForm();
 
   // ================= LOAD =================
-  const fetchBanners = async () => {
+  const fetchBanners = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -55,7 +55,7 @@ const AdminBanners = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, size]);
 
   // ================= ADD =================
   const handleAdd = async () => {
@@ -75,8 +75,11 @@ const AdminBanners = () => {
       addForm.resetFields();
       fetchBanners();
     } catch (error) {
-      if(!error.errorFields)message.error(error.response?.data?.message || "Thêm thất bại");
-    } finally {setSaving(false);}
+      if (!error.errorFields)
+        message.error(error.response?.data?.message || "Thêm thất bại");
+    } finally {
+      setSaving(false);
+    }
   };
 
   // ================= EDIT =================
@@ -97,8 +100,11 @@ const AdminBanners = () => {
       setEditingRecord(null);
       fetchBanners();
     } catch (error) {
-      if(!error.errorFields)message.error(error.response?.data?.message || "Cập nhật thất bại");
-    } finally {setSaving(false);}
+      if (!error.errorFields)
+        message.error(error.response?.data?.message || "Cập nhật thất bại");
+    } finally {
+      setSaving(false);
+    }
   };
 
   // ================= DELETE =================
@@ -107,7 +113,7 @@ const AdminBanners = () => {
       await bannerService.deleteBanner(id);
       message.success("Xóa thành công");
       fetchBanners();
-    } catch (err) {
+    } catch {
       message.error("Xóa thất bại");
     }
   };
@@ -128,7 +134,7 @@ const AdminBanners = () => {
   // ================= EFFECT =================
   useEffect(() => {
     fetchBanners();
-  }, [page, size]);
+  }, [fetchBanners, page, size]);
 
   return (
     <>

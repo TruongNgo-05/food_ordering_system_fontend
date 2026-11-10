@@ -1,4 +1,3 @@
-import React from "react";
 import TableActions from "../common/TableActions";
 import BaseTable from "../common/BaseTable";
 
@@ -18,9 +17,8 @@ const getStatusText = (status) => {
   return map[status] || status;
 };
 
-// ========================================
 // PAYMENT STATUS TEXT
-// ========================================
+
 const getPaymentStatusText = (status) => {
   const map = {
     PENDING: "Chưa thanh toán",
@@ -31,9 +29,8 @@ const getPaymentStatusText = (status) => {
   return map[status] || status;
 };
 
-// ========================================
 // PAYMENT STATUS COLOR
-// ========================================
+
 const getPaymentStatusStyle = (status) => {
   const styles = {
     PAID: {
@@ -68,34 +65,30 @@ const getPaymentStatusStyle = (status) => {
 
 const OnlineTable = ({ data, loading, onEdit, onView }) => {
   const columns = [
-    // ========================================
     // MÃ ĐƠN
-    // ========================================
+
     {
       title: "Mã đơn",
       dataIndex: "orderCode",
       render: (text) => <strong>{text}</strong>,
     },
 
-    // ========================================
     // KHÁCH HÀNG
-    // ========================================
+
     {
       title: "Khách hàng",
       dataIndex: "customerName",
     },
 
-    // ========================================
     // SỐ ĐIỆN THOẠI
-    // ========================================
+
     {
       title: "Số điện thoại",
       dataIndex: "customerPhone",
     },
 
-    // ========================================
     // PHƯƠNG THỨC THANH TOÁN
-    // ========================================
+
     {
       title: "Phương thức thanh toán",
       dataIndex: "paymentMethod",
@@ -110,9 +103,8 @@ const OnlineTable = ({ data, loading, onEdit, onView }) => {
       },
     },
 
-    // ========================================
     // TRẠNG THÁI THANH TOÁN
-    // ========================================
+
     {
       title: "Trạng thái thanh toán",
       dataIndex: "paymentStatus",
@@ -123,27 +115,24 @@ const OnlineTable = ({ data, loading, onEdit, onView }) => {
       ),
     },
 
-    // ========================================
     // TRẠNG THÁI ĐƠN
-    // ========================================
+
     {
       title: "Trạng thái đơn",
       dataIndex: "status",
       render: (status) => <span>{getStatusText(status)}</span>,
     },
 
-    // ========================================
     // TỔNG TIỀN
-    // ========================================
+
     {
       title: "Tổng tiền",
       dataIndex: "totalPrice",
       render: (value) => formatPrice(value),
     },
 
-    // ========================================
     // THAO TÁC
-    // ========================================
+
     {
       title: "Thao tác",
       align: "center",

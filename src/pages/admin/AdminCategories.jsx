@@ -1,12 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { Form, Input, Modal, message } from "antd";
-
+import { useCallback, useState, useEffect } from "react";
+import { Form, Input, message } from "antd";
 import UserHeader from "../../components/user/UserHeader";
 import StatsCards from "../../components/common/StatsCards";
 import AppPagination from "../../components/common/AppPagination";
 import CategoryTable from "../../components/admin/CategoryTable";
 import CategoryCreateAndUpdateModal from "../../components/modal/admin/CategoryCreateAndUpdateModal";
-
 import adminCategoriesService from "../../services/admin/adminCategoriesService";
 import { getCategories } from "../../services/userService";
 
@@ -30,7 +28,7 @@ const AdminCategories = () => {
   const [editForm] = Form.useForm();
 
   // ================= LOAD DATA =================
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -55,7 +53,7 @@ const AdminCategories = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, size]);
 
   // ================= ADD =================
   const handleAdd = async () => {
@@ -71,7 +69,7 @@ const AdminCategories = () => {
       setOpenAdd(false);
       addForm.resetFields();
       fetchCategories();
-    } catch (err) {
+    } catch {
       message.error("Thêm thất bại");
     }
   };
@@ -89,7 +87,7 @@ const AdminCategories = () => {
       setOpenEdit(false);
       setEditingRecord(null);
       fetchCategories();
-    } catch (err) {
+    } catch {
       message.error("Cập nhật thất bại");
     }
   };
@@ -100,7 +98,7 @@ const AdminCategories = () => {
       await adminCategoriesService.deleteCategories(id);
       message.success("Xóa thành công");
       fetchCategories();
-    } catch (err) {
+    } catch {
       message.error("Xóa thất bại");
     }
   };
@@ -112,7 +110,7 @@ const AdminCategories = () => {
     }, 300);
 
     return () => clearTimeout(delay);
-  }, [search, page, size]);
+  }, [search, page, size, fetchCategories]);
 
   return (
     <>

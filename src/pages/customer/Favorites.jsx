@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Modal } from "antd";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -9,8 +9,9 @@ import UserHeader from "../../components/user/UserHeader";
 import { getFoods } from "../../services/userService";
 import { useAuth } from "../../hooks/useAuth";
 import { confirmLoginWithModal } from "../../utils/authGuards";
-import { useCustomerData } from "../../context/CustomerDataContext";
+import { useCustomerData } from "../../hooks/useCustomerData";
 import CustomerSearch from "../../components/common/CustomerSearch";
+import CustomerLoadingModal from "../../components/common/CustomerLoadingModal";
 import Footer from "../../layouts/Footer";
 
 const Favorites = () => {
@@ -18,6 +19,7 @@ const Favorites = () => {
   const { isLoggedIn } = useAuth();
   const {
     favorites,
+    loadingFavorites,
     cart,
     toggleFavorite,
     addToCart: addToCartContext,
@@ -26,6 +28,39 @@ const Favorites = () => {
 
   const [foods, setFoods] = useState([]);
   const [search, setSearch] = useState("");
+  const [searchPlaceholder, setSearchPlaceholder] = useState("");
+  const [loadingFoods, setLoadingFoods] = useState(true);
+  const [loadingMinimumElapsed, setLoadingMinimumElapsed] = useState(false);
+
+  useEffect(() => {
+    const text = "Tìm trong yêu thích...";
+    let index = 0;
+    let deleting = false;
+    let timeoutId;
+
+    const animatePlaceholder = () => {
+      index += deleting ? -1 : 1;
+      setSearchPlaceholder(text.slice(0, index));
+
+      if (index === text.length) deleting = true;
+      if (index === 0) deleting = false;
+
+      const delay =
+        index === text.length ? 900 : index === 0 ? 400 : deleting ? 65 : 105;
+      timeoutId = window.setTimeout(animatePlaceholder, delay);
+    };
+
+    timeoutId = window.setTimeout(animatePlaceholder, 400);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setLoadingMinimumElapsed(true);
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // ─── Require login ─────────────────────
   const requireLoginAction = useCallback(() => {
@@ -51,6 +86,8 @@ const Favorites = () => {
       } catch (err) {
         console.error("Load foods error:", err);
         setFoods([]);
+      } finally {
+        setLoadingFoods(false);
       }
     };
 
@@ -179,6 +216,11 @@ const Favorites = () => {
   // ─── UI ────────────────────────────────
   return (
     <div className="customer-favorites-page" style={{ background: T.bg }}>
+      <CustomerLoadingModal
+        open={loadingFoods || loadingFavorites || !loadingMinimumElapsed}
+        title="Đang tải món yêu thích"
+        description="Đang tải danh sách món bạn đã lưu..."
+      />
       <div className="customer-favorites-container">
         <UserHeader title="Món yêu thích" description="Những món bạn đã lưu" />
 
@@ -186,7 +228,7 @@ const Favorites = () => {
           <CustomerSearch
             keyword={search}
             onKeywordChange={setSearch}
-            placeholder="Tìm trong yêu thích..."
+            placeholder={searchPlaceholder}
           />
 
           <button

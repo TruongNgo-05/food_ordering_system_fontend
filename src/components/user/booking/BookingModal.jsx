@@ -1,9 +1,17 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { Modal, message } from "antd";
 import BookingTableModal from "./BookingTableModal";
 import tableService from "../../../services/user/tableService";
 
-const BookingModal = ({ open, onClose }) => {
+const createCaptcha = () => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 5; i++)
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  return code;
+};
+
+const BookingForm = ({ open, onClose }) => {
   const [arrivalTime, setArrivalTime] = useState("");
   const [selectedTable, setSelectedTable] = useState(null);
   const [showTableModal, setShowTableModal] = useState(false);
@@ -11,17 +19,9 @@ const BookingModal = ({ open, onClose }) => {
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [note, setNote] = useState("");
-  const [captcha, setCaptcha] = useState("");
+  const [captcha, setCaptcha] = useState(createCaptcha);
   const [captchaInput, setCaptchaInput] = useState("");
   const [phoneError, setPhoneError] = useState("");
-
-  const generateCaptcha = () => {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let code = "";
-    for (let i = 0; i < 5; i++)
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
-    setCaptcha(code);
-  };
 
   const phoneRegex = /^(0|\+84)(3|5|7|8|9)\d{8}$/;
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -31,19 +31,6 @@ const BookingModal = ({ open, onClose }) => {
     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
     return now.toISOString().slice(0, 16);
   };
-  useEffect(() => {
-    if (open) {
-      generateCaptcha();
-      setCaptchaInput("");
-      setSelectedTable(null);
-      setCustomerName("");
-      setCustomerPhone("");
-      setCustomerEmail("");
-      setNote("");
-      setArrivalTime("");
-    }
-  }, [open]);
-
   const handleBook = async () => {
     if (!customerName.trim()) {
       return message.error("Vui lòng nhập họ tên");
@@ -75,7 +62,7 @@ const BookingModal = ({ open, onClose }) => {
     }
 
     if (captchaInput.trim().toUpperCase() !== captcha) {
-      generateCaptcha();
+      setCaptcha(createCaptcha());
       setCaptchaInput("");
       return message.error("Mã bảo mật không chính xác");
     }
@@ -214,7 +201,7 @@ const BookingModal = ({ open, onClose }) => {
                 type="button"
                 className="bm__refresh-btn"
                 title="Làm mới mã"
-                onClick={generateCaptcha}
+                onClick={() => setCaptcha(createCaptcha())}
               >
                 ↻
               </button>
@@ -249,4 +236,6 @@ const BookingModal = ({ open, onClose }) => {
   );
 };
 
-export default BookingModal;
+export default function BookingModal(props) {
+  return props.open ? <BookingForm {...props} /> : null;
+}

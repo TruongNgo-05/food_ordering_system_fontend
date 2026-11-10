@@ -35,19 +35,6 @@ const getStatusLabel = (status, options) => {
   );
 };
 
-const getPaymentMethodLabel = (method) => {
-  const map = {
-    COD: "Tiền mặt (COD)",
-    ONLINE: "Thanh toán online",
-  };
-
-  return map[method] || method;
-};
-
-const getPaymentStatusLabel = (status) => {
-  return status === "PAID" ? "Đã thanh toán" : "Chưa thanh toán";
-};
-
 const OnlineOrderEditModal = ({
   open,
   record,

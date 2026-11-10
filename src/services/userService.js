@@ -1,5 +1,5 @@
 import api from "./apiClient";
-import axios from "axios";
+
 /**
  * Lấy thông tin user hiện tại
  * GET /api/users/me

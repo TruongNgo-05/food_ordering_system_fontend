@@ -14,7 +14,6 @@ node tests/ui/run.mjs
 
 Kết quả ảnh nằm trong `test-results/ui`. Runner dùng cổng 5173 nên hãy dừng Vite đang chạy trước khi kiểm thử.
 
-
 Kiểm tra các bổ sung banner/địa chỉ/bộ lọc staff-admin/logo/mã bàn:
 
 ```shell
@@ -31,7 +30,6 @@ Remove-Item Env:UI_WIDTHS
 
 Cộng với 62 kiểm tra hồi quy trong `run.mjs`, tổng là 146 kiểm tra giao diện. Các API backend và địa giới trong bài kiểm tra đều được giả lập, không tạo dữ liệu thật.
 
-
 Điều chỉnh mã bàn hiện tại chỉ điền mẫu ở frontend, sử dụng API danh sách cũ. Kiểm tra riêng form này trong PowerShell:
 
 ```powershell
@@ -41,7 +39,6 @@ Remove-Item Env:TABLE_ONLY
 ```
 
 Có 9 kiểm tra riêng (mã điền sẵn, sửa mã rồi gửi API cũ, không lỗi JavaScript ở 320/390/1440px).
-
 
 Kiểm tra căn giữa tìm kiếm khách hàng và bộ lọc mobile admin:
 

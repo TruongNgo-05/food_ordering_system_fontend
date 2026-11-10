@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Modal, Form, Input, Button } from "antd";
 import { LockOutlined } from "@ant-design/icons";
-import { toast } from "react-toastify";
+
 const Capnhatmatkhau = ({
   open = false,
   onCancel = () => {},
@@ -15,7 +15,8 @@ const Capnhatmatkhau = ({
       await onChangePassword(values);
       form.resetFields();
       onCancel();
-    } catch (error) {
+    } catch {
+      // The parent displays API errors; keep this form open for correction.
     } finally {
       setLoading(false);
     }

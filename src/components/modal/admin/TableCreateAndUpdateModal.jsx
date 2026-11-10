@@ -19,7 +19,11 @@ const TableCreateAndUpdateModal = ({
         <Form.Item
           name="tableNumber"
           label="Mã bàn"
-          extra={title === "Thêm bàn" ? "Chỉ là mã gợi ý điền sẵn. Bạn có thể sửa trước khi lưu." : undefined}
+          extra={
+            title === "Thêm bàn"
+              ? "Chỉ là mã gợi ý điền sẵn. Bạn có thể sửa trước khi lưu."
+              : undefined
+          }
           rules={[
             {
               required: true,

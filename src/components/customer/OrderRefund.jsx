@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, Form, Input, Spin, message } from "antd";
 import refundService from "../../services/refundService";
+
 export default function OrderRefund({ orderId }) {
   const [refund, setRefund] = useState(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -20,10 +21,10 @@ export default function OrderRefund({ orderId }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [orderId]);
   useEffect(() => {
     void load();
-  }, [orderId]);
+  }, [load, orderId]);
   const send = async (values) => {
     if (saving) return;
     setSaving(true);

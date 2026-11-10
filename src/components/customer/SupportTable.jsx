@@ -1,4 +1,3 @@
-import React from "react";
 import dayjs from "dayjs";
 import { Tag } from "antd";
 import TableActions from "../common/TableActions";

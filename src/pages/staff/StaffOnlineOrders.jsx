@@ -1,6 +1,6 @@
 import ConsoleDateFilter from "../../components/common/ConsoleDateFilter";
-import React, { useState, useEffect, useCallback } from "react";
-import { Input, Select, message, DatePicker } from "antd";
+import { useState, useEffect, useCallback } from "react";
+import { Select, message } from "antd";
 import UserHeader from "../../components/user/UserHeader";
 import AppPagination from "../../components/common/AppPagination";
 import OnlineTable from "../../components/staff/OnlineTable";
@@ -35,12 +35,10 @@ const StaffOnlineOrders = () => {
 
   const [newStatus, setNewStatus] = useState("");
 
-  const [minDate, setMinDate] = useState(null);
-  const [maxDate, setMaxDate] = useState(null);
+  const [minDate, setMinDate] = useState(() => dayjs().startOf("day"));
+  const [maxDate, setMaxDate] = useState(() => dayjs().startOf("day"));
 
-  // =========================================================
   // LOAD ORDERS
-  // =========================================================
 
   const fetchOrders = useCallback(async () => {
     try {
@@ -92,16 +90,14 @@ const StaffOnlineOrders = () => {
       );
 
       setTotal(data.totalElements || 0);
-    } catch (e) {
+    } catch {
       message.error("Không tải được danh sách đơn hàng");
     } finally {
       setLoading(false);
     }
   }, [page, search, statusFilter, minDate, maxDate]);
 
-  // =========================================================
   // LOAD DETAIL
-  // =========================================================
 
   const fetchOrderDetail = async (id) => {
     try {
@@ -134,14 +130,12 @@ const StaffOnlineOrders = () => {
 
       setModalOpen(true);
       setEditMode(false);
-    } catch (e) {
+    } catch {
       message.error("Không load được chi tiết đơn hàng");
     }
   };
 
-  // =========================================================
   // UPDATE STATUS
-  // =========================================================
 
   const updateOrderStatus = async (id, newStatus) => {
     try {
@@ -155,17 +149,13 @@ const StaffOnlineOrders = () => {
 
       message.success("Cập nhật trạng thái thành công");
 
-      // =====================================================
       // LOAD LẠI DANH SÁCH
       // Lấy paymentStatus thực tế từ DB
-      // =====================================================
 
       await fetchOrders();
 
-      // =====================================================
       // LOAD LẠI CHI TIẾT
       // Nếu muốn modal/detail có paymentStatus mới
-      // =====================================================
 
       const res = await orderStaffService.getOrderDetail(id);
 
@@ -200,17 +190,13 @@ const StaffOnlineOrders = () => {
     }
   };
 
-  // =========================================================
   // INITIAL LOAD + FILTER
-  // =========================================================
 
   useEffect(() => {
     fetchOrders();
   }, [fetchOrders]);
 
-  // =========================================================
   // RENDER
-  // =========================================================
 
   return (
     <>
@@ -328,7 +314,7 @@ const StaffOnlineOrders = () => {
             setModalOpen(false);
             setEditingRecord(null);
             setNewStatus("");
-          } catch (error) {
+          } catch {
             // updateOrderStatus đã hiển thị message
           }
         }}

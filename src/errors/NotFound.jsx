@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeftOutlined,
@@ -30,7 +29,7 @@ export default function NotFound() {
           <Link to="/" className="restaurant-404-primary">
             <HomeOutlined /> Về trang chủ
           </Link>
-          <Link to="/blog">
+          <Link to="/nhahangnqt">
             <ArrowLeftOutlined /> Khám phá nhà hàng
           </Link>
         </div>

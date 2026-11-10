@@ -1,10 +1,8 @@
-import React from "react";
 import dayjs from "dayjs";
-
 import BaseTable from "../common/BaseTable";
 import TableActions from "../common/TableActions";
 
-const VoucherTable = ({ data, onView, onEdit, onDelete }) => {
+const VoucherTable = ({ data, loading, onView, onEdit, onDelete }) => {
   const formatDate = (date) => (date ? dayjs(date).format("DD/MM/YYYY") : "—");
 
   const formatMoney = (value) =>
@@ -23,12 +21,13 @@ const VoucherTable = ({ data, onView, onEdit, onDelete }) => {
     {
       title: "Giảm giá",
       dataIndex: "discount",
-      render: (value) => formatMoney(value),
+      render: (value, record) =>
+        record.discountType === "PERCENT" ? `${value}%` : formatMoney(value),
     },
     {
       title: "Lượt dùng",
       dataIndex: "usageLimit",
-      render: (value) => value ?? "Không giới hạn",
+      render: (value) => (!value ? "Không giới hạn" : value),
     },
     {
       title: "Thời hạn",
@@ -49,7 +48,7 @@ const VoucherTable = ({ data, onView, onEdit, onDelete }) => {
     },
   ];
 
-  return <BaseTable columns={columns} data={data} />;
+  return <BaseTable columns={columns} data={data} loading={loading} />;
 };
 
 export default VoucherTable;

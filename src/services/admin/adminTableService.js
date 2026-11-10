@@ -1,4 +1,5 @@
 import api from "../apiClient";
+
 const adminTableService = {
   getAllTable: (params) => api.get("/admin/table", { params }),
 

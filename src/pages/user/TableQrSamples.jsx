@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Button,
   Card,
@@ -42,7 +42,7 @@ const TableQrSamples = () => {
     try {
       await navigator.clipboard.writeText(url);
       toast.success("Đã copy link QR");
-    } catch (error) {
+    } catch {
       toast.error("Không thể copy link");
     }
   };

@@ -1,12 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "antd";
 import { PrinterOutlined } from "@ant-design/icons";
-
 import UserHeader from "../../components/user/UserHeader";
-import StaffChatButton from "../../components/staff/StaffChatButton";
 import StatsCards from "../../components/common/StatsCards";
 import staffDashboardService from "../../services/staff/staffDashboardService";
 import CurrentDateTime from "../../components/common/CurrentDateTime";
+import CustomerLoadingModal from "../../components/common/CustomerLoadingModal";
 
 const formatPrice = (value) => {
   return `${Number(value || 0).toLocaleString("vi-VN")}đ`;
@@ -71,6 +70,11 @@ const StaffDashboard = () => {
 
   return (
     <>
+      <CustomerLoadingModal
+        open={loading}
+        title="Đang tải dashboard"
+        description="Đang cập nhật dữ liệu công việc..."
+      />
       <UserHeader
         title="Dashboard nhân viên"
         description="Tổng quan công việc hôm nay: đơn hàng, doanh thu và hoạt động phục vụ"
@@ -144,14 +148,6 @@ const StaffDashboard = () => {
             )}
           </div>
         </div>
-      </div>
-
-      <div className="no-print">
-        <StaffChatButton
-          onClick={() => {
-            console.log("Open Staff Chat");
-          }}
-        />
       </div>
     </>
   );

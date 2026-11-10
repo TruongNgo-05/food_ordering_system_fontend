@@ -1,6 +1,7 @@
 import api from "../apiClient";
+
 const bannerService = {
-  getBannerAdmin: (params) => api.get("/admin/banner", {params}),
+  getBannerAdmin: (params) => api.get("/admin/banner", { params }),
 
   createBanner: (data) => api.post("/admin/banner", data),
 

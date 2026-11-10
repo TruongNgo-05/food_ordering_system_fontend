@@ -1,4 +1,3 @@
-import React from "react";
 import { FileTextOutlined } from "@ant-design/icons";
 import { T, fmt } from "../../../constants/customerTheme";
 

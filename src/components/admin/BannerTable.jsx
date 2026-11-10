@@ -1,4 +1,3 @@
-import React from "react";
 import { Switch } from "antd";
 import TableActions from "../common/TableActions";
 import BaseTable from "../common/BaseTable";

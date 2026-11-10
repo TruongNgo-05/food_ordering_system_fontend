@@ -1,6 +1,7 @@
-import api from './apiClient';
+import api from "./apiClient";
+
 export default {
-  get: () => api.get('/blog'),
-  getAdmin: () => api.get('/admin/blog'),
-  save: document => api.put('/admin/blog', document),
+  get: () => api.get("/blog"),
+  getAdmin: () => api.get("/admin/blog"),
+  save: (document) => api.put("/admin/blog", document),
 };

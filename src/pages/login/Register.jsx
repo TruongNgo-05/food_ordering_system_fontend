@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { createAccount } from "../../services/userService";
 import BrandLogo from "../../components/common/BrandLogo";
+
 const Register = () => {
   const [loading, setLoading] = React.useState(false);
   const navigate = useNavigate();

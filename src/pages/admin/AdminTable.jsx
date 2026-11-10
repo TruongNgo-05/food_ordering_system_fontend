@@ -1,17 +1,14 @@
+import { useCallback, useState, useEffect } from "react";
 import { escapeHtml } from "../../utils/escapeHtml";
 import { suggestTableNumber } from "../../utils/tableNumberSuggestion";
-import React, { useState, useEffect } from "react";
 import { Form, Input, message, Button } from "antd";
 import { QrcodeOutlined } from "@ant-design/icons";
-
 import UserHeader from "../../components/user/UserHeader";
 import StatsCards from "../../components/common/StatsCards";
 import AppPagination from "../../components/common/AppPagination";
 import BanTable from "../../components/admin/BanTable";
-
 import TableCreateAndUpdateModal from "../../components/modal/admin/TableCreateAndUpdateModal";
 import TableQrViewModal from "../../components/modal/admin/TableQrViewModal";
-
 import adminTableService from "../../services/admin/adminTableService";
 import tableService from "../../services/user/tableService";
 
@@ -39,10 +36,9 @@ const AdminTable = () => {
   const [addForm] = Form.useForm();
   const [editForm] = Form.useForm();
 
-  // =========================================================
   // LOAD DATA
-  // =========================================================
-  const fetchTables = async () => {
+
+  const fetchTables = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -62,11 +58,10 @@ const AdminTable = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, size]);
 
-  // =========================================================
   // ADD
-  // =========================================================
+
   const openCreate = async () => {
     addForm.resetFields();
     try {
@@ -108,9 +103,8 @@ const AdminTable = () => {
     }
   };
 
-  // =========================================================
   // EDIT
-  // =========================================================
+
   const handleEdit = async () => {
     try {
       const values = await editForm.validateFields();
@@ -133,9 +127,8 @@ const AdminTable = () => {
     }
   };
 
-  // =========================================================
   // DELETE
-  // =========================================================
+
   const handleDelete = async (id) => {
     try {
       await adminTableService.deleteTable(id);
@@ -150,9 +143,8 @@ const AdminTable = () => {
     }
   };
 
-  // =========================================================
   // VIEW QR
-  // =========================================================
+
   const handleView = async (record) => {
     try {
       const res = await tableService.getQrTable();
@@ -181,9 +173,8 @@ const AdminTable = () => {
     }
   };
 
-  // =========================================================
   // PRINT ALL QR
-  // =========================================================
+
   const openPrintWindow = (tables) => {
     const printWindow = window.open("", "_blank");
 
@@ -366,20 +357,18 @@ const AdminTable = () => {
     }
   };
 
-  // =========================================================
   // EFFECT
-  // =========================================================
+
   useEffect(() => {
     const delay = setTimeout(() => {
       fetchTables();
     }, 300);
 
     return () => clearTimeout(delay);
-  }, [search, page, size]);
+  }, [search, page, size, fetchTables]);
 
-  // =========================================================
   // RENDER
-  // =========================================================
+
   return (
     <>
       {/* =====================================================
@@ -391,7 +380,11 @@ const AdminTable = () => {
         buttonText="Thêm bàn"
         handleAdd={openCreate}
         extra={
-          <Button icon={<QrcodeOutlined />} onClick={handlePrintQrCodes}>
+          <Button
+            className="admin-table-print-qr"
+            icon={<QrcodeOutlined />}
+            onClick={handlePrintQrCodes}
+          >
             In tất cả QR bàn
           </Button>
         }

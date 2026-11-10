@@ -1,22 +1,21 @@
-import { useState } from "react";
+import { ShoppingCartOutlined } from "@ant-design/icons";
 import { T, fmt } from "../../constants/customerTheme";
 import FoodImage from "../common/FoodImage";
 
 export default function MenuItemCard({
   item,
   isFav,
-  inCart,
   onToggleFav,
   onAdd,
   onClick,
   compact = false,
 }) {
-  const [hovered, setHovered] = useState(false);
+  const unavailable = item.status === false;
 
   return (
     <div
       onClick={onClick}
-      className={`menu-item-card ${compact ? "compact" : "normal"}`}
+      className={`menu-item-card ${compact ? "compact" : "normal"} ${unavailable ? "is-unavailable" : ""}`}
       style={{ backgroundColor: T.card, borderColor: T.border }}
     >
       {/* Thumbnail */}
@@ -46,13 +45,13 @@ export default function MenuItemCard({
       {/* Info */}
       <div className="menu-item-info">
         <p
-          className={`menu-item-name ${compact ? "compact" : "normal"}`}
+          className={`menu-item-name ${compact ? "compact" : "normal"} ${unavailable ? "is-unavailable" : ""}`}
           style={{ color: T.text }}
         >
           {item.name}
         </p>
         <p
-          className={`menu-item-desc ${compact ? "compact" : "normal"}`}
+          className={`menu-item-desc ${compact ? "compact" : "normal"} ${unavailable ? "is-unavailable" : ""}`}
           style={{ color: T.sub }}
         >
           {item.desc}
@@ -67,7 +66,7 @@ export default function MenuItemCard({
         </div>
         <div className="menu-item-price-row">
           <span
-            className={`menu-item-price ${compact ? "compact" : "normal"}`}
+            className={`menu-item-price ${compact ? "compact" : "normal"} ${unavailable ? "is-unavailable" : ""}`}
             style={{ color: T.primary }}
           >
             {fmt(item.price)}
@@ -80,10 +79,19 @@ export default function MenuItemCard({
               e.stopPropagation();
               onAdd(item, e);
             }}
+            aria-label={unavailable ? "Tạm hết" : "Thêm vào giỏ hàng"}
+            disabled={unavailable}
             className="menu-item-action-btn add"
             style={{ backgroundColor: T.primary }}
           >
-            Thêm vào giỏ hàng
+            {unavailable ? (
+              "Tạm hết"
+            ) : (
+              <>
+                <ShoppingCartOutlined className="menu-cart-icon" />
+                <span className="menu-cart-label">Thêm vào giỏ hàng</span>
+              </>
+            )}
           </button>
           <button
             onClick={(e) => {

@@ -1,4 +1,3 @@
-import React from "react";
 import BaseTable from "../common/BaseTable";
 import TableActions from "../common/TableActions";
 

@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { message } from "antd";
-
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import UserHeader from "../../components/user/UserHeader";
 import { getFAQ } from "../../services/userService";
 import supportService from "../../services/customer/supportService";
 import Footer from "../../layouts/Footer";
 import AppPagination from "../../components/common/AppPagination";
+import CustomerLoadingModal from "../../components/common/CustomerLoadingModal";
 
 const Support = () => {
   const navigate = useNavigate();
@@ -15,6 +15,7 @@ const Support = () => {
   const isLogin = !!localStorage.getItem("accessToken");
 
   const [faqData, setFaqData] = useState([]);
+  const [loadingFaq, setLoadingFaq] = useState(true);
   const [openFaq, setOpenFaq] = useState(null);
 
   const [page, setPage] = useState(0);
@@ -38,12 +39,15 @@ const Support = () => {
 
   const fetchFAQ = async (page, size) => {
     try {
+      setLoadingFaq(true);
       const res = await getFAQ(page, size);
 
       setFaqData(res.data.data.content || []);
       setTotal(res.data.data.totalElements || 0);
-    } catch (err) {
+    } catch {
       message.error("Không thể tải FAQ");
+    } finally {
+      setLoadingFaq(false);
     }
   };
 
@@ -139,6 +143,11 @@ const Support = () => {
   };
   return (
     <div className="support-page">
+      <CustomerLoadingModal
+        open={loadingFaq}
+        title="Đang tải hỗ trợ"
+        description="Đang tải câu hỏi thường gặp..."
+      />
       <div className="support-container">
         <UserHeader
           title="Hỗ trợ & Thắc mắc"

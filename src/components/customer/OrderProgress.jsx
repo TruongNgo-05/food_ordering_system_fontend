@@ -1,9 +1,9 @@
-import React from "react";
 import {
   CheckOutlined,
   ClockCircleOutlined,
   CloseCircleOutlined,
 } from "@ant-design/icons";
+
 const STEPS = [
   ["pending", "Chờ xác nhận"],
   ["processing", "Đã xác nhận"],

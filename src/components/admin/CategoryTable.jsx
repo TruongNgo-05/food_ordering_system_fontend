@@ -1,13 +1,8 @@
-import React from "react";
 import BaseTable from "../common/BaseTable";
 import TableActions from "../common/TableActions";
 
 const CategoryTable = ({ data, loading, onEdit, onDelete }) => {
   const columns = [
-    {
-      title: "Mã danh mục",
-      dataIndex: "id",
-    },
     {
       title: "Tên danh mục",
       dataIndex: "name",

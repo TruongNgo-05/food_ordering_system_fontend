@@ -1,4 +1,3 @@
-import React from "react";
 import { T, STATUS_CFG } from "../../constants/customerTheme";
 
 // Badge trạng thái đơn hàng

@@ -1,4 +1,3 @@
-import React from "react";
 import dayjs from "dayjs";
 import TableActions from "../common/TableActions";
 import BaseTable from "../common/BaseTable";

@@ -1,6 +1,6 @@
-import React from "react";
 import { Modal, Form, Input, Select, Row, Col } from "antd";
 import { UserOutlined, MailOutlined, LockOutlined } from "@ant-design/icons";
+
 const UserCreateModal = ({ open, onCancel, onOk, form }) => {
   return (
     <Modal title="Thêm tài khoản" open={open} onCancel={onCancel} onOk={onOk}>

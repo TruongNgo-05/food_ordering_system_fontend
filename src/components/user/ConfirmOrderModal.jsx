@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal } from "antd";
 import {
   CheckOutlined,
@@ -9,21 +9,18 @@ import {
 
 const COUNTDOWN_TIME = 5;
 
-const ConfirmOrderModal = ({ open, loading = false, onCancel, onConfirm }) => {
+const ConfirmOrderCountdown = ({
+  open,
+  loading = false,
+  onCancel,
+  onConfirm,
+}) => {
   const [countdown, setCountdown] = useState(COUNTDOWN_TIME);
 
   // One attempt per opening, shared by the timer and the confirm button.
   const attempted = useRef(false);
   const [submitted, setSubmitted] = useState(false);
   const busy = loading || submitted;
-
-  useEffect(() => {
-    if (!open) {
-      attempted.current = false;
-      setSubmitted(false);
-      setCountdown(COUNTDOWN_TIME);
-    }
-  }, [open]);
 
   const confirmOnce = useCallback(() => {
     if (!open || loading || attempted.current) return;
@@ -34,11 +31,11 @@ const ConfirmOrderModal = ({ open, loading = false, onCancel, onConfirm }) => {
 
   useEffect(() => {
     if (!open || busy) return;
-    if (countdown === 0) {
-      confirmOnce();
-      return;
-    }
-    const timer = setTimeout(() => setCountdown(value => Math.max(0, value - 1)), 1000);
+    if (countdown === 0) return;
+    const timer = setTimeout(() => {
+      setCountdown((value) => Math.max(0, value - 1));
+      if (countdown === 1) confirmOnce();
+    }, 1000);
     return () => clearTimeout(timer);
   }, [open, busy, countdown, confirmOnce]);
 
@@ -128,4 +125,6 @@ const ConfirmOrderModal = ({ open, loading = false, onCancel, onConfirm }) => {
   );
 };
 
-export default ConfirmOrderModal;
+export default function ConfirmOrderModal(props) {
+  return props.open ? <ConfirmOrderCountdown {...props} /> : null;
+}

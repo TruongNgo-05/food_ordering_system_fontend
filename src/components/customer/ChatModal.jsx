@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import chatService from "../../services/chatService";
+import BrandLogo from "../common/BrandLogo";
 
 const PAGE_SIZE = 5;
 
@@ -17,9 +18,8 @@ const ChatModal = ({
   const messagesEndRef = useRef(null);
   const firstLoad = useRef(true);
 
-  // ===============================
   // Load lần đầu
-  // ===============================
+
   useEffect(() => {
     firstLoad.current = true;
 
@@ -30,9 +30,8 @@ const ChatModal = ({
     return () => clearInterval(interval);
   }, []);
 
-  // ===============================
   // Scroll
-  // ===============================
+
   useEffect(() => {
     if (!chatBodyRef.current || messages.length === 0) return;
 
@@ -62,9 +61,8 @@ const ChatModal = ({
     }
   }, [messages]);
 
-  // ===============================
   // Load message
-  // ===============================
+
   const loadMessages = async (beforeId = null) => {
     try {
       if (beforeId) setLoadingOld(true);
@@ -109,15 +107,14 @@ const ChatModal = ({
         }
       }
     } catch (err) {
-      console.log(err);
+      console.error(err);
     } finally {
       setLoadingOld(false);
     }
   };
 
-  // ===============================
   // Refresh tin mới
-  // ===============================
+
   const refreshLatest = async () => {
     try {
       const res = await chatService.getCustomerMessages(null, PAGE_SIZE);
@@ -140,13 +137,12 @@ const ChatModal = ({
         return [...prev, ...newMessages];
       });
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 
-  // ===============================
   // Scroll lên đầu
-  // ===============================
+
   const handleScroll = () => {
     if (!chatBodyRef.current) return;
     if (loadingOld) return;
@@ -158,9 +154,8 @@ const ChatModal = ({
     }
   };
 
-  // ===============================
   // Send
-  // ===============================
+
   const handleSend = async () => {
     const content = input.trim();
 
@@ -181,7 +176,7 @@ const ChatModal = ({
         });
       }, 50);
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 
@@ -190,7 +185,11 @@ const ChatModal = ({
       {/* HEADER */}
       <div className="chat-header">
         <div className="chat-info">
-          <div className="chat-avatar">🍽️</div>
+          <BrandLogo
+            as="div"
+            className="chat-avatar"
+            ariaLabel="Logo nhà hàng"
+          />
 
           <div>
             <div className="chat-title">{title}</div>

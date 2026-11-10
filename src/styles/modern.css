@@ -505,11 +505,38 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
+  overflow: hidden;
+  flex: 0 0 40px;
   background: rgba(255, 255, 255, 0.35);
   display: flex;
   justify-content: center;
   align-items: center;
   font-size: 20px;
+}
+
+.chat-avatar.brand-logo {
+  padding: 3px;
+  transition: none;
+}
+
+.chat-avatar.brand-logo:hover {
+  transform: none;
+}
+
+.chat-avatar .brand-logo__image {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+
+.chat-avatar .brand-logo__main {
+  font-size: 12px;
+}
+
+.chat-avatar .brand-logo__sub {
+  font-size: 4px;
+  letter-spacing: 0.1em;
 }
 
 .chat-title {
@@ -734,8 +761,75 @@
   padding: 28px 36px 12px;
 }
 
+.customer-home-sticky-filters {
+  position: sticky;
+  top: 58px;
+  z-index: 90;
+  padding: 8px 36px 0;
+  transition: top 220ms ease;
+  background: rgba(10, 10, 10, 0.97);
+  border-bottom: 1px solid rgba(201, 168, 76, 0.14);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(12px);
+}
+
+.customer-home-sticky-filters .customer-search {
+  margin-bottom: 0;
+}
+
+.customer-home-sticky-filters .category-list {
+  padding: 9px 0;
+  margin: 0;
+}
+
+.customer-loading-modal .ant-modal-content {
+  padding: 18px 22px;
+  border: 1px solid rgba(201, 168, 76, 0.28);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #191812, #0d0d0c);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.customer-loading-modal-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 66px;
+  color: #e8e0d0;
+}
+
+.customer-loading-modal-content .ant-spin-dot-item {
+  background-color: #c9a84c;
+}
+
+.customer-loading-modal-content > div {
+  display: grid;
+  gap: 5px;
+}
+
+.customer-loading-modal-content strong {
+  color: #f2e7c7;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.customer-loading-modal-content span {
+  color: #a69c87;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .customer-loading-modal {
+    max-width: calc(100vw - 40px);
+  }
+  .customer-loading-modal .ant-modal-content {
+    padding: 14px 18px;
+  }
+}
+
 .customer-home-content-wrap {
   padding: 24px 36px 40px;
+  scroll-margin-top: 180px;
 }
 
 .customer-loading {
@@ -817,6 +911,15 @@
 }
 
 @media (max-width: 768px) {
+  .customer-home-page .header.header--customer {
+    transition: transform 220ms ease;
+  }
+
+  .customer-home-page--header-hidden
+    .header.header--customer:not(.header--menu-open) {
+    transform: translateY(-110%);
+  }
+
   .customer-back-to-top-btn {
     min-height: 124px;
     width: 34px;
@@ -825,6 +928,24 @@
 
   .customer-home-page .customer-home-header-wrap {
     padding: 20px 16px 0;
+  }
+
+  .customer-home-page .customer-home-sticky-filters {
+    top: calc(72px + env(safe-area-inset-top));
+    padding: 8px 16px 0;
+  }
+
+  .customer-home-page.customer-home-page--header-hidden
+    .customer-home-sticky-filters {
+    top: 0;
+  }
+
+  .customer-home-page .customer-hero:has(.header--menu-open) {
+    overflow: visible;
+  }
+
+  .customer-home-sticky-filters .category-list {
+    padding: 7px 0;
   }
 
   .customer-home-page .customer-home-content-wrap {
@@ -2076,7 +2197,23 @@
 }
 
 /* Source: assets/styles/pages/CustomerFavorites.css */
+.favorites-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.favorites-toolbar > .customer-search {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.favorites-toolbar .customer-search > .ant-input-affix-wrapper {
+  width: 100%;
+}
 .favorites-clear-btn {
+  flex: 0 0 auto;
   border-radius: 10px;
   padding: 0 12px;
   font-weight: 700;
@@ -2099,6 +2236,13 @@
 .support-page {
   background: var(--bg);
   color: var(--text);
+  min-width: 0;
+}
+
+.support-container {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
 }
 
 .support-section {
@@ -2340,7 +2484,78 @@
   color: var(--bg);
 }
 
-/* Source: assets/styles/user/Blog.css */
+@media (max-width: 640px) {
+  .support-page .support-container {
+    min-width: 0;
+  }
+
+  .support-page .support-section {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .support-page .support-section-title {
+    margin-bottom: 14px;
+    font-size: 16px;
+  }
+
+  .support-page .support-header-action {
+    margin: 14px 0 6px;
+  }
+
+  .support-page .my-support-btn {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .support-page .faq-question {
+    align-items: flex-start;
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .support-page .faq-question > span:first-child,
+  .support-page .faq-answer {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .support-page .support-captcha-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  .support-page .support-captcha-box {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    font-size: 19px;
+    letter-spacing: 3px;
+  }
+
+  .support-page .support-refresh-btn {
+    width: 42px;
+  }
+
+  .support-page .support-captcha-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 0 10px;
+  }
+
+  .support-page .support-submit-btn {
+    width: 100%;
+  }
+}
+
+/* Source: assets/styles/user/Blog.css
+   Giữ nguyên bảng màu: #0a0a0a / vàng #c9a84c / kem #e8e0d0 / xám #9a9080 */
+
 .blog-page {
   background: #0a0a0a;
   color: #e8e0d0;
@@ -2348,14 +2563,34 @@
   font-weight: 300;
   overflow-x: hidden;
   --gold: #c9a84c;
+  --dark: #0a0a0a; /* trước đây chưa khai báo nên viền ảnh/ô số liệu bị lỗi */
   --text: #e8e0d0;
   --text-muted: #9a9080;
+  --gold-line: color-mix(in srgb, var(--gold) 35%, transparent);
+  --gold-glow: color-mix(in srgb, var(--gold) 22%, transparent);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 .blog-page *,
 .blog-page *::before,
 .blog-page *::after {
   box-sizing: border-box;
+}
+
+.blog-page ::selection {
+  background: var(--gold);
+  color: var(--dark);
+}
+
+/* Focus rõ ràng cho bàn phím */
+.blog-page a:focus-visible,
+.blog-page button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
 }
 
 /* ─── ABOUT ─── */
@@ -2369,12 +2604,65 @@
   align-items: center;
 }
 
+/* Chữ: trượt nhẹ + mờ dần rõ lên */
+.blog-page #blog_about-us .blog_about-text-col {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateX(-48px);
+  transition:
+    opacity 900ms var(--ease-out),
+    filter 900ms var(--ease-out),
+    transform 900ms var(--ease-out);
+}
+
+/* Ảnh: hiệu ứng "kéo rèm" từ dưới lên (điểm nhấn chính của trang) */
+.blog-page #blog_about-us .blog_about-img-wrap {
+  position: relative;
+  opacity: 0;
+  clip-path: inset(100% 0 0 0);
+  transition:
+    clip-path 1300ms var(--ease-out) 150ms,
+    opacity 400ms ease 150ms;
+}
+
+.blog-page #blog_about-us.blog-about-visible .blog_about-text-col,
+.blog-page #blog_about-us.blog-in-view .blog_about-text-col {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateX(0);
+}
+
+.blog-page #blog_about-us.blog-about-visible .blog_about-img-wrap,
+.blog-page #blog_about-us.blog-in-view .blog_about-img-wrap {
+  opacity: 1;
+  clip-path: inset(
+    -40px -40px -40px -40px
+  ); /* chừa chỗ cho ảnh phụ & ô số liệu */
+}
+
 .blog-page .blog_about-label {
   font-size: 10px;
   letter-spacing: 4px;
   text-transform: uppercase;
   color: var(--gold);
   margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Đường kẻ vàng dài ra khi hiện */
+.blog-page .blog_about-label::before {
+  content: "";
+  height: 1px;
+  width: 0;
+  background: var(--gold);
+  transition: width 1000ms var(--ease-out) 400ms;
+}
+
+.blog-page #blog_about-us.blog-about-visible .blog_about-label::before,
+.blog-page #blog_about-us.blog-in-view .blog_about-label::before {
+  width: 48px;
 }
 
 .blog-page .blog_about-title {
@@ -2384,6 +2672,7 @@
   line-height: 1.15;
   margin-bottom: 28px;
   color: var(--text);
+  white-space: pre-line;
 }
 
 .blog-page .blog_about-text {
@@ -2391,23 +2680,37 @@
   line-height: 2;
   color: var(--text-muted);
   margin-bottom: 24px;
+  max-width: 52ch;
 }
 
 .blog-page .blog_about-tags {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 40px;
 }
 
+/* Tag dạng viên thuốc viền vàng */
 .blog-page .blog_about-tag {
   font-size: 11px;
   color: var(--gold);
   letter-spacing: 1px;
+  padding: 6px 14px;
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  transition:
+    background 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease,
+    transform 300ms var(--ease-out);
 }
 
-.blog-page .blog_about-img-wrap {
-  position: relative;
+.blog-page .blog_about-tag:hover {
+  background: var(--gold);
+  color: var(--dark);
+  border-color: var(--gold);
+  transform: translateY(-2px);
 }
 
 .blog-page .blog_about-img-main {
@@ -2415,6 +2718,27 @@
   aspect-ratio: 3/4;
   object-fit: cover;
   display: block;
+  transform: scale(1.08);
+  transition: transform 1800ms var(--ease-out);
+}
+
+.blog-page #blog_about-us.blog-about-visible .blog_about-img-main,
+.blog-page #blog_about-us.blog-in-view .blog_about-img-main {
+  transform: scale(1);
+}
+
+/* Khung viền vàng lệch phía sau ảnh chính */
+.blog-page .blog_about-img-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 24px -24px -24px 24px;
+  border: 1px solid var(--gold-line);
+  z-index: -1;
+  transition: inset 700ms var(--ease-out);
+}
+
+.blog-page .blog_about-img-wrap:hover::before {
+  inset: 12px -12px -12px 12px;
 }
 
 .blog-page .blog_about-img-accent {
@@ -2425,6 +2749,8 @@
   aspect-ratio: 1;
   object-fit: cover;
   border: 4px solid var(--dark);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+  animation: blog_float 7s ease-in-out infinite;
 }
 
 .blog-page .blog_about-stat {
@@ -2435,6 +2761,18 @@
   color: var(--dark);
   padding: 20px 24px;
   text-align: center;
+  box-shadow: 0 16px 40px var(--gold-glow);
+  animation: blog_float 6s ease-in-out infinite reverse;
+}
+
+@keyframes blog_float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 .blog-page .blog_about-stat-num {
@@ -2459,6 +2797,28 @@
   overflow: hidden;
 }
 
+/* Header, slider, nút xem thực đơn hiện lần lượt */
+.blog-page .blog_food-section > * {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 800ms var(--ease-out),
+    transform 800ms var(--ease-out);
+}
+
+.blog-page .blog_food-section.blog-in-view > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.blog-page .blog_food-section.blog-in-view > *:nth-child(2) {
+  transition-delay: 150ms;
+}
+
+.blog-page .blog_food-section.blog-in-view > *:nth-child(3) {
+  transition-delay: 300ms;
+}
+
 .blog-page .blog_food-hours {
   font-size: 13px;
   letter-spacing: 1px;
@@ -2470,18 +2830,19 @@
 .blog-page .blog_food-slider {
   width: 100%;
   overflow: hidden;
+  padding: 24px 0; /* chừa chỗ cho thẻ nhấc lên khi hover */
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0,
-    #000 60px,
-    #000 calc(100% - 60px),
+    #000 80px,
+    #000 calc(100% - 80px),
     transparent 100%
   );
   mask-image: linear-gradient(
     to right,
     transparent 0,
-    #000 60px,
-    #000 calc(100% - 60px),
+    #000 80px,
+    #000 calc(100% - 80px),
     transparent 100%
   );
 }
@@ -2490,11 +2851,13 @@
   display: flex;
   width: max-content;
   gap: 24px;
-  animation: blog_foodScroll 30s linear infinite;
+  animation: blog_foodScroll 40s linear infinite;
 }
 
-.blog-page .blog_food-slider:hover .blog_food-track {
-  animation-play-state: paused;
+@media (hover: hover) {
+  .blog-page .blog_food-slider:hover .blog_food-track {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes blog_foodScroll {
@@ -2514,6 +2877,23 @@
   height: 320px;
   overflow: hidden;
   cursor: pointer;
+  transition:
+    transform 500ms var(--ease-out),
+    box-shadow 500ms var(--ease-out);
+}
+
+/* Viền vàng chạy vào khi hover */
+.blog-page .blog_food-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--gold);
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 400ms ease,
+    transform 500ms var(--ease-out);
+  pointer-events: none;
 }
 
 .blog-page .blog_food-card img {
@@ -2521,11 +2901,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.5s ease;
-}
-
-.blog-page .blog_food-card:hover img {
-  transform: scale(1.08);
+  transition: transform 900ms var(--ease-out);
 }
 
 .blog-page .blog_food-overlay {
@@ -2533,8 +2909,10 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 18px 16px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
+  padding: 40px 16px 18px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 100%);
+  transform: translateY(8px);
+  transition: transform 500ms var(--ease-out);
 }
 
 .blog-page .blog_food-overlay span {
@@ -2542,6 +2920,47 @@
   font-size: 13px;
   letter-spacing: 1px;
   font-weight: 500;
+  display: inline-block;
+  position: relative;
+  padding-bottom: 6px;
+}
+
+/* Gạch chân vàng chạy ra dưới tên món */
+.blog-page .blog_food-overlay span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 0;
+  background: var(--gold);
+  transition: width 500ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .blog-page .blog_food-card:hover {
+    transform: translateY(-10px);
+    box-shadow:
+      0 24px 48px rgba(0, 0, 0, 0.6),
+      0 0 32px var(--gold-glow);
+  }
+
+  .blog-page .blog_food-card:hover::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .blog-page .blog_food-card:hover img {
+    transform: scale(1.1);
+  }
+
+  .blog-page .blog_food-card:hover .blog_food-overlay {
+    transform: translateY(0);
+  }
+
+  .blog-page .blog_food-card:hover .blog_food-overlay span::after {
+    width: 100%;
+  }
 }
 
 /* ─── LOCATION (địa chỉ trái - map phải, 1 hàng) ─── */
@@ -2559,6 +2978,16 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  opacity: 0;
+  transform: translateX(-40px);
+  transition:
+    opacity 900ms var(--ease-out),
+    transform 900ms var(--ease-out);
+}
+
+.blog-page .blog_location-section.blog-in-view .blog_location-info {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 .blog-page .blog_loc-rows {
@@ -2572,6 +3001,16 @@
   display: flex;
   align-items: flex-start;
   gap: 16px;
+  padding-left: 16px;
+  border-left: 1px solid transparent;
+  transition:
+    border-color 400ms ease,
+    transform 400ms var(--ease-out);
+}
+
+.blog-page .blog_loc-row:hover {
+  border-left-color: var(--gold);
+  transform: translateX(6px);
 }
 
 .blog-page .blog_loc-row span {
@@ -2600,16 +3039,74 @@
 .blog-page .blog_loc-row a {
   color: var(--text-muted);
   text-decoration: none;
-  transition: color 0.3s;
+  background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 1px no-repeat;
+  transition:
+    color 300ms,
+    background-size 400ms var(--ease-out);
 }
 
 .blog-page .blog_loc-row a:hover {
   color: var(--gold);
+  background-size: 100% 1px;
 }
 
 .blog-page .blog_location-map {
+  position: relative;
   width: 100%;
   min-height: 450px;
+  opacity: 0;
+  clip-path: inset(0 0 0 100%);
+  transition:
+    clip-path 1200ms var(--ease-out) 150ms,
+    opacity 400ms ease 150ms;
+}
+
+.blog-page .blog_location-section.blog-in-view .blog_location-map {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+.blog-page .blog-map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text);
+  background: var(--dark);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.blog-page .blog-map-loading-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(216, 185, 105, 0.25);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: blog-map-spin 800ms linear infinite;
+}
+
+@keyframes blog-map-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Góc viền vàng trang trí */
+.blog-page .blog_location-map::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 72px;
+  height: 72px;
+  border-top: 1px solid var(--gold);
+  border-right: 1px solid var(--gold);
+  pointer-events: none;
 }
 
 .blog-page .blog_location-map iframe {
@@ -2617,12 +3114,196 @@
   height: 100%;
   min-height: 450px;
   display: block;
-  filter: grayscale(0.3) contrast(1.1);
+  filter: grayscale(0.6) contrast(1.1);
+  transition: filter 700ms ease;
 }
 
+.blog-page .blog_location-map:hover iframe {
+  filter: grayscale(0) contrast(1.05);
+}
+
+/* ─── RESPONSIVE ─── */
 @media (max-width: 900px) {
+  .blog-page #blog_about-us {
+    grid-template-columns: 1fr;
+    gap: 70px;
+    padding: 80px 24px;
+  }
+
   .blog-page .blog_location-section {
     grid-template-columns: 1fr;
     gap: 40px;
+    padding: 80px 24px;
+  }
+
+  .blog-page .blog_about-img-wrap::before {
+    inset: 16px -8px -16px 16px;
+  }
+
+  .blog-page .blog_about-stat {
+    right: 0;
+  }
+
+  .blog-page .blog_about-img-accent {
+    left: -10px;
+  }
+}
+
+/* ─── GIẢM CHUYỂN ĐỘNG ─── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .blog-page #blog_about-us .blog_about-text-col,
+  .blog-page #blog_about-us .blog_about-img-wrap,
+  .blog-page .blog_food-section > *,
+  .blog-page .blog_location-info,
+  .blog-page .blog_location-map {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+
+  .blog-page .blog-map-loading-spinner {
+    animation: none;
+  }
+
+  .blog-page .blog_about-img-main {
+    transform: none;
+    transition: none;
+  }
+
+  .blog-page .blog_about-label::before {
+    width: 48px;
+    transition: none;
+  }
+
+  .blog-page .blog_about-img-accent,
+  .blog-page .blog_about-stat {
+    animation: none;
+  }
+
+  .blog-page .blog_food-track {
+    animation: none;
+    overflow-x: auto;
+  }
+}
+
+/* ─── SNAP: mỗi lần lướt = 1 mục (chỉ áp dụng khi có trang Blog) ─── */
+html:has(.blog-page) {
+  scroll-snap-type: y proximity; /* mobile: nhẹ nhàng, không bị kẹt */
+}
+
+.blog-page .blog_hero,
+.blog-page section[id],
+.blog-page footer {
+  scroll-snap-align: start;
+  scroll-margin-top: 0;
+  min-height: 100svh;
+}
+
+.blog-page footer {
+  min-height: 0;
+  scroll-snap-align: end;
+}
+
+@media (min-width: 901px) {
+  html:has(.blog-page) {
+    scroll-snap-type: y mandatory; /* desktop: mỗi lần cuộn nhảy đúng 1 mục */
+  }
+
+  .blog-page .blog_hero,
+  .blog-page section[id] {
+    scroll-snap-stop: always;
+  }
+
+  /* Nội dung canh giữa trong 1 màn hình, chừa chỗ cho header */
+  .blog-page #blog_about-us,
+  .blog-page .blog_location-section {
+    padding-top: 96px;
+    padding-bottom: 48px;
+    align-content: center;
+  }
+
+  .blog-page .blog_food-section {
+    padding: 96px 0 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Ảnh không cao quá màn hình */
+  .blog-page .blog_about-img-main {
+    max-height: 68svh;
+  }
+
+  .blog-page .blog_location-map,
+  .blog-page .blog_location-map iframe {
+    min-height: 0;
+    height: 100%;
+    max-height: 68svh;
+  }
+}
+
+@media (max-width: 767px) {
+  .blog-page .blog_food-section,
+  .blog-page .blog_location-section {
+    min-height: auto;
+  }
+
+  .blog-page .blog_food-section {
+    padding: 56px 0 24px;
+  }
+
+  .blog-page .blog_food-slider {
+    padding: 12px 0;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 24px,
+      #000 calc(100% - 24px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 24px,
+      #000 calc(100% - 24px),
+      transparent
+    );
+  }
+
+  .blog-page .blog_food-track {
+    gap: 12px;
+  }
+
+  .blog-page .blog_food-card {
+    width: 180px;
+    height: 230px;
+    transform: none;
+  }
+
+  .blog-page .blog_food-card img {
+    transform: none;
+  }
+
+  .blog-page .blog_food-overlay {
+    padding: 28px 12px 12px;
+    transform: none;
+  }
+
+  .blog-page .blog_food-overlay span {
+    font-size: 12px;
+  }
+
+  .blog-page .blog_food-overlay span::after {
+    width: 100%;
+  }
+
+  .blog-page .blog_location-section {
+    padding: 24px 24px 48px;
   }
 }

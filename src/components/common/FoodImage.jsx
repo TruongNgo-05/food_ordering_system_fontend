@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 const getImageUrl = (src) => {
   if (!src || typeof src !== "string") return "";

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import UserHeader from "../../components/user/UserHeader";
 import adminSupportService from "../../services/admin/adminSupportService";
 import adminFAQService from "../../services/admin/adminFAQService";

@@ -1,6 +1,4 @@
-import React from "react";
 import { Switch } from "antd";
-
 import BaseTable from "../common/BaseTable";
 import TableActions from "../common/TableActions";
 import FoodImage from "../common/FoodImage";
@@ -9,7 +7,7 @@ const formatPrice = (v) => `${Number(v || 0).toLocaleString("vi-VN")}đ`;
 
 const FoodTable = ({
   data,
-  categories = [],
+  loading,
   onToggleStatus,
   onView,
   onEdit,
@@ -61,7 +59,7 @@ const FoodTable = ({
     },
   ];
 
-  return <BaseTable columns={columns} data={data} />;
+  return <BaseTable columns={columns} data={data} loading={loading} />;
 };
 
 export default FoodTable;

@@ -1,57 +1,157 @@
-import React, { useState, useCallback, useEffect } from "react";
-
-import { useNavigate } from "react-router-dom";
+import NotificationPopup from "../../components/customer/NotificationPopup";
+import {
+  useState,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from "react";
+import { useNavigate, useNavigationType } from "react-router-dom";
 import { toast } from "react-toastify";
-
 import { T } from "../../constants/customerTheme";
 import { EmptyState } from "../../components/customer/SharedUI";
 import MenuItemCard from "../../components/customer/MenuItemCard";
+import FoodImage from "../../components/common/FoodImage";
 import Banner from "../../components/customer/Banner";
 import UserHeader from "../../components/user/UserHeader";
-import Categories from "../../components/common/Categories";
+import CustomerMenuFilters from "../../components/common/CustomerMenuFilters";
+import CustomerLoadingModal from "../../components/common/CustomerLoadingModal";
 import Header from "../../layouts/customer/Header";
 import AppPagination from "../../components/common/AppPagination";
-
 import { getBanner, getCategories, getFoods } from "../../services/userService";
-
-import { useCustomerData } from "../../context/CustomerDataContext";
+import { useCustomerData } from "../../hooks/useCustomerData";
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import { useAuth } from "../../hooks/useAuth";
-
 import Footer from "../../layouts/Footer";
-import CustomerSearch from "../../components/common/CustomerSearch";
+
+let cachedHomeView = null;
+
+const getTimeGreeting = (hour) => {
+  if (hour < 5 || hour >= 18) return "Chào buổi tối";
+  if (hour < 11) return "Chào buổi sáng";
+  if (hour < 13) return "Chào buổi trưa";
+  return "Chào buổi chiều";
+};
 
 const Home = () => {
   const navigate = useNavigate();
+  const navigationType = useNavigationType();
+  const [restoredView] = useState(() =>
+    navigationType === "POP" ? cachedHomeView : null,
+  );
+  const skipInitialFoodsFetch = useRef(Boolean(restoredView));
+  const skipInitialSearchDebounce = useRef(Boolean(restoredView));
+  const restoredScrollY = useRef(restoredView?.scrollY ?? null);
+  const homeViewRef = useRef(null);
+  const flyingFoodId = useRef(0);
 
   const { isLoggedIn } = useAuth();
 
   const { favorites, cartMap, addToCart, updateCart, toggleFavorite } =
     useCustomerData();
 
-  const [banners, setBanners] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [activeCat, setActiveCat] = useState(0);
+  const [banners, setBanners] = useState(restoredView?.banners ?? []);
+  const [categories, setCategories] = useState(restoredView?.categories ?? []);
+  const [activeCat, setActiveCat] = useState(restoredView?.activeCat ?? 0);
 
-  const [foods, setFoods] = useState([]);
-  const [totalFoods, setTotalFoods] = useState(0);
+  const [foods, setFoods] = useState(restoredView?.foods ?? []);
+  const [totalFoods, setTotalFoods] = useState(restoredView?.totalFoods ?? 0);
   const [loadingFoods, setLoadingFoods] = useState(false);
+  const [hasLoadedFoods, setHasLoadedFoods] = useState(
+    restoredView?.hasLoadedFoods ?? false,
+  );
+  const [hasLoadedCategories, setHasLoadedCategories] = useState(
+    restoredView?.hasLoadedCategories ?? false,
+  );
+  const [hasLoadedBanners, setHasLoadedBanners] = useState(
+    restoredView?.hasLoadedBanners ?? false,
+  );
+  const [loadingCategoryId, setLoadingCategoryId] = useState(null);
+  const [flyingFoods, setFlyingFoods] = useState([]);
+  const [homeHeaderHidden, setHomeHeaderHidden] = useState(false);
+  const foodRequestId = useRef(0);
+  const categoryLoadRef = useRef(null);
+  const categoryLoadTimerRef = useRef(null);
+  const categoryLoadIdRef = useRef(0);
 
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [search, setSearch] = useState(restoredView?.search ?? "");
+  const [searchPlaceholder, setSearchPlaceholder] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState(
+    restoredView?.debouncedSearch ?? "",
+  );
 
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(restoredView?.page ?? 0);
 
   const pageSize = 10;
 
   const [greetingName, setGreetingName] = useState(
     () => localStorage.getItem("userFullName") || "Khách",
   );
+  const timeGreeting = getTimeGreeting(new Date().getHours());
   const requireLoginAction = useCallback(() => {
     confirmLoginWithModal(navigate);
   }, [navigate]);
 
   useEffect(() => {
+    let previousScrollY = window.scrollY;
+    const mobileViewport = window.matchMedia("(max-width: 768px)");
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollDelta = currentScrollY - previousScrollY;
+      const filters = document.querySelector(".customer-home-sticky-filters");
+
+      if (!mobileViewport.matches || currentScrollY < 80) {
+        setHomeHeaderHidden(false);
+      } else if (scrollDelta > 3 && filters) {
+        const filtersTop = filters.getBoundingClientRect().top;
+        const stickyTop = Number.parseFloat(
+          window.getComputedStyle(filters).top,
+        );
+        setHomeHeaderHidden(filtersTop <= stickyTop + 1);
+      } else if (scrollDelta < -3) {
+        setHomeHeaderHidden(false);
+      }
+
+      previousScrollY = currentScrollY;
+    };
+
+    const handleViewportChange = () => {
+      if (!mobileViewport.matches) setHomeHeaderHidden(false);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    mobileViewport.addEventListener("change", handleViewportChange);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      mobileViewport.removeEventListener("change", handleViewportChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    const text = "Tìm món ăn...";
+    let index = 0;
+    let deleting = false;
+    let timeoutId;
+
+    const animatePlaceholder = () => {
+      index += deleting ? -1 : 1;
+      setSearchPlaceholder(text.slice(0, index));
+
+      if (index === text.length) deleting = true;
+      if (index === 0) deleting = false;
+
+      const delay =
+        index === text.length ? 900 : index === 0 ? 400 : deleting ? 65 : 105;
+      timeoutId = window.setTimeout(animatePlaceholder, delay);
+    };
+
+    timeoutId = window.setTimeout(animatePlaceholder, 400);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  useEffect(() => {
+    if (restoredView) return;
     const fetchBanners = async () => {
       try {
         const res = await getBanner();
@@ -66,13 +166,16 @@ const Home = () => {
         setBanners(mapped);
       } catch (err) {
         console.error("Lỗi load banner:", err);
+      } finally {
+        setHasLoadedBanners(true);
       }
     };
 
     fetchBanners();
-  }, []);
+  }, [restoredView]);
 
   useEffect(() => {
+    if (restoredView) return;
     const fetchCategories = async () => {
       try {
         const res = await getCategories();
@@ -88,13 +191,20 @@ const Home = () => {
         ]);
       } catch (err) {
         console.error("Lỗi load categories:", err);
+      } finally {
+        setHasLoadedCategories(true);
       }
     };
 
     fetchCategories();
-  }, []);
+  }, [restoredView]);
 
   useEffect(() => {
+    if (skipInitialSearchDebounce.current) {
+      skipInitialSearchDebounce.current = false;
+      return;
+    }
+
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
       setPage(0);
@@ -104,6 +214,14 @@ const Home = () => {
   }, [search]);
 
   useEffect(() => {
+    if (skipInitialFoodsFetch.current) {
+      skipInitialFoodsFetch.current = false;
+      return;
+    }
+
+    const requestId = ++foodRequestId.current;
+    const categoryLoad = categoryLoadRef.current;
+    window.clearTimeout(categoryLoadTimerRef.current);
     const fetchFoods = async () => {
       setLoadingFoods(true);
 
@@ -134,38 +252,129 @@ const Home = () => {
           name: f.name,
           price: f.price,
           image: f.image || null,
+          status: f.status,
           category_id: f.categoryId,
           description: f.description ?? "",
           rating: f.rating,
           soldCount: f.soldCount,
         }));
 
-        setFoods(mapped);
-        setTotalFoods(total);
+        if (requestId === foodRequestId.current) {
+          setFoods(mapped);
+          setTotalFoods(total);
+        }
       } catch (err) {
         console.error("Lỗi load foods:", err);
 
-        setFoods([]);
-        setTotalFoods(0);
+        if (requestId === foodRequestId.current) {
+          setFoods([]);
+          setTotalFoods(0);
+        }
       } finally {
-        setLoadingFoods(false);
+        if (requestId === foodRequestId.current) {
+          setLoadingFoods(false);
+          setHasLoadedFoods(true);
+          if (categoryLoad) {
+            const remaining = Math.max(
+              0,
+              1000 - (Date.now() - categoryLoad.startedAt),
+            );
+            categoryLoadTimerRef.current = window.setTimeout(() => {
+              if (
+                requestId === foodRequestId.current &&
+                categoryLoadRef.current?.id === categoryLoad.id
+              ) {
+                categoryLoadRef.current = null;
+                setLoadingCategoryId(null);
+              }
+            }, remaining);
+          }
+        }
       }
     };
 
     fetchFoods();
   }, [page, activeCat, debouncedSearch]);
 
+  useEffect(
+    () => () => {
+      foodRequestId.current += 1;
+      window.clearTimeout(categoryLoadTimerRef.current);
+    },
+    [],
+  );
+
+  homeViewRef.current = {
+    banners,
+    categories,
+    activeCat,
+    foods,
+    totalFoods,
+    hasLoadedFoods,
+    hasLoadedCategories,
+    hasLoadedBanners,
+    search,
+    debouncedSearch,
+    page,
+  };
+
+  useEffect(() => {
+    cachedHomeView = null;
+    return () => {
+      const current = homeViewRef.current;
+      cachedHomeView =
+        current.hasLoadedFoods &&
+        current.hasLoadedCategories &&
+        current.hasLoadedBanners
+          ? {
+              ...current,
+              scrollY: window.scrollY,
+            }
+          : null;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (restoredScrollY.current !== null) {
+      window.scrollTo(0, restoredScrollY.current);
+    }
+  }, []);
+
   const handleAddToCart = useCallback(
-    async (item) => {
+    async (item, event) => {
       if (!isLoggedIn) {
         requireLoginAction();
         return;
       }
 
+      const source = event?.currentTarget?.getBoundingClientRect();
       const success = await addToCart(item, 1);
 
       if (success) {
         toast.success("Thêm vào giỏ hàng thành công");
+        const cartButton = document.querySelector(
+          ".header--customer .header-cart-btn",
+        );
+        const target = cartButton?.getBoundingClientRect();
+
+        if (source && target?.width && target?.height) {
+          const startX = source.left + source.width / 2 - 22;
+          const startY = source.top + source.height / 2 - 22;
+          const id = ++flyingFoodId.current;
+
+          setFlyingFoods((current) => [
+            ...current,
+            {
+              id,
+              image: item.image,
+              name: item.name,
+              startX,
+              startY,
+              deltaX: target.left + target.width / 2 - (startX + 22),
+              deltaY: target.top + target.height / 2 - (startY + 22),
+            },
+          ]);
+        }
       } else {
         toast.error("Thêm vào giỏ hàng thất bại");
       }
@@ -238,30 +447,69 @@ const Home = () => {
   };
 
   return (
-    <div className="customer-home-page" style={{ background: T.bg }}>
+    <div
+      className={`customer-home-page ${homeHeaderHidden ? "customer-home-page--header-hidden" : ""}`}
+      style={{ background: T.bg }}
+    >
+      <NotificationPopup isLoggedIn={isLoggedIn} />
       <Banner data={banners} onViewMenu={scrollToMenu} header={<Header />} />
 
       <div id="customer-menu-header" className="customer-home-header-wrap">
         <UserHeader
           title="Thực đơn"
-          description={`Xin chào ${greetingName} 👋`}
+          description={`${timeGreeting}, ${greetingName} 👋`}
         />
+      </div>
 
-        <Categories
+      <div className="customer-home-sticky-filters">
+        <CustomerMenuFilters
+          keyword={search}
+          onKeywordChange={setSearch}
+          placeholder={searchPlaceholder}
           categories={categories}
           activeCategoryId={activeCat}
-          onChange={(id) => {
+          resultsTargetId="customer-menu-section"
+          onCategoryChange={(id) => {
+            if (id === activeCat) return;
+            categoryLoadRef.current = {
+              id: ++categoryLoadIdRef.current,
+              startedAt: Date.now(),
+            };
+            setLoadingCategoryId(id);
             setActiveCat(id);
             setPage(0);
           }}
         />
-
-        <CustomerSearch
-          keyword={search}
-          onKeywordChange={setSearch}
-          placeholder="Tìm món ăn..."
-        />
       </div>
+
+      <CustomerLoadingModal open={loadingCategoryId !== null} />
+
+      {flyingFoods.map((food) => (
+        <div
+          key={food.id}
+          className="cart-flying-food"
+          style={{
+            left: food.startX,
+            top: food.startY,
+            "--fly-x": `${food.deltaX}px`,
+            "--fly-y": `${food.deltaY}px`,
+          }}
+          aria-hidden="true"
+          onAnimationEnd={() =>
+            setFlyingFoods((current) =>
+              current.filter(({ id }) => id !== food.id),
+            )
+          }
+        >
+          <FoodImage
+            src={food.image}
+            alt={food.name}
+            size={44}
+            radius={22}
+            textSize={22}
+          />
+        </div>
+      ))}
 
       <div id="customer-menu-section" className="customer-home-content-wrap">
         {loadingFoods ? (
@@ -292,14 +540,18 @@ const Home = () => {
             page={page}
             size={pageSize}
             total={totalFoods}
-            onChange={(newPage) => setPage(newPage)}
+            onChange={(newPage) => {
+              if (newPage === page) return;
+              setPage(newPage);
+              document
+                .getElementById("customer-menu-section")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
           />
         )}
       </div>
 
       <Footer />
-
-
     </div>
   );
 };

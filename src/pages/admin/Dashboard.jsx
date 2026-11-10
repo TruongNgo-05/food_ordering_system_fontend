@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import UserHeader from "../../components/user/UserHeader";
 import StatsCards from "../../components/common/StatsCards";
 import adminDashboardService from "../../services/admin/adminDashboardService";
 import CurrentDateTime from "../../components/common/CurrentDateTime";
+import CustomerLoadingModal from "../../components/common/CustomerLoadingModal";
 
 const formatRevenue = (value) => {
   return `${Number(value || 0).toLocaleString("vi-VN")}đ`;
@@ -87,6 +88,11 @@ const Dashboard = () => {
 
   return (
     <>
+      <CustomerLoadingModal
+        open={loading}
+        title="Đang tải dashboard"
+        description="Đang cập nhật dữ liệu quản trị..."
+      />
       <UserHeader
         title="Dashboard quản lý nhà hàng"
         description="Tổng quan vận hành theo thời gian thực: doanh thu, đơn hàng và hiệu suất phục vụ."
@@ -121,8 +127,20 @@ const Dashboard = () => {
 
                 return (
                   <div key={item.date} className="admin-revenue-col">
-                    <span className="admin-revenue-value">
-                      {formatRevenue(revenue)}
+                    <span
+                      className="admin-revenue-value"
+                      title={formatRevenue(revenue)}
+                    >
+                      <span className="revenue-full">
+                        {formatRevenue(revenue)}
+                      </span>
+                      <span className="revenue-compact">
+                        {new Intl.NumberFormat("vi-VN", {
+                          notation: "compact",
+                          maximumFractionDigits: 1,
+                        }).format(revenue)}
+                        đ
+                      </span>
                     </span>
 
                     <div className="admin-revenue-track">

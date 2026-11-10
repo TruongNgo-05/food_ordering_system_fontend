@@ -507,13 +507,23 @@ select {
 
 @media (max-width: 576px) {
   .current-date-time {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
+    align-items: center;
+    flex-direction: row;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .current-date-time-label {
+    flex: 0 0 auto;
+    font-size: 12px;
   }
 
   .current-date-time-content {
-    flex-wrap: wrap;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 5px;
+    font-size: 12px;
   }
 }
 

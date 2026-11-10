@@ -1,4 +1,3 @@
-import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   AppstoreOutlined,
@@ -12,8 +11,8 @@ import {
   TableOutlined,
   TagOutlined,
   TeamOutlined,
-  UnorderedListOutlined,
   CoffeeOutlined,
+  BellOutlined,
 } from "@ant-design/icons";
 import BrandLogo from "../../components/common/BrandLogo";
 
@@ -89,6 +88,18 @@ const adminMenuItems = [
     title: "Đơn hàng hoàn tiền",
     path: "/admin/refund",
     icon: RollbackOutlined,
+  },
+  {
+    id: 13,
+    title: "Quản lý phần in",
+    path: "/admin/print-settings",
+    icon: FileTextOutlined,
+  },
+  {
+    id: 14,
+    title: "Quản lý thông báo",
+    path: "/admin/notifications",
+    icon: BellOutlined,
   },
 ];
 

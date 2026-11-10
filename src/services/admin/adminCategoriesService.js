@@ -1,4 +1,5 @@
 import api from "../apiClient";
+
 const adminCategoriesService = {
   createCategories: (data) => api.post("/admin/categories", data),
 

@@ -1,7 +1,6 @@
-import React from "react";
 import BrandLogo from "../components/common/BrandLogo";
 
-const Footer = ({renderText = (_key, value) => value}) => {
+const Footer = ({ renderText = (_key, value) => value }) => {
   return (
     <footer className="app-footer">
       <div className="app-footer-container">
@@ -11,7 +10,10 @@ const Footer = ({renderText = (_key, value) => value}) => {
             <BrandLogo fixed as="a" href="/" className="footer-logo" />
 
             <p className="app-footer-desc">
-              {renderText("footer.description", "Tận hưởng vẻ đẹp toàn cảnh Hà Nội từ tầng cao cùng những món ăn mang đậm bản sắc Việt Nam, được chế biến tinh tế trong không gian sang trọng và hiện đại.")}
+              {renderText(
+                "footer.description",
+                "Tận hưởng vẻ đẹp toàn cảnh Hà Nội từ tầng cao cùng những món ăn mang đậm bản sắc Việt Nam, được chế biến tinh tế trong không gian sang trọng và hiện đại.",
+              )}
             </p>
           </div>
 
@@ -34,7 +36,9 @@ const Footer = ({renderText = (_key, value) => value}) => {
           <div className="app-footer-column">
             <h5>{renderText("footer.contact", "Liên hệ")}</h5>
 
-            <a href="tel:+84389582843">{renderText("footer.phone", "(+84) 389 582 843")}</a>
+            <a href="tel:+84389582843">
+              {renderText("footer.phone", "(+84) 389 582 843")}
+            </a>
 
             <a
               href="https://zalo.me/0389582843"
@@ -55,9 +59,12 @@ const Footer = ({renderText = (_key, value) => value}) => {
         </div>
 
         <div className="app-footer-bottom">
-          <span>{renderText("footer.copyright", "© 2026 JLER Sky Restaurant. All Rights Reserved.")}</span>
+          <span>
+            © {new Date().getFullYear()} JLER Sky Restaurant. All Rights
+            Reserved.
+          </span>
 
-          <span>{renderText("footer.credit", "Designed by NQT Premium • Kinh Công")}</span>
+          <span>Designed by NQT Premium • Kinh Công</span>
         </div>
       </div>
     </footer>

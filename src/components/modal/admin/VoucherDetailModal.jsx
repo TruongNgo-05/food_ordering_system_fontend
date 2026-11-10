@@ -17,11 +17,17 @@ const VoucherDetailDrawer = ({ open, onClose, data }) => {
           value: <Tag color="blue">{data.voucherCode}</Tag>,
         },
         { label: "Mô tả", value: data.description || "—" },
-        { label: "Giảm giá", value: formatMoney(data.discount) },
+        {
+          label: "Giảm giá",
+          value:
+            data.discountType === "PERCENT"
+              ? `${data.discount}%`
+              : formatMoney(data.discount),
+        },
         { label: "Đơn tối thiểu", value: formatMoney(data.minOrderValue) },
         {
           label: "Giới hạn lượt dùng",
-          value: data.usageLimit ?? "Không giới hạn",
+          value: !data.usageLimit ? "Không giới hạn" : data.usageLimit,
         },
         { label: "Đã sử dụng", value: data.usedCount ?? 0 },
         {

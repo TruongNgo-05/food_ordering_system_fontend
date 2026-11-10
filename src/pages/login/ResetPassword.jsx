@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
-
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import {
@@ -13,6 +12,7 @@ import {
   CloseCircleFilled,
 } from "@ant-design/icons";
 import { Form, Input, Button, Modal } from "antd";
+
 const ResetPassword = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
@@ -145,13 +145,25 @@ const ResetPassword = () => {
           setOtpStatus("valid");
           clearInterval(timerRef.current);
         }
-      } catch (error) {
+      } catch {
         if (checkTokenRef.current === myToken) {
           setOtpStatus("invalid");
         }
       }
     })();
   }, [otp]);
+
+  useEffect(() => {
+    if (otpStatus !== "invalid") return;
+
+    const timer = window.setTimeout(() => {
+      setOtpValues(["", "", "", "", "", ""]);
+      setOtpStatus("idle");
+      otpInputRefs.current[0]?.focus();
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [otpStatus]);
 
   const onFinish = async (values) => {
     if (otp.length !== 6 || otpStatus !== "valid") {

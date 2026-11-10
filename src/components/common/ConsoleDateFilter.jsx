@@ -1,6 +1,6 @@
-import React from "react";
 import { DatePicker, Input } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
+
 export default function ConsoleDateFilter({
   search,
   onSearch,
@@ -10,9 +10,12 @@ export default function ConsoleDateFilter({
   onMinDate,
   onMaxDate,
   children,
+  className = "",
 }) {
   return (
-    <div className={`console-date-filter ${children ? "has-status" : ""}`}>
+    <div
+      className={`console-date-filter ${children ? "has-status" : ""} ${className}`.trim()}
+    >
       <div className="console-date-row">
         <Input
           aria-label={placeholder}

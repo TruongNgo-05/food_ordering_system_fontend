@@ -1,21 +1,16 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-
 import { T, fmt } from "../../constants/customerTheme";
 import { EmptyState } from "../../components/customer/SharedUI";
 import UserHeader from "../../components/user/UserHeader";
-
 import MenuItemCard from "../../components/customer/MenuItemCard";
 import FoodImage from "../../components/common/FoodImage";
 import FoodReviews from "../../components/customer/FoodReviews";
-
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import { useAuth } from "../../hooks/useAuth";
-
 import { getFoodByIdDetail, getFoods } from "../../services/userService";
-
-import { useCustomerData } from "../../context/CustomerDataContext";
+import { useCustomerData } from "../../hooks/useCustomerData";
 
 const FoodDetail = () => {
   const navigate = useNavigate();
@@ -33,16 +28,12 @@ const FoodDetail = () => {
 
   const itemId = Number(id);
 
-  // ============================================================
   // FOOD DETAIL
-  // ============================================================
 
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // ============================================================
   // LOAD FOOD DETAIL
-  // ============================================================
 
   useEffect(() => {
     const fetchFoodDetail = async () => {
@@ -66,9 +57,7 @@ const FoodDetail = () => {
     }
   }, [id]);
 
-  // ============================================================
   // RESET ACTIVE IMAGE WHEN FOOD CHANGES
-  // ============================================================
 
   const [activeImage, setActiveImage] = useState("");
 
@@ -76,9 +65,7 @@ const FoodDetail = () => {
     setActiveImage("");
   }, [item?.id]);
 
-  // ============================================================
   // GALLERY
-  // ============================================================
 
   const galleryImages = useMemo(() => {
     if (!item) {
@@ -94,29 +81,21 @@ const FoodDetail = () => {
 
   const displayImage = activeImage || item?.image;
 
-  // ============================================================
   // CART
-  // ============================================================
 
   const inCart = item ? cartMap[item.id] || 0 : 0;
 
-  // ============================================================
   // QUANTITY
-  // ============================================================
 
   const [qty, setQty] = useState(1);
 
-  // ============================================================
   // LOGIN GUARD
-  // ============================================================
 
   const requireLoginAction = () => {
     confirmLoginWithModal(navigate);
   };
 
-  // ============================================================
   // ADD TO CART
-  // ============================================================
 
   const handleAddToCart = async (food = item, quantity = qty) => {
     if (!isLoggedIn) {
@@ -163,9 +142,7 @@ const FoodDetail = () => {
     }
   };
 
-  // ============================================================
   // ADD RELATED FOOD
-  // ============================================================
 
   const handleAddRelated = async (food) => {
     if (!isLoggedIn) {
@@ -182,9 +159,7 @@ const FoodDetail = () => {
     }
   };
 
-  // ============================================================
   // DECREASE CART
-  // ============================================================
 
   const decCart = async (foodId) => {
     if (!isLoggedIn) {
@@ -211,9 +186,7 @@ const FoodDetail = () => {
     }
   };
 
-  // ============================================================
   // FAVORITE
-  // ============================================================
 
   const isFav = item ? favorites.includes(item.id) : false;
 
@@ -246,18 +219,20 @@ const FoodDetail = () => {
     }
   };
 
-  // ============================================================
   // REVIEW STATS (nhận từ FoodReviews để hiển thị ở stats-row)
-  // ============================================================
 
   const [reviewStats, setReviewStats] = useState({
     avgReview: 0,
     count: 0,
   });
+  const handleReviewStatsChange = useCallback(
+    (stats) => {
+      setReviewStats({ ...stats, foodId: item?.id });
+    },
+    [item?.id],
+  );
 
-  // ============================================================
   // RELATED FOODS
-  // ============================================================
 
   const [related, setRelated] = useState([]);
 
@@ -310,9 +285,7 @@ const FoodDetail = () => {
     fetchRelated();
   }, [item]);
 
-  // ============================================================
   // LOADING
-  // ============================================================
 
   if (loading) {
     return (
@@ -337,9 +310,7 @@ const FoodDetail = () => {
     );
   }
 
-  // ============================================================
   // NOT FOUND
-  // ============================================================
 
   if (!item) {
     return (
@@ -362,9 +333,7 @@ const FoodDetail = () => {
     );
   }
 
-  // ============================================================
   // RENDER
-  // ============================================================
 
   return (
     <div
@@ -493,7 +462,9 @@ const FoodDetail = () => {
                     color: T.text,
                   }}
                 >
-                  {reviewStats.avgReview}
+                  {reviewStats.foodId === item.id
+                    ? reviewStats.avgReview
+                    : Number(item.rating || 0).toFixed(1)}
                 </strong>
               </span>
 
@@ -524,7 +495,9 @@ const FoodDetail = () => {
                     color: T.text,
                   }}
                 >
-                  {reviewStats.count}
+                  {reviewStats.foodId === item.id
+                    ? reviewStats.count
+                    : item.reviewCount || 0}
                 </strong>{" "}
                 đánh giá
               </span>
@@ -547,46 +520,47 @@ const FoodDetail = () => {
                 QUANTITY
             ================================================== */}
 
-            <div
-              className="fd-qty-box"
-              style={{
-                background: T.bg,
-              }}
-            >
-              <span
-                className="fd-qty-label"
+            {item.status !== false && (
+              <div
+                className="fd-qty-box"
                 style={{
-                  color: T.text,
+                  background: T.bg,
                 }}
               >
-                Số lượng
-              </span>
-
-              <div className="fd-qty-controls">
-                <button
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="fd-qty-dec"
+                <span
+                  className="fd-qty-label"
                   style={{
-                    borderColor: T.border,
+                    color: T.text,
                   }}
                 >
-                  −
-                </button>
+                  Số lượng
+                </span>
 
-                <span className="fd-qty-value">{qty}</span>
+                <div className="fd-qty-controls">
+                  <button
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    className="fd-qty-dec"
+                    style={{
+                      borderColor: T.border,
+                    }}
+                  >
+                    −
+                  </button>
 
-                <button
-                  onClick={() => setQty((q) => q + 1)}
-                  className="fd-qty-inc"
-                  style={{
-                    background: T.primary,
-                  }}
-                >
-                  +
-                </button>
+                  <span className="fd-qty-value">{qty}</span>
+
+                  <button
+                    onClick={() => setQty((q) => q + 1)}
+                    className="fd-qty-inc"
+                    style={{
+                      background: T.primary,
+                    }}
+                  >
+                    +
+                  </button>
+                </div>
               </div>
-            </div>
-
+            )}
             {/* ==================================================
                 PRICE
             ================================================== */}
@@ -614,12 +588,13 @@ const FoodDetail = () => {
 
               <button
                 onClick={() => handleAddToCart(item, qty)}
+                disabled={item.status === false}
                 className="fd-add-btn"
                 style={{
                   background: T.primary,
                 }}
               >
-                🛒 Thêm vào giỏ hàng
+                {item.status === false ? "Tạm hết" : "🛒 Thêm vào giỏ hàng"}
               </button>
             </div>
 
@@ -654,11 +629,12 @@ const FoodDetail = () => {
         ====================================================== */}
 
         <FoodReviews
+          key={item.id}
           itemId={itemId}
           fallbackRating={item?.rating}
           isLoggedIn={isLoggedIn}
           requireLoginAction={requireLoginAction}
-          onStatsChange={setReviewStats}
+          onStatsChange={handleReviewStatsChange}
         />
 
         {/* ======================================================
@@ -678,6 +654,7 @@ const FoodDetail = () => {
                     name: food.name,
                     price: food.price,
                     image: food.image || null,
+                    status: food.status,
                     category_id: food.categoryId ?? food.category_id,
                     desc: food.description || food.desc || "",
                     rating: food.rating,

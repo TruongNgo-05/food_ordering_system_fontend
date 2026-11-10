@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-
+import { useEffect, useMemo, useRef, useState } from "react";
 import { mediaUrl } from "../../utils/mediaUrl";
-export const DEFAULT_BANNERS = [
+
+const DEFAULT_BANNERS = [
   {
     id: "welcome",
     title: "JLER Sky Restaurant",

@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Radio, Select, Spin } from "antd";
 
 const cache = new Map();
-export async function loadAddressOptions(path) {
+async function loadAddressOptions(path) {
   const url = `https://provinces.open-api.vn/api/${path}`;
   if (!cache.has(url))
     cache.set(
@@ -35,9 +35,9 @@ export default function VietnamAddressFields({
   onChange,
   disabled = false,
 }) {
-  const original = useRef(value);
+  const [original] = useState(value);
   const legacy = /(quận|huyện|thị xã)\s/iu.test(value);
-  const parts = useRef(
+  const [parts] = useState(() =>
     value
       .split(",")
       .map((part) => part.trim())
@@ -52,9 +52,7 @@ export default function VietnamAddressFields({
     [ward, setWard] = useState(null);
   const [detail, setDetail] = useState(
     value
-      ? parts.current
-          .slice(0, Math.max(1, parts.current.length - (legacy ? 3 : 2)))
-          .join(", ")
+      ? parts.slice(0, Math.max(1, parts.length - (legacy ? 3 : 2))).join(", ")
       : "",
   );
   const [loading, setLoading] = useState(false),
@@ -63,89 +61,99 @@ export default function VietnamAddressFields({
   const touched = useRef(false);
   useEffect(() => {
     let live = true;
-    setLoading(true);
-    setError("");
-    loadAddressOptions(`${version}/p/`)
-      .then((list) => {
-        if (!live) return;
-        setProvinces(list);
-        if (!touched.current) {
-          const found = matches(list, parts.current.at(-1));
-          if (found) setProvince(found.code);
-        }
-      })
-      .catch(() => {
-        if (live)
-          setError(
-            "Không tải được tỉnh/thành phố. Kiểm tra kết nối rồi thử lại.",
-          );
-      })
-      .finally(() => {
-        if (live) setLoading(false);
-      });
+    const load = async () => {
+      setLoading(true);
+      setError("");
+      await loadAddressOptions(`${version}/p/`)
+        .then((list) => {
+          if (!live) return;
+          setProvinces(list);
+          if (!touched.current) {
+            const found = matches(list, parts.at(-1));
+            if (found) setProvince(found.code);
+          }
+        })
+        .catch(() => {
+          if (live)
+            setError(
+              "Không tải được tỉnh/thành phố. Kiểm tra kết nối rồi thử lại.",
+            );
+        })
+        .finally(() => {
+          if (live) setLoading(false);
+        });
+    };
+    void load();
     return () => {
       live = false;
     };
-  }, [version, retry]);
+  }, [version, retry, parts]);
   useEffect(() => {
     if (!province) return;
     let live = true;
-    setLoading(true);
-    setError("");
-    loadAddressOptions(`${version}/p/${province}?depth=2`)
-      .then((data) => {
-        if (!live) return;
-        if (version === "v1") {
-          const list = data.districts || [];
-          setDistricts(list);
-          if (!touched.current) {
-            const found = matches(list, parts.current.at(-2));
-            if (found) setDistrict(found.code);
+    const load = async () => {
+      setLoading(true);
+      setError("");
+      await loadAddressOptions(`${version}/p/${province}?depth=2`)
+        .then((data) => {
+          if (!live) return;
+          if (version === "v1") {
+            const list = data.districts || [];
+            setDistricts(list);
+            if (!touched.current) {
+              const found = matches(list, parts.at(-2));
+              if (found) setDistrict(found.code);
+            }
+          } else {
+            const list = data.wards || [];
+            setWards(list);
+            if (!touched.current) {
+              const found = matches(list, parts.at(-2));
+              if (found) setWard(found.code);
+            }
           }
-        } else {
-          const list = data.wards || [];
-          setWards(list);
-          if (!touched.current) {
-            const found = matches(list, parts.current.at(-2));
-            if (found) setWard(found.code);
-          }
-        }
-      })
-      .catch(() => {
-        if (live) setError("Không tải được khu vực. Bấm thử lại để tải lại.");
-      })
-      .finally(() => {
-        if (live) setLoading(false);
-      });
+        })
+        .catch(() => {
+          if (live) setError("Không tải được khu vực. Bấm thử lại để tải lại.");
+        })
+        .finally(() => {
+          if (live) setLoading(false);
+        });
+    };
+    void load();
     return () => {
       live = false;
     };
-  }, [province, version, retry]);
+  }, [province, version, retry, parts]);
   useEffect(() => {
     if (version !== "v1" || !district) return;
     let live = true;
-    setLoading(true);
-    setError("");
-    loadAddressOptions(`v1/d/${district}?depth=2`)
-      .then((data) => {
-        if (!live) return;
-        const list = data.wards || [];
-        setWards(list);
-        if (!touched.current) {
-          const found = matches(list, parts.current.at(-3));
-          if (found) setWard(found.code);
-        }
-      })
-      .catch(() => {
-        if (live) setError("Không tải được phường/xã. Bấm thử lại để tải lại.");
-      })
-      .finally(() => {
-        if (live) setLoading(false);
-      });
+    const load = async () => {
+      setLoading(true);
+      setError("");
+      await loadAddressOptions(`v1/d/${district}?depth=2`)
+        .then((data) => {
+          if (!live) return;
+          const list = data.wards || [];
+          setWards(list);
+          if (!touched.current) {
+            const found = matches(list, parts.at(-3));
+            if (found) setWard(found.code);
+          }
+        })
+        .catch(() => {
+          if (live)
+            setError("Không tải được phường/xã. Bấm thử lại để tải lại.");
+        })
+        .finally(() => {
+          if (live) setLoading(false);
+        });
+    };
+    void load();
     return () => {
       live = false;
     };
-  }, [district, version, retry]);
+  }, [district, version, retry, parts]);
   useEffect(() => {
     if (!touched.current) return;
     const p = provinces.find((item) => item.code === province),
@@ -192,8 +200,8 @@ export default function VietnamAddressFields({
           { value: "v1", label: "Địa chỉ cũ (có quận/huyện)" },
         ]}
       />
-      {original.current && (
-        <p className="address-original">Địa chỉ đã lưu: {original.current}</p>
+      {original && (
+        <p className="address-original">Địa chỉ đã lưu: {original}</p>
       )}
       {error && (
         <div className="address-error" role="alert">

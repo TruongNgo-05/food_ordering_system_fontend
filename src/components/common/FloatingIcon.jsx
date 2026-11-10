@@ -1,9 +1,5 @@
-import React from "react";
-import {
-  MessageOutlined,
-  CloseOutlined,
-  ArrowLeftOutlined,
-} from "@ant-design/icons";
+import { MessageOutlined } from "@ant-design/icons";
+
 /**
 
  * @param {string} type 

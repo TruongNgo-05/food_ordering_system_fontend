@@ -1,7 +1,6 @@
+import { useCallback, useEffect, useState } from "react";
 import OrderRefund from "../../components/customer/OrderRefund";
-import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   BankOutlined,
   ClockCircleOutlined,
@@ -11,76 +10,70 @@ import {
   ReloadOutlined,
   TagsOutlined,
 } from "@ant-design/icons";
-
 import UserHeader from "../../components/user/UserHeader";
 import FoodImage from "../../components/common/FoodImage";
 import OrderProgress from "../../components/customer/OrderProgress";
 import { StatusBadge } from "../../components/customer/SharedUI";
-
 import { T, fmt } from "../../constants/customerTheme";
-
 import orderService from "../../services/customer/orderService";
-import { useCustomerData } from "../../context/CustomerDataContext";
+import { useCustomerData } from "../../hooks/useCustomerData";
+
+const mapStatus = (status) => {
+  switch (status) {
+    case "PENDING":
+      return "pending";
+
+    // Backend mới:
+    // PENDING -> CONFIRMED
+    //
+    // Frontend giữ key "processing"
+    // để tái sử dụng StatusBadge hiện tại.
+    case "CONFIRMED":
+      return "processing";
+
+    case "PREPARING":
+      return "preparing";
+
+    case "DELIVERING":
+      return "delivering";
+
+    case "DELIVERY_FAILED":
+      return "delivery_failed";
+
+    case "COMPLETED":
+      return "completed";
+
+    case "CANCELED":
+    case "CANCELLED":
+      return "cancelled";
+
+    default:
+      return "pending";
+  }
+};
+const formatDate = (date) => {
+  if (!date) return "";
+
+  return new Date(date).toLocaleString("vi-VN");
+};
 
 const OrderDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { loadCart } = useCustomerData();
 
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState(null);
 
-  // ======================================================
   // BACKEND STATUS -> FRONTEND STATUS
-  // ======================================================
-  const mapStatus = (status) => {
-    switch (status) {
-      case "PENDING":
-        return "pending";
 
-      // Backend mới:
-      // PENDING -> CONFIRMED
-      //
-      // Frontend giữ key "processing"
-      // để tái sử dụng StatusBadge hiện tại.
-      case "CONFIRMED":
-        return "processing";
-
-      case "PREPARING":
-        return "preparing";
-
-      case "DELIVERING":
-        return "delivering";
-
-      case "DELIVERY_FAILED":
-        return "delivery_failed";
-
-      case "COMPLETED":
-        return "completed";
-
-      case "CANCELED":
-      case "CANCELLED":
-        return "cancelled";
-
-      default:
-        return "pending";
-    }
-  };
-
-  // ======================================================
   // FORMAT DATE
-  // ======================================================
-  const formatDate = (date) => {
-    if (!date) return "";
 
-    return new Date(date).toLocaleString("vi-VN");
-  };
-
-  // ======================================================
   // LOAD DETAIL
-  // ======================================================
-  const fetchDetail = async () => {
+
+  const fetchDetail = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -138,18 +131,16 @@ const OrderDetail = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  // ======================================================
-  // FETCH
-  // ======================================================
-  useEffect(() => {
-    fetchDetail();
   }, [id]);
 
-  // ======================================================
+  // FETCH
+
+  useEffect(() => {
+    fetchDetail();
+  }, [fetchDetail, id]);
+
   // REORDER
-  // ======================================================
+
   const handleReorder = async () => {
     try {
       await orderService.reorderOrder(detail.id);
@@ -164,9 +155,8 @@ const OrderDetail = () => {
     }
   };
 
-  // ======================================================
   // LOADING
-  // ======================================================
+
   if (loading) {
     return (
       <div
@@ -182,9 +172,8 @@ const OrderDetail = () => {
     );
   }
 
-  // ======================================================
   // NOT FOUND
-  // ======================================================
+
   if (!detail) {
     return (
       <div
@@ -215,7 +204,9 @@ const OrderDetail = () => {
 
         {/* BACK */}
         <button
-          onClick={() => navigate("/orders")}
+          onClick={() =>
+            location.state?.fromOrders ? navigate(-1) : navigate("/orders")
+          }
           className="ord-back-btn"
           style={{
             color: T.sub,
@@ -312,8 +303,11 @@ const OrderDetail = () => {
         {/* ==================================================
             CONTENT
         ================================================== */}
-        {detail.payment_method === "ONLINE" && detail.payment_status === "paid" &&
-          ["cancelled", "delivery_failed"].includes(detail.status) && <OrderRefund key={detail.id} orderId={detail.id} />}
+        {detail.payment_method === "ONLINE" &&
+          detail.payment_status === "paid" &&
+          ["cancelled", "delivery_failed"].includes(detail.status) && (
+            <OrderRefund key={detail.id} orderId={detail.id} />
+          )}
         <OrderProgress status={detail.status} />
         <div className="ord-detail-grid">
           {/* ==================================================

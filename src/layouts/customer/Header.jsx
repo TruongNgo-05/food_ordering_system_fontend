@@ -1,7 +1,5 @@
-import React, { useContext, useState, useEffect } from "react";
-
+import { useContext, useState, useEffect } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
-
 import {
   HeartOutlined,
   HomeOutlined,
@@ -10,15 +8,11 @@ import {
   UnorderedListOutlined,
   CustomerServiceOutlined,
 } from "@ant-design/icons";
-
 import { AuthContext } from "../../context/authContext";
-
-import { useCustomerData } from "../../context/CustomerDataContext";
-
+import { useCustomerData } from "../../hooks/useCustomerData";
 import CartModal from "../../components/user/CartModal";
 import BrandLogo from "../../components/common/BrandLogo";
 import UserProfileMenu from "../../components/common/UserProfileMenu";
-
 import { confirmLoginWithModal } from "../../utils/authGuards";
 
 const navItems = [
@@ -119,6 +113,7 @@ const Header = () => {
           header
           header--customer
           ${scrolled || !isHome ? "header--scrolled" : ""}
+          ${menuOpen ? "header--menu-open" : ""}
         `}
       >
         {/* Logo */}
@@ -127,6 +122,15 @@ const Header = () => {
           className="header-logo-text"
           onClick={() => navigate("/home")}
         />
+
+        {menuOpen && (
+          <button
+            type="button"
+            className="header-menu-backdrop"
+            aria-label="Đóng menu"
+            onClick={() => setMenuOpen(false)}
+          />
+        )}
 
         {/* Navigation */}
         <ul

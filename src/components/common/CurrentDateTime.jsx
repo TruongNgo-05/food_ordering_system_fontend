@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 const CurrentDateTime = ({ className = "" }) => {
   const [currentTime, setCurrentTime] = useState(new Date());

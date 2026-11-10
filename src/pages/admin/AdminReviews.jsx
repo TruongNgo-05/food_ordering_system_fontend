@@ -1,13 +1,5 @@
-import React, {
-  useEffect,
-  useMemo,
-  useState,
-  useCallback,
-  useRef,
-} from "react";
-
-import { Input, Select, message } from "antd";
-
+import { useEffect, useState, useCallback } from "react";
+import { Input, Select, Spin, message } from "antd";
 import adminReviewService from "../../services/admin/adminReviewService";
 import { getCategories } from "../../services/userService";
 import UserHeader from "../../components/user/UserHeader";
@@ -33,6 +25,7 @@ const renderStars = (n, size = 14) => {
 const FoodCardGrid = ({ foods, onSelect }) => {
   return (
     <div
+      className="admin-review-food-grid"
       style={{
         display: "grid",
         gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))",
@@ -119,8 +112,6 @@ const AdminReviews = () => {
   const [categories, setCategories] = useState([]);
   const [categoryFilter, setCategoryFilter] = useState(null);
 
-  const searchTimeout = useRef(null);
-
   const [search, setSearch] = useState("");
   const [reviews, setReviews] = useState([]);
 
@@ -154,37 +145,36 @@ const AdminReviews = () => {
     }
   };
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
+  const fetchFoods = useCallback(
+    async (keyword = "", categoryId = null, page = 0) => {
+      try {
+        setLoading(true);
 
-  const fetchFoods = async (keyword = "", categoryId = null, page = 0) => {
-    try {
-      setLoading(true);
+        const params = {
+          page,
+          size,
+        };
 
-      const params = {
-        page,
-        size,
-      };
+        if (keyword?.trim()) {
+          params.name = keyword;
+        }
 
-      if (keyword?.trim()) {
-        params.name = keyword;
+        if (categoryId) {
+          params.categoryId = categoryId;
+        }
+
+        const res = await adminReviewService.getAllFoodReview(params);
+
+        setFoods(res.data.data.content || []);
+        setTotal(res.data.data.totalElements || 0);
+      } catch (error) {
+        console.error("Load foods error:", error);
+      } finally {
+        setLoading(false);
       }
-
-      if (categoryId) {
-        params.categoryId = categoryId;
-      }
-
-      const res = await adminReviewService.getAllFoodReview(params);
-
-      setFoods(res.data.data.content || []);
-      setTotal(res.data.data.totalElements || 0);
-    } catch (error) {
-      console.error("Load foods error:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [size],
+  );
   const fetchCategories = useCallback(async () => {
     try {
       const res = await getCategories();
@@ -195,11 +185,17 @@ const AdminReviews = () => {
       message.error("Không thể tải danh mục");
     }
   }, []);
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
 
   useEffect(() => {
-    const timer=setTimeout(()=>fetchFoods(search,categoryFilter,page),300);
-    return()=>clearTimeout(timer);
-  }, [page,size,search,categoryFilter]);
+    const timer = setTimeout(
+      () => fetchFoods(search, categoryFilter, page),
+      300,
+    );
+    return () => clearTimeout(timer);
+  }, [page, size, search, categoryFilter, fetchFoods]);
 
   return (
     <div>
@@ -209,6 +205,7 @@ const AdminReviews = () => {
       />
 
       <StatsCards
+        loading={loading}
         items={[
           {
             title: "Tổng đánh giá",
@@ -255,7 +252,6 @@ const AdminReviews = () => {
               onChange={(v) => {
                 setCategoryFilter(v);
                 setPage(0);
-
               }}
               options={categories.map((c) => ({
                 value: c.id,
@@ -264,8 +260,9 @@ const AdminReviews = () => {
             />
           </div>
 
-          {loading && <p role="status">Đang tải đánh giá...</p>}
-          <FoodCardGrid foods={foods} onSelect={handleSelectFood} />
+          <Spin spinning={loading} tip="Đang tải đánh giá...">
+            <FoodCardGrid foods={foods} onSelect={handleSelectFood} />
+          </Spin>
 
           {/* PAGINATION */}
           <AppPagination

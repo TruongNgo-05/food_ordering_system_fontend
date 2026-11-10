@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Input, Segmented, message } from "antd";
 import {
   UploadOutlined,
@@ -14,6 +14,7 @@ export default function ImageSourceInput({
   folder = "banners",
   onBusyChange,
   disabled = false,
+  className = "",
 }) {
   const [mode, setMode] = useState("upload");
   const [busy, setBusy] = useState(false);
@@ -61,7 +62,7 @@ export default function ImageSourceInput({
     }
   };
   return (
-    <div className="image-source-input">
+    <div className={`image-source-input ${className}`.trim()}>
       <Segmented
         disabled={busy || disabled}
         value={mode}

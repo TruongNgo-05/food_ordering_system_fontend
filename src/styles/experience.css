@@ -771,17 +771,21 @@
   font-weight: 800;
 }
 .str-table-illustration {
-  width: 96px;
-  height: 67px;
+  width: 100%;
+  min-height: 48px;
   margin: 18px auto;
-  display: grid;
-  grid-template-columns: 12px 1fr 12px;
-  grid-template-rows: 1fr 1fr;
-  gap: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: inherit;
 }
 .str-table-illustration > div {
-  grid-area: 1 / 2 / 3 / 3;
+  box-sizing: border-box;
+  width: auto;
+  max-width: 100%;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 12px;
   border: 1.5px solid currentColor;
   border-radius: 12px;
   background: #ffffff90;
@@ -789,26 +793,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-wrap: anywhere;
+  text-align: center;
   font-size: 17px;
   font-weight: 800;
-}
-.str-table-illustration > span {
-  border: 1px solid currentColor;
-  border-radius: 5px;
-  background: #ffffff90;
-  opacity: 0.45;
-}
-.str-table-illustration > span:nth-child(1) {
-  grid-area: 1 / 1;
-}
-.str-table-illustration > span:nth-child(2) {
-  grid-area: 2 / 1;
-}
-.str-table-illustration > span:nth-child(4) {
-  grid-area: 1 / 3;
-}
-.str-table-illustration > span:nth-child(5) {
-  grid-area: 2 / 3;
 }
 .str-container .str-table-body {
   line-height: 1.7;
@@ -974,7 +962,7 @@
 }
 
 /* Shared menu search keeps its theme when rendered with Ant Design's prefix. */
-.layout--customer
+:is(.layout--customer, .layout--customer-page)
   .customer-search:not(.customer-search--dates)
   > .ant-input-affix-wrapper {
   width: 100%;
@@ -986,7 +974,9 @@
   border-radius: 10px;
   color: #cbb977;
 }
-.layout--customer .customer-search:not(.customer-search--dates) .ant-input {
+:is(.layout--customer, .layout--customer-page)
+  .customer-search:not(.customer-search--dates)
+  .ant-input {
   min-width: 0;
   width: 100%;
   height: auto;
@@ -995,7 +985,7 @@
   background: transparent;
   color: #e8e0d0;
 }
-.layout--customer
+:is(.layout--customer, .layout--customer-page)
   .customer-search:not(.customer-search--dates)
   .ant-input::placeholder {
   color: #a69c87;
@@ -1123,6 +1113,28 @@
   color: #b45309;
   font-size: 12px;
 }
+@media (min-width: 768px) {
+  .notification-image-source:has(.image-source-preview) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .notification-image-source > .ant-segmented {
+    grid-column: 1 / -1;
+  }
+  .notification-image-source:not(:has(.image-source-preview))
+    .image-upload-area {
+    grid-column: 1 / -1;
+  }
+  .notification-image-source:has(.image-source-preview) .image-upload-area,
+  .notification-image-source .image-source-preview {
+    min-width: 0;
+  }
+  .notification-image-source .image-source-preview img {
+    flex: 1;
+    min-height: 0;
+  }
+}
 .blog-settings-panel {
   padding: 22px;
   background: var(--surface, #fff);
@@ -1205,6 +1217,40 @@
   .console-date-filter.has-status {
     grid-template-columns: minmax(0, 1fr);
   }
+  .console-date-filter.admin-order-payment-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .admin-order-payment-filter .console-date-row {
+    display: contents;
+  }
+  .admin-order-payment-filter .console-date-row > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .admin-order-payment-filter .console-date-row > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .admin-order-payment-filter .console-date-row > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .admin-order-payment-filter .console-filter-status {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .admin-order-payment-filter .console-filter-status .ant-select {
+    min-width: 0;
+  }
+  .admin-order-payment-filter .ant-select-selector {
+    padding-inline: 6px !important;
+  }
+  .admin-order-payment-filter .ant-select-selection-item,
+  .admin-order-payment-filter .ant-select-selection-placeholder {
+    font-size: 10px;
+  }
   .console-date-filter {
     padding: 10px;
   }
@@ -1280,6 +1326,12 @@
   z-index: 5;
   width: 100%;
 }
+.customer-hero:has(.header--menu-open) {
+  overflow: visible;
+}
+.customer-hero-header:has(.header--menu-open) {
+  z-index: 1300;
+}
 .customer-hero-content {
   width: min(900px, 100%);
   min-width: 0;
@@ -1332,6 +1384,14 @@
   color: var(--text, #e8e0d0);
 }
 @media (max-width: 640px) {
+  .layout--dashboard .user-page-header h1 {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .layout--dashboard .user-page-header p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
   .user-page-header {
     align-items: flex-start !important;
   }
@@ -1348,6 +1408,62 @@
   }
   .user-page-header-actions {
     width: 100%;
+  }
+  .user-page-header:has(.user-header-add-btn) {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .user-page-header:has(.user-header-add-btn) > div:first-child {
+    width: auto;
+    flex: 1 1 auto;
+  }
+  .user-page-header:has(.user-header-add-btn) h1 {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .user-page-header:has(.user-header-add-btn) p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .user-page-header:has(.user-header-add-btn) .user-page-header-actions {
+    width: auto;
+    flex: 0 0 auto;
+  }
+  .user-page-header:has(.user-header-add-btn) .user-header-add-btn {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .user-page-header:has(.staff-print-button) {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .user-page-header:has(.staff-print-button) > div:first-child {
+    width: auto;
+    flex: 1 1 auto;
+  }
+  .user-page-header:has(.staff-print-button) h1 {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .user-page-header:has(.staff-print-button) p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .user-page-header:has(.staff-print-button) .user-page-header-actions {
+    width: auto;
+    flex: 0 0 auto;
+  }
+  .user-page-header:has(.staff-print-button) .staff-print-button {
+    height: 34px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .user-page-header:has(.admin-table-print-qr) .user-page-header-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-end;
   }
 }
 

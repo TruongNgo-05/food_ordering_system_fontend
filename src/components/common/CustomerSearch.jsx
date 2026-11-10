@@ -1,4 +1,3 @@
-import React from "react";
 import { DatePicker, Input } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
@@ -7,6 +6,7 @@ export default function CustomerSearch({
   keyword,
   onKeywordChange,
   placeholder = "Tìm kiếm...",
+  ariaLabel = placeholder,
   minDate,
   maxDate,
   onMinDateChange,
@@ -18,7 +18,7 @@ export default function CustomerSearch({
       className={`customer-search ${showDate ? "customer-search--dates" : ""}`}
     >
       <Input
-        aria-label={placeholder}
+        aria-label={ariaLabel}
         allowClear
         prefix={<SearchOutlined />}
         placeholder={placeholder}

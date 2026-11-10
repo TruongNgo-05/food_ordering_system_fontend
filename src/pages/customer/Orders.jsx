@@ -1,6 +1,12 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useNavigate, useNavigationType } from "react-router-dom";
 import {
   BankOutlined,
   BoxPlotOutlined,
@@ -8,7 +14,6 @@ import {
   DollarOutlined,
   UnorderedListOutlined,
 } from "@ant-design/icons";
-
 import { T, fmt, STATUS_CFG } from "../../constants/customerTheme";
 import { EmptyState, StatusBadge } from "../../components/customer/SharedUI";
 import UserHeader from "../../components/user/UserHeader";
@@ -17,11 +22,17 @@ import AppPagination from "../../components/common/AppPagination";
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import { useAuth } from "../../hooks/useAuth";
 import CustomerSearch from "../../components/common/CustomerSearch";
+import CustomerLoadingModal from "../../components/common/CustomerLoadingModal";
 import orderService from "../../services/customer/orderService";
 
-// ======================================================
+const formatDate = (date) => {
+  if (!date) return "";
+
+  return new Date(date).toLocaleString("vi-VN");
+};
+
 // BACKEND STATUS -> FRONTEND STATUS
-// ======================================================
+
 // Giữ "processing" để tái sử dụng STATUS_CFG / CSS hiện tại.
 // PROCESSING không còn tồn tại ở backend.
 const STATUS_MAP = {
@@ -43,9 +54,8 @@ const STATUS_MAP = {
   CANCELLED: "cancelled",
 };
 
-// ======================================================
 // FRONTEND FILTER -> BACKEND STATUS
-// ======================================================
+
 const BACKEND_STATUS = {
   pending: "PENDING",
   processing: "CONFIRMED",
@@ -56,55 +66,91 @@ const BACKEND_STATUS = {
   cancelled: "CANCELED",
 };
 
+let cachedOrdersView = null;
+
 const Orders = () => {
   const navigate = useNavigate();
+  const navigationType = useNavigationType();
   const { isLoggedIn } = useAuth();
 
-  const [orders, setOrders] = useState([]);
+  const [restoredView] = useState(() =>
+    navigationType === "POP" ? cachedOrdersView : null,
+  );
+  const [orders, setOrders] = useState(restoredView?.orders ?? []);
+  const [hasLoadedOrders, setHasLoadedOrders] = useState(
+    restoredView?.hasLoadedOrders ?? false,
+  );
   const [loading, setLoading] = useState(false);
+  const ordersRequestId = useRef(0);
+  const loadingStartedAt = useRef(0);
+  const loadingTimer = useRef(null);
 
-  const [searchCode, setSearchCode] = useState("");
-  const [filterStatus, setFilterStatus] = useState("all");
+  const [searchCode, setSearchCode] = useState(restoredView?.searchCode ?? "");
+  const [filterStatus, setFilterStatus] = useState(
+    restoredView?.filterStatus ?? "all",
+  );
 
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(restoredView?.page ?? 0);
   const [size] = useState(5);
-  const [total, setTotal] = useState(0);
+  const [total, setTotal] = useState(restoredView?.total ?? 0);
 
-  const [minDate, setMinDate] = useState("");
-  const [maxDate, setMaxDate] = useState("");
+  const [minDate, setMinDate] = useState(restoredView?.minDate ?? "");
+  const [maxDate, setMaxDate] = useState(restoredView?.maxDate ?? "");
+  const skipInitialFetch = useRef(Boolean(restoredView));
+  const restoredScrollY = useRef(restoredView?.scrollY ?? null);
+  const viewRef = useRef(null);
 
-  // ======================================================
   // LOGIN CHECK
-  // ======================================================
+
   useEffect(() => {
     if (!isLoggedIn) {
       confirmLoginWithModal(navigate, () => navigate("/home"));
     }
   }, [isLoggedIn, navigate]);
 
-  // ======================================================
   // FETCH ORDERS
-  // ======================================================
-  useEffect(() => {
-    if (!isLoggedIn) return;
-    const timer = setTimeout(() => {
-      if (minDate && maxDate && minDate > maxDate) {
-        return;
-      }
 
-      fetchOrders();
-    }, 300);
+  useEffect(
+    () => () => {
+      ordersRequestId.current += 1;
+      window.clearTimeout(loadingTimer.current);
+    },
+    [],
+  );
 
-    return () => clearTimeout(timer);
-  }, [page, searchCode, filterStatus, minDate, maxDate, isLoggedIn]);
-
-  const formatDate = (date) => {
-    if (!date) return "";
-
-    return new Date(date).toLocaleString("vi-VN");
+  viewRef.current = {
+    orders,
+    hasLoadedOrders,
+    searchCode,
+    filterStatus,
+    page,
+    total,
+    minDate,
+    maxDate,
   };
 
-  const fetchOrders = async () => {
+  useEffect(() => {
+    cachedOrdersView = null;
+    return () => {
+      cachedOrdersView = viewRef.current.hasLoadedOrders
+        ? {
+            ...viewRef.current,
+            scrollY: window.scrollY,
+          }
+        : null;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (restoredScrollY.current !== null) {
+      window.scrollTo(0, restoredScrollY.current);
+    }
+  }, []);
+
+  const fetchOrders = useCallback(async () => {
+    const requestId = ++ordersRequestId.current;
+    window.clearTimeout(loadingTimer.current);
+    loadingStartedAt.current = Date.now();
     try {
       setLoading(true);
 
@@ -113,25 +159,22 @@ const Orders = () => {
         size,
       };
 
-      // -----------------------------
       // Search mã đơn
-      // -----------------------------
+
       const keyword = searchCode.trim();
 
       if (keyword) {
         params.orderCode = keyword;
       }
 
-      // -----------------------------
       // Filter status
-      // -----------------------------
+
       if (filterStatus !== "all") {
         params.status = BACKEND_STATUS[filterStatus];
       }
 
-      // -----------------------------
       // Filter date
-      // -----------------------------
+
       if (minDate) {
         params.minDate = minDate;
       }
@@ -145,8 +188,11 @@ const Orders = () => {
       const data = res.data?.data;
 
       if (!data) {
-        setOrders([]);
-        setTotal(0);
+        if (requestId === ordersRequestId.current) {
+          setOrders([]);
+          setTotal(0);
+          setHasLoadedOrders(true);
+        }
         return;
       }
 
@@ -180,26 +226,64 @@ const Orders = () => {
         })),
       }));
 
-      setOrders(mapped);
-      setPage(data.number ?? 0);
-      setTotal(data.totalElements ?? 0);
+      if (requestId === ordersRequestId.current) {
+        setOrders(mapped);
+        setPage(data.number ?? 0);
+        setTotal(data.totalElements ?? 0);
+        setHasLoadedOrders(true);
+      }
     } catch (err) {
-      console.error("Load orders error:", err);
+      if (requestId === ordersRequestId.current) {
+        console.error("Load orders error:", err);
+      }
     } finally {
-      setLoading(false);
+      if (requestId === ordersRequestId.current) {
+        const remaining = Math.max(
+          0,
+          1000 - (Date.now() - loadingStartedAt.current),
+        );
+        loadingTimer.current = window.setTimeout(() => {
+          if (requestId === ordersRequestId.current) {
+            setLoading(false);
+          }
+        }, remaining);
+      }
     }
-  };
+  }, [filterStatus, maxDate, minDate, page, searchCode, size]);
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      return;
+    }
 
-  // ======================================================
+    const timer = setTimeout(() => {
+      if (minDate && maxDate && minDate > maxDate) {
+        return;
+      }
+
+      fetchOrders();
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [
+    page,
+    searchCode,
+    filterStatus,
+    minDate,
+    maxDate,
+    isLoggedIn,
+    fetchOrders,
+  ]);
+
   // VIEW DETAIL
-  // ======================================================
+
   const handleViewDetail = (order) => {
-    navigate(`/orders/${order.id}`);
+    navigate(`/orders/${order.id}`, { state: { fromOrders: true } });
   };
 
-  // ======================================================
   // FILTER
-  // ======================================================
+
   const filters = useMemo(() => {
     const steps = [
       "all",
@@ -213,9 +297,8 @@ const Orders = () => {
     ];
 
     return steps.map((key) => {
-      // -----------------------------
       // Tất cả
-      // -----------------------------
+
       if (key === "all") {
         return {
           key: "all",
@@ -224,9 +307,8 @@ const Orders = () => {
         };
       }
 
-      // -----------------------------
       // Preparing
-      // -----------------------------
+
       if (key === "preparing") {
         return {
           key,
@@ -235,9 +317,8 @@ const Orders = () => {
         };
       }
 
-      // -----------------------------
       // Các status còn lại
-      // -----------------------------
+
       return {
         key,
         label: STATUS_CFG[key]?.label || key,
@@ -250,6 +331,12 @@ const Orders = () => {
     <div className="customer-orders-page" style={{ background: T.bg }}>
       <div className="customer-orders-container">
         <UserHeader title="Đơn hàng của tôi" description={`${total} đơn`} />
+
+        <CustomerLoadingModal
+          open={loading}
+          title="Đang tải đơn hàng"
+          description="Đang cập nhật danh sách đơn của bạn..."
+        />
 
         {/* SEARCH */}
         <CustomerSearch
@@ -363,8 +450,15 @@ const Orders = () => {
                           color: T.text,
                         }}
                       >
-                        <span className="ord-card-code" title={`#${order.orderCode}`}>#{order.orderCode}</span>
-                        <span className="ord-card-total">{fmt(order.total ?? 0)}</span>
+                        <span
+                          className="ord-card-code"
+                          title={`#${order.orderCode}`}
+                        >
+                          #{order.orderCode}
+                        </span>
+                        <span className="ord-card-total">
+                          {fmt(order.total ?? 0)}
+                        </span>
                       </p>
 
                       <p

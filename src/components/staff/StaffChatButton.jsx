@@ -1,11 +1,27 @@
-import React, { useRef, useState, useEffect } from "react";
-import {
-  MessageOutlined,
-  CloseOutlined,
-  ArrowLeftOutlined,
-} from "@ant-design/icons";
+import { useState, useEffect, useRef } from "react";
+import { MessageOutlined, CloseOutlined } from "@ant-design/icons";
 import StaffChatDetail from "../modal/staff/StaffChatDetail";
 import chatService from "../../services/chatService";
+
+const mapConversation = (item) => ({
+  id: item.conversationId,
+  customer: item.customerName || "Khách",
+  avatar: getAvatarUrl(item.customerAvatar),
+  lastMessage: item.lastMessage || "",
+  time: formatTime(item.lastTime),
+  unread: item.unreadCount,
+  status: item.status,
+});
+const formatTime = (time) => {
+  if (!time) return "";
+
+  const date = new Date(time);
+
+  return date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
 
 const IMG_BASE_URL = import.meta.env.VITE_IMG_URL || "";
 
@@ -24,62 +40,76 @@ const StaffChatButton = () => {
 
   const [conversations, setConversations] = useState([]);
 
-  const messageEndRef = useRef(null);
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const loadedPages = useRef(1);
+  const requestId = useRef(0);
 
-  // ===============================
-  // LẤY DANH SÁCH CONVERSATION STAFF
-  // ===============================
-  const loadConversations = async () => {
+  useEffect(() => {
+    const counter = requestId;
+    if (!open) return;
+    let alive = true;
+    const refresh = async () => {
+      const id = ++requestId.current;
+      try {
+        const pages = await Promise.all(
+          Array.from({ length: loadedPages.current }, (_, page) =>
+            chatService.getConversations(page, 10),
+          ),
+        );
+        if (!alive || id !== requestId.current) return;
+        const unique = new Map();
+        pages.forEach((response) =>
+          (response.data.content || []).forEach((item) =>
+            unique.set(item.conversationId, item),
+          ),
+        );
+        setConversations([...unique.values()].map(mapConversation));
+        setHasMore(!pages.at(-1).data.last);
+      } catch (error) {
+        console.error("Không tải được tin nhắn", error);
+      }
+    };
+    void refresh();
+    const timer = setInterval(refresh, 5000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      counter.current++;
+    };
+  }, [open]);
+
+  const loadMore = async () => {
+    if (loading || !hasMore) return;
+    setLoading(true);
+    const id = ++requestId.current;
     try {
-      const res = await chatService.getConversations();
-
-      const data = res.data
-        .sort((a, b) => new Date(b.lastTime) - new Date(a.lastTime))
-        .map((item) => ({
-          id: item.conversationId,
-          customer: item.customerName,
-          avatar: getAvatarUrl(item.customerAvatar),
-          lastMessage: item.lastMessage || "",
-          time: formatTime(item.lastTime),
-          unread: item.unreadCount,
-          status: item.status,
-        }));
-
-      setConversations(data);
+      const response = await chatService.getConversations(
+        loadedPages.current,
+        10,
+      );
+      if (id !== requestId.current) return;
+      setConversations((previous) => [
+        ...previous,
+        ...(response.data.content || [])
+          .filter(
+            (item) => !previous.some((row) => row.id === item.conversationId),
+          )
+          .map(mapConversation),
+      ]);
+      loadedPages.current++;
+      setHasMore(!response.data.last);
     } catch (error) {
-      console.log("Load conversation error:", error);
+      console.error("Không tải được khách hàng tiếp theo", error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    if (!open) return;
-
-    // load ngay khi mở
-    loadConversations();
-
-    // sau đó tự động cập nhật mỗi 2 giây
-    const interval = setInterval(() => {
-      loadConversations();
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, [open]);
-
   // format thời gian
-  const formatTime = (time) => {
-    if (!time) return "";
 
-    const date = new Date(time);
-
-    return date.toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
-
-  // ===============================
   // CLICK VÀO 1 CUSTOMER
-  // ===============================
+
   const handleSelectChat = async (item) => {
     try {
       setSelectedChat(item);
@@ -97,13 +127,23 @@ const StaffChatButton = () => {
         ),
       );
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
   return (
     <>
-      <button className="staff-chat-button" onClick={() => setOpen(!open)}>
+      <button
+        className="staff-chat-button"
+        onClick={() => {
+          if (!open) {
+            loadedPages.current = 1;
+            setConversations([]);
+          }
+          setHasMore(false);
+          setOpen(!open);
+        }}
+      >
         <MessageOutlined />
 
         <span>Chat</span>
@@ -174,6 +214,15 @@ const StaffChatButton = () => {
                   )}
                 </div>
               ))}
+              {hasMore && (
+                <button
+                  className="staff-chat-more"
+                  disabled={loading}
+                  onClick={loadMore}
+                >
+                  {loading ? "Đang tải..." : "Xem thêm 10 khách hàng"}
+                </button>
+              )}
             </div>
           ) : (
             <StaffChatDetail
@@ -190,7 +239,7 @@ const StaffChatButton = () => {
                   setSelectedChat((prev) => ({
                     ...prev,
 
-                    messages: [...prev.messages, res.data],
+                    messages: [...(prev.messages || []), res.data],
 
                     lastMessage: text,
                   }));
@@ -206,7 +255,7 @@ const StaffChatButton = () => {
                     ),
                   );
                 } catch (error) {
-                  console.log("send message error", error);
+                  console.error("send message error", error);
                 }
               }}
             />

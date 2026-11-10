@@ -1,9 +1,7 @@
 import api from "./apiClient";
 
 const chatService = {
-  // =========================
   // CUSTOMER
-  // =========================
 
   // Lấy hoặc tạo conversation
   getConversation: () => api.get("/customer/chat/conversation"),
@@ -23,12 +21,11 @@ const chatService = {
   // Customer đánh dấu đã đọc
   customerMarkAsRead: () => api.put("/customer/chat/read"),
 
-  // =========================
   // STAFF
-  // =========================
 
   // Danh sách cuộc hội thoại
-  getConversations: () => api.get("/staff/chat/conversations"),
+  getConversations: (page = 0, size = 10) =>
+    api.get("/staff/chat/conversations-page", { params: { page, size } }),
 
   // Lấy tin nhắn theo conversation
   getStaffMessages(conversationId, beforeId = null, size = 5) {

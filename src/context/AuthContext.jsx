@@ -1,16 +1,10 @@
-import React, { useState, useEffect } from "react";
-
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-
 import { AuthContext } from "./authContext";
-
 import { loginApi, logoutApi } from "../services/authService";
-
 import { getCurrentUserApi } from "../services/userService";
 
-// ======================================================
 // GET FULL NAME
-// ======================================================
 
 const getFullName = (u) => {
   if (!u) return "";
@@ -25,16 +19,12 @@ const getFullName = (u) => {
   return `${firstName} ${lastName}`.trim() || u.username || u.email || "";
 };
 
-// ======================================================
 // AUTH PROVIDER
-// ======================================================
 
 export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
 
-  // ====================================================
   // STATE
-  // ====================================================
 
   const [isLoggedIn, setIsLoggedIn] = useState(
     () => !!localStorage.getItem("accessToken"),
@@ -58,9 +48,7 @@ export const AuthProvider = ({ children }) => {
 
   const [authLoading, setAuthLoading] = useState(true);
 
-  // ====================================================
   // INIT AUTH
-  // ====================================================
 
   useEffect(() => {
     const init = async () => {
@@ -74,7 +62,6 @@ export const AuthProvider = ({ children }) => {
           return;
         }
 
-        // ==================================================
         // Gọi API lấy user
         //
         // Access Token còn hạn
@@ -84,7 +71,6 @@ export const AuthProvider = ({ children }) => {
         //      → 401
         //      → Axios interceptor tự refresh
         //      → retry request
-        // ==================================================
 
         const apiUser = await refreshUser();
 
@@ -105,18 +91,15 @@ export const AuthProvider = ({ children }) => {
     init();
   }, []);
 
-  // ====================================================
   // LOGIN
-  // ====================================================
 
   const login = async (credentials) => {
     const res = await loginApi(credentials);
 
     const loginUser = res.data.data;
+    sessionStorage.setItem("promotion-login", String(Date.now()));
 
-    // ==================================================
     // LƯU ACCESS TOKEN
-    // ==================================================
 
     localStorage.setItem("accessToken", loginUser.accessToken);
 
@@ -126,36 +109,30 @@ export const AuthProvider = ({ children }) => {
 
     setRole(loginUser.role);
 
-    // ==================================================
     // LẤY USER
-    // ==================================================
 
     await refreshUser();
 
     return loginUser;
   };
 
-  // ====================================================
   // LOGIN GOOGLE
-  // ====================================================
 
   const loginGoogle = async (accessToken) => {
+    sessionStorage.setItem("promotion-login", String(Date.now()));
     localStorage.setItem("accessToken", accessToken);
 
-    setIsLoggedIn(true);
-
     const apiUser = await refreshUser();
-
-    if (apiUser) {
-      setRole(apiUser.role);
+    if (!apiUser) {
+      handleLocalLogout();
+      throw new Error("Không lấy được thông tin tài khoản");
     }
-
+    setIsLoggedIn(true);
+    setRole(apiUser.role);
     return apiUser;
   };
 
-  // ====================================================
   // LOCAL LOGOUT
-  // ====================================================
 
   const handleLocalLogout = () => {
     localStorage.removeItem("accessToken");
@@ -175,9 +152,7 @@ export const AuthProvider = ({ children }) => {
     setUserFullName("");
   };
 
-  // ====================================================
   // LOGOUT
-  // ====================================================
 
   const logout = async () => {
     try {
@@ -191,9 +166,7 @@ export const AuthProvider = ({ children }) => {
     navigate("/login");
   };
 
-  // ====================================================
   // REFRESH USER
-  // ====================================================
 
   const refreshUser = async () => {
     try {
@@ -207,9 +180,7 @@ export const AuthProvider = ({ children }) => {
 
       const fullName = getFullName(apiUser);
 
-      // ==================================================
       // STATE
-      // ==================================================
 
       setUser(apiUser);
 
@@ -217,9 +188,7 @@ export const AuthProvider = ({ children }) => {
 
       setUserFullName(fullName);
 
-      // ==================================================
       // LOCAL STORAGE
-      // ==================================================
 
       localStorage.setItem("user", JSON.stringify(apiUser));
 
@@ -235,9 +204,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // ====================================================
   // CONTEXT
-  // ====================================================
 
   return (
     <AuthContext.Provider

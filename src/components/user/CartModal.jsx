@@ -1,4 +1,3 @@
-import React from "react";
 import { Modal } from "antd";
 import { fmt } from "../../constants/customerTheme";
 import { confirmLoginWithModal } from "../../utils/authGuards";

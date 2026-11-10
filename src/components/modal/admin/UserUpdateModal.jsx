@@ -1,4 +1,3 @@
-import React from "react";
 import { Modal, Form, Input, Select } from "antd";
 
 const UserUpdateModal = ({ open, onCancel, onOk, form }) => {

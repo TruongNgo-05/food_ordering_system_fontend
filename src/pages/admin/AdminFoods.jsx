@@ -1,6 +1,5 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Form, Input, Select, message } from "antd";
-
 import UserHeader from "../../components/user/UserHeader";
 import StatsCards from "../../components/common/StatsCards";
 import AppPagination from "../../components/common/AppPagination";
@@ -103,6 +102,7 @@ const AdminFoods = () => {
       const data = res.data?.data || {};
       const content = Array.isArray(data.content) ? data.content : [];
       setCategories(content);
+      return content;
     } catch {
       message.error("Không thể tải danh mục");
     }
@@ -185,8 +185,6 @@ const AdminFoods = () => {
       setOpenAdd(false);
       createForm.resetFields();
       fetchFoods();
-      console.log("IMAGE FILE:", values.imageFile);
-      console.log("IMAGES FILE:", values.imageFiles);
     } catch (err) {
       console.error(err);
       message.error("Thêm món thất bại");
@@ -263,6 +261,7 @@ const AdminFoods = () => {
       />
 
       <StatsCards
+        loading={loading}
         items={[
           { title: "Tổng món", value: total },
           {
@@ -334,6 +333,7 @@ const AdminFoods = () => {
       />
 
       <FoodCreateModal
+        onCategoriesChange={fetchCategories}
         open={openAdd}
         onCancel={() => setOpenAdd(false)}
         onSubmit={handleAdd}

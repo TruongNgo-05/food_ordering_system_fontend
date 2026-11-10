@@ -1,6 +1,8 @@
 import api from "../apiClient";
+
 const reviewService = {
-  getReviewByFood: (foodId) => api.get(`/customer/review/${foodId}`),
+  getReviewByFood: (foodId, params) =>
+    api.get(`/customer/review/${foodId}`, { params }),
 
   createReview: (data) => api.post("/customer/review", data),
 

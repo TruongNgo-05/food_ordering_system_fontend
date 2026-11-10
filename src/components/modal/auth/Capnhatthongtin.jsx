@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useCallback, useState, useEffect, useContext } from "react";
 import { Modal, Form, Input, Button, message, Tabs } from "antd";
 import { LinkOutlined, UploadOutlined, CloseOutlined } from "@ant-design/icons";
 import { AuthContext } from "../../../context/authContext";
+import CustomerLoadingModal from "../../common/CustomerLoadingModal";
 import {
   getCurrentUserApi,
-  updateProfileApi,
   deleteAvatarApi,
 } from "../../../services/userService";
 
@@ -26,6 +26,7 @@ const Capnhatthongtin = ({
   const fileInputRef = React.useRef(null);
 
   const [loading, setLoading] = useState(false);
+  const [loadingProfile, setLoadingProfile] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState("");
   const [avatarLoadError, setAvatarLoadError] = useState(false);
   const [avatarUrlInput, setAvatarUrlInput] = useState("");
@@ -63,31 +64,39 @@ const Capnhatthongtin = ({
     return "";
   };
 
+  const loadCurrentUser = useCallback(async () => {
+    const res = await getCurrentUserApi();
+    const user = res.data.data;
+    form.setFieldsValue({
+      fullName:
+        user.fullName ||
+        `${user.firstName || ""} ${user.lastName || ""}`.trim(),
+      email: user.email || "",
+      phone: user.phone || "",
+    });
+
+    setAvatarPreview(user.avatar || "");
+    setAvatarUrlInput(user.avatar || "");
+    setAvatarLoadError(false);
+  }, [form]);
   useEffect(() => {
-    if (open) {
-      loadCurrentUser();
-    }
-  }, [open]);
-  const loadCurrentUser = async () => {
-    try {
-      const res = await getCurrentUserApi();
-      const user = res.data.data;
-      form.setFieldsValue({
-        fullName:
-          user.fullName ||
-          `${user.firstName || ""} ${user.lastName || ""}`.trim(),
-        email: user.email || "",
-        phone: user.phone || "",
+    if (!open) return undefined;
+
+    let active = true;
+    setLoadingProfile(true);
+    loadCurrentUser()
+      .catch((error) => {
+        console.error("Load user failed", error);
+        if (active) message.error("Không thể tải thông tin cá nhân.");
+      })
+      .finally(() => {
+        if (active) setLoadingProfile(false);
       });
 
-      setAvatarPreview(user.avatar || "");
-      // prefill URL input so user can easily edit the saved avatar
-      setAvatarUrlInput(user.avatar || "");
-      setAvatarLoadError(false);
-    } catch (error) {
-      console.error("Load user failed", error);
-    }
-  };
+    return () => {
+      active = false;
+    };
+  }, [loadCurrentUser, open]);
 
   const handleSubmit = async (values) => {
     try {
@@ -299,185 +308,194 @@ const Capnhatthongtin = ({
   ];
 
   return (
-    <Modal
-      title="Cập nhật thông tin cá nhân"
-      open={open}
-      onCancel={handleCancel}
-      footer={null}
-      width={500}
-      destroyOnHidden
-      className="profile-update-modal"
-    >
-      <Form form={form} layout="vertical" onFinish={handleSubmit}>
-        {/* Avatar */}
-        <Form.Item label="Ảnh đại diện">
-          <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
-            {/* Preview */}
+    <>
+      <Modal
+        title="Cập nhật thông tin cá nhân"
+        open={open}
+        onCancel={handleCancel}
+        footer={null}
+        width={500}
+        destroyOnHidden
+        className="profile-update-modal"
+      >
+        <Form form={form} layout="vertical" onFinish={handleSubmit}>
+          {/* Avatar */}
+          <Form.Item label="Ảnh đại diện">
+            <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+              {/* Preview */}
+              <div
+                style={{
+                  width: 72,
+                  height: 72,
+                  borderRadius: "50%",
+                  overflow: "visible",
+                  background: "#f3f4f6",
+                  border: "2px solid #e5e7eb",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                  position: "relative",
+                }}
+              >
+                {avatarPreview ? (
+                  <>
+                    <div
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        borderRadius: "50%",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {!avatarLoadError ? (
+                        <img
+                          src={getImageUrl(avatarPreview)}
+                          alt="avatar-preview"
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                          }}
+                          onLoad={() => setAvatarLoadError(false)}
+                          onError={() => {
+                            message.error("Không thể tải ảnh từ URL này!");
+                            setAvatarLoadError(true);
+                          }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontSize: 11,
+                            color: "#9ca3af",
+                            padding: 4,
+                            textAlign: "center",
+                          }}
+                        >
+                          Không thể tải ảnh
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleDeleteAvatar}
+                      style={{
+                        position: "absolute",
+                        top: -8,
+                        right: -8,
+                        width: 28,
+                        height: 28,
+                        borderRadius: "50%",
+                        background: "#ef4444",
+                        border: "none",
+                        color: "#fff",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 14,
+                        fontWeight: "bold",
+                        transition: "background-color 0.2s",
+                        boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                        zIndex: 10,
+                      }}
+                      onMouseOver={(e) => {
+                        e.currentTarget.style.backgroundColor = "#dc2626";
+                      }}
+                      onMouseOut={(e) => {
+                        e.currentTarget.style.backgroundColor = "#ef4444";
+                      }}
+                      title="Xóa ảnh"
+                    >
+                      <CloseOutlined />
+                    </button>
+                  </>
+                ) : (
+                  <span style={{ fontSize: 11, color: "#9ca3af" }}>Ảnh</span>
+                )}
+              </div>
+
+              {/* Tabs upload / URL */}
+              <div style={{ flex: 1 }}>
+                <Tabs
+                  activeKey={avatarTab}
+                  onChange={setAvatarTab}
+                  items={tabItems}
+                  size="small"
+                  className="profile-avatar-tabs"
+                />
+              </div>
+            </div>
+          </Form.Item>
+
+          <Form.Item
+            label="Full Name"
+            name="fullName"
+            rules={[{ required: true, message: "Vui lòng nhập họ tên!" }]}
+          >
+            <Input placeholder="Nhập họ tên..." size="large" />
+          </Form.Item>
+
+          {/* Email */}
+          <Form.Item
+            label="Email"
+            name="email"
+            rules={[
+              { required: true, message: "Vui lòng nhập email!" },
+              { type: "email", message: "Email không hợp lệ!" },
+            ]}
+          >
+            <Input placeholder="Nhập email..." size="large" />
+          </Form.Item>
+
+          {/* Phone */}
+          <Form.Item
+            label="Số điện thoại"
+            name="phone"
+            rules={[
+              { required: true, message: "Vui lòng nhập số điện thoại!" },
+              {
+                pattern: /^[0-9]{10,11}$/,
+                message: "Số điện thoại phải có 10-11 chữ số!",
+              },
+            ]}
+          >
+            <Input placeholder="Nhập số điện thoại..." size="large" />
+          </Form.Item>
+
+          {/* Buttons */}
+          <Form.Item>
             <div
-              style={{
-                width: 72,
-                height: 72,
-                borderRadius: "50%",
-                overflow: "visible",
-                background: "#f3f4f6",
-                border: "2px solid #e5e7eb",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-                position: "relative",
-              }}
+              style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}
             >
-              {avatarPreview ? (
-                <>
-                  <div
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      borderRadius: "50%",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {!avatarLoadError ? (
-                      <img
-                        src={getImageUrl(avatarPreview)}
-                        alt="avatar-preview"
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                        }}
-                        onLoad={() => setAvatarLoadError(false)}
-                        onError={() => {
-                          message.error("Không thể tải ảnh từ URL này!");
-                          setAvatarLoadError(true);
-                        }}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: 11,
-                          color: "#9ca3af",
-                          padding: 4,
-                          textAlign: "center",
-                        }}
-                      >
-                        Không thể tải ảnh
-                      </div>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleDeleteAvatar}
-                    style={{
-                      position: "absolute",
-                      top: -8,
-                      right: -8,
-                      width: 28,
-                      height: 28,
-                      borderRadius: "50%",
-                      background: "#ef4444",
-                      border: "none",
-                      color: "#fff",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: 14,
-                      fontWeight: "bold",
-                      transition: "background-color 0.2s",
-                      boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
-                      zIndex: 10,
-                    }}
-                    onMouseOver={(e) => {
-                      e.currentTarget.style.backgroundColor = "#dc2626";
-                    }}
-                    onMouseOut={(e) => {
-                      e.currentTarget.style.backgroundColor = "#ef4444";
-                    }}
-                    title="Xóa ảnh"
-                  >
-                    <CloseOutlined />
-                  </button>
-                </>
-              ) : (
-                <span style={{ fontSize: 11, color: "#9ca3af" }}>Ảnh</span>
-              )}
+              <Button onClick={handleCancel} size="large">
+                Hủy
+              </Button>
+
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={loading}
+                size="large"
+                className="profile-submit-btn"
+              >
+                Cập nhật
+              </Button>
             </div>
-
-            {/* Tabs upload / URL */}
-            <div style={{ flex: 1 }}>
-              <Tabs
-                activeKey={avatarTab}
-                onChange={setAvatarTab}
-                items={tabItems}
-                size="small"
-                className="profile-avatar-tabs"
-              />
-            </div>
-          </div>
-        </Form.Item>
-
-        <Form.Item
-          label="Full Name"
-          name="fullName"
-          rules={[{ required: true, message: "Vui lòng nhập họ tên!" }]}
-        >
-          <Input placeholder="Nhập họ tên..." size="large" />
-        </Form.Item>
-
-        {/* Email */}
-        <Form.Item
-          label="Email"
-          name="email"
-          rules={[
-            { required: true, message: "Vui lòng nhập email!" },
-            { type: "email", message: "Email không hợp lệ!" },
-          ]}
-        >
-          <Input placeholder="Nhập email..." size="large" />
-        </Form.Item>
-
-        {/* Phone */}
-        <Form.Item
-          label="Số điện thoại"
-          name="phone"
-          rules={[
-            { required: true, message: "Vui lòng nhập số điện thoại!" },
-            {
-              pattern: /^[0-9]{10,11}$/,
-              message: "Số điện thoại phải có 10-11 chữ số!",
-            },
-          ]}
-        >
-          <Input placeholder="Nhập số điện thoại..." size="large" />
-        </Form.Item>
-
-        {/* Buttons */}
-        <Form.Item>
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
-            <Button onClick={handleCancel} size="large">
-              Hủy
-            </Button>
-
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={loading}
-              size="large"
-              className="profile-submit-btn"
-            >
-              Cập nhật
-            </Button>
-          </div>
-        </Form.Item>
-      </Form>
-    </Modal>
+          </Form.Item>
+        </Form>
+      </Modal>
+      <CustomerLoadingModal
+        open={loadingProfile}
+        title="Đang tải thông tin"
+        description="Vui lòng đợi trong giây lát..."
+      />
+    </>
   );
 };
 

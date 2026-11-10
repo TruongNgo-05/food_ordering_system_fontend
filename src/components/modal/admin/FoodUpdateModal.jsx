@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import {
   Form,
   Input,
@@ -13,7 +13,7 @@ import {
 import { Upload, Image, Button } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import GalleryUpload from "./GalleryUpload";
-import adminFoodService from "../../../services/admin/adminFoodService";
+
 const fileToDataUrl = (file) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -29,8 +29,8 @@ const FoodUpdateModal = ({
   form,
   record,
 }) => {
-  const [deletedImages, setDeletedImages] = React.useState([]);
-  const [removeMainImage, setRemoveMainImage] = React.useState(false);
+  const [deletedImages] = React.useState([]);
+  const [, setRemoveMainImage] = React.useState(false);
   useEffect(() => {
     if (!open || !record) return;
 

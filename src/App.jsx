@@ -1,62 +1,36 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
-
-// ==============================
-// AUTH CONTEXT
-// ==============================
 import { AuthContext } from "./context/authContext";
-
-// ==============================
-// LOGIN
-// ==============================
 import Login from "./pages/login/Login";
 import ResetPassword from "./pages/login/ResetPassword";
 import Register from "./pages/login/Register";
 import OAuthSuccess from "./components/modal/auth/OAuthSuccess";
-
-// ==============================
-// ROUTER
-// ==============================
 import ProtectedRoute from "./routers/ProtectedRoute";
 import PublicRoute from "./routers/PublicRoute";
-
-// ==============================
-// ERROR
-// ==============================
 import NotFound from "./errors/NotFound";
 import CustomerChatWidget from "./components/customer/CustomerChatWidget";
-
-// ==============================
-// ADMIN
-// ==============================
 import AdminLayouts from "./layouts/admin/AdminLayout";
 import Dashboard from "./pages/admin/Dashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminFoods from "./pages/admin/AdminFoods";
 import AdminCategories from "./pages/admin/AdminCategories";
 import AdminVouchers from "./pages/admin/AdminVouchers";
+import AdminNotifications from "./pages/admin/AdminNotifications";
 import AdminBanners from "./pages/admin/AdminBanners";
 import AdminReviews from "./pages/admin/AdminReviews";
 import AdminTable from "./pages/admin/AdminTable";
 import AdminBlog from "./pages/admin/AdminBlog";
 import AdminOrder from "./pages/admin/AdminOrder";
 import AdminSupport from "./pages/admin/AdminSupport";
+import AdminPrintSettings from "./pages/admin/AdminPrintSettings";
 import AdminRefund from "./pages/admin/AdminRefund";
-
-// ==============================
-// STAFF
-// ==============================
 import StaffLayout from "./layouts/staff/StaffLayout";
 import StaffDashboard from "./pages/staff/StaffDashboard";
 import StaffOnlineOrders from "./pages/staff/StaffOnlineOrders";
 import StaffRestaurantOrderHistory from "./pages/staff/StaffRestaurantOrderHistory";
 import StaffTableBookings from "./pages/staff/StaffTableBookings";
 import StaffTableRestaurant from "./pages/staff/StaffTableRestaurant";
-
-// ==============================
-// CUSTOMER
-// ==============================
 import CustomerLayout from "./layouts/customer/UserLayout";
 import CustomerHome from "./pages/customer/Home";
 import CustomerCart from "./pages/customer/Cart";
@@ -70,9 +44,22 @@ import MySupport from "./pages/customer/MySupport";
 import CustomerTableOrder from "./pages/user/TableOrder";
 import TableQrSamples from "./pages/user/TableQrSamples";
 
-// ==============================
+// AUTH CONTEXT
+
+// LOGIN
+
+// ROUTER
+
+// ERROR
+
+// ADMIN
+
+// STAFF
+
+// CUSTOMER
+
 // TRANG CHỦ THEO ROLE
-// ==============================
+
 const HomeRedirect = () => {
   const { isLoggedIn, authLoading } = useContext(AuthContext);
 
@@ -93,9 +80,8 @@ const HomeRedirect = () => {
   return <CustomerLayout />;
 };
 
-// ==============================
 // APP
-// ==============================
+
 const App = () => {
   return (
     <>
@@ -123,8 +109,6 @@ const App = () => {
           <Route path="/orders/:id" element={<OrderDetail />} />
 
           <Route path="/favorites" element={<CustomerFavorites />} />
-
-          <Route path="/blog" element={<CustomerBlog />} />
 
           <Route path="/support" element={<CustomerSupport />} />
 
@@ -200,6 +184,7 @@ const App = () => {
           <Route path="categories" element={<AdminCategories />} />
 
           <Route path="vouchers" element={<AdminVouchers />} />
+          <Route path="notifications" element={<AdminNotifications />} />
 
           <Route path="reviews" element={<AdminReviews />} />
 
@@ -214,6 +199,7 @@ const App = () => {
           <Route path="support" element={<AdminSupport />} />
 
           <Route path="refund" element={<AdminRefund />} />
+          <Route path="print-settings" element={<AdminPrintSettings />} />
         </Route>
 
         {/* =========================

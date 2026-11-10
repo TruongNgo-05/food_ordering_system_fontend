@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import tableService from "../../../services/user/tableService";
 
 const WHEEL_ITEM_HEIGHT = 44;
@@ -56,7 +56,9 @@ export const PeopleWheelPicker = ({ value, onChange, onClose }) => {
   useEffect(() => () => clearTimeout(scrollTimeout.current), []);
 
   const handleConfirm = () => {
-    const current = Math.round((listRef.current?.scrollTop || 0) / WHEEL_ITEM_HEIGHT);
+    const current = Math.round(
+      (listRef.current?.scrollTop || 0) / WHEEL_ITEM_HEIGHT,
+    );
     onChange(options[Math.max(0, Math.min(options.length - 1, current))]);
     onClose();
   };
@@ -83,9 +85,18 @@ export const PeopleWheelPicker = ({ value, onChange, onClose }) => {
             role="listbox"
             aria-label="Số người đến"
             tabIndex={0}
-            onKeyDown={event => {
+            onKeyDown={(event) => {
               if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                event.preventDefault(); handleItemClick(Math.max(0, Math.min(options.length - 1, activeIndex + (event.key === "ArrowDown" ? 1 : -1))));
+                event.preventDefault();
+                handleItemClick(
+                  Math.max(
+                    0,
+                    Math.min(
+                      options.length - 1,
+                      activeIndex + (event.key === "ArrowDown" ? 1 : -1),
+                    ),
+                  ),
+                );
               }
               if (event.key === "Enter") handleConfirm();
               if (event.key === "Escape") onClose();
@@ -193,7 +204,9 @@ const BookingTableModal = ({
     return () => clearTimeout(timer);
   }, [isOpen, peopleFilter, loadTables]);
 
-  useEffect(() => { if (!isOpen) setWheelOpen(false); }, [isOpen]);
+  useEffect(() => {
+    if (!isOpen) setWheelOpen(false);
+  }, [isOpen]);
 
   // Click nền để đóng
   const handleBackdrop = (e) => {
@@ -289,7 +302,14 @@ const BookingTableModal = ({
                     aria-pressed={isSelected}
                     aria-label={`Bàn ${table.tableNumber}`}
                   >
-                    <div className="bktm-card-accent"></div>
+                    <div className="bktm-table-card-top">
+                      <span className="bktm-table-number">
+                        Bàn {table.tableNumber}
+                      </span>
+                      <span className="bktm-table-capacity">
+                        {table.capacity} người
+                      </span>
+                    </div>
 
                     <div className="bktm-card-body">
                       <div className="bktm-icon-wrap">
@@ -336,14 +356,6 @@ const BookingTableModal = ({
                           />
                         </svg>
                       </div>
-
-                      <span className="bktm-table-number">
-                        {table.tableNumber}
-                      </span>
-
-                      <span className="bktm-table-capacity">
-                        👥 {table.capacity} người
-                      </span>
                     </div>
 
                     {isSelected && <span className="bktm-check">✓</span>}

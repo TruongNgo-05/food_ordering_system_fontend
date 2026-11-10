@@ -396,6 +396,12 @@
   }
 }
 
+@media (max-width: 767px) {
+  .info-side {
+    display: none;
+  }
+}
+
 .auth-switch {
   text-align: center;
   margin-top: 12px;
@@ -435,6 +441,51 @@
   transform: translateY(-1px);
   box-shadow: 0 10px 20px rgba(201, 168, 76, 0.22);
   filter: brightness(1.04);
+}
+
+.forgot-method-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.forgot-method-option {
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 10px;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.forgot-method-option.is-active {
+  border-color: var(--gold);
+  background: rgba(201, 168, 76, 0.1);
+  color: #775c1f;
+  font-weight: 600;
+}
+
+.forgot-phone-notice {
+  color: #555;
+  text-align: center;
+}
+
+.forgot-phone-notice p {
+  margin: 0 0 16px;
+}
+
+@media (max-width: 480px) {
+  .forgot-method-options {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Source: assets/styles/user/BrandLogo.css */
@@ -513,6 +564,7 @@
   position: relative;
   width: 460px;
   max-width: 100%;
+  min-width: 0;
   padding: 34px 30px 28px;
   border-radius: 20px;
   background: var(--surface);
@@ -665,14 +717,18 @@
 .otp-container {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: clamp(4px, 2vw, 10px);
+  min-width: 0;
 }
 
 /* Ô OTP - viền/nền vàng mặc định để dễ nhìn */
 .reset-password-form .otp-input,
 .reset-password-form .otp-input.ant-input {
-  width: 52px !important;
-  height: 52px !important;
+  width: clamp(38px, 11vw, 52px) !important;
+  height: clamp(38px, 11vw, 52px) !important;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 !important;
   text-align: center;
   font-size: 20px;
   font-weight: 700;
@@ -683,6 +739,29 @@
   color: var(--text);
 
   transition: all 0.25s ease;
+}
+
+@media (max-width: 480px) {
+  .reset-password-wrapper {
+    align-items: flex-start;
+    min-height: 100dvh;
+    padding: 12px;
+  }
+
+  .reset-password-container {
+    width: 100%;
+    padding: 52px 16px 22px;
+  }
+
+  .reset-password-header h2 {
+    font-size: 24px;
+  }
+
+  .reset-password-subtitle {
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
 }
 
 .reset-password-form .otp-input:hover {
@@ -1145,6 +1224,10 @@
   padding: 12px 5%;
 }
 
+.header.header--customer.header--menu-open {
+  z-index: 1300;
+}
+
 .header--customer .header-brand {
   flex-shrink: 0;
 }
@@ -1396,6 +1479,18 @@
 }
 
 @media (max-width: 900px) {
+  .header--customer.header--menu-open {
+    background: rgba(8, 8, 8, 0.98);
+  }
+
+  .header--customer .header-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    border: 0;
+    background: rgba(0, 0, 0, 0.48);
+  }
+
   .header--customer .header-nav {
     position: fixed;
     top: 0;
@@ -1432,6 +1527,12 @@
   }
 
   .header--customer .header-auth-actions .user-login-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header--customer .header-auth-actions .user-register-btn {
     display: none;
   }
 }
@@ -1439,6 +1540,20 @@
 @media (max-width: 480px) {
   .header--customer {
     padding: 14px 4%;
+  }
+
+  .header--customer .header-logo-text .brand-logo__main {
+    font-size: 1.35rem;
+  }
+
+  .header--customer .header-logo-text .brand-logo__sub {
+    font-size: 0.42rem;
+    letter-spacing: 0.2em;
+  }
+
+  .header--customer .header-logo-text .brand-logo__image {
+    max-width: 120px;
+    max-height: 38px;
   }
 
   .header--customer.header--scrolled {

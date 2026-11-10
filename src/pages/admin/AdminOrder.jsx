@@ -1,6 +1,6 @@
 import ConsoleDateFilter from "../../components/common/ConsoleDateFilter";
-import React, { useState, useEffect, useCallback } from "react";
-import { Input, message, DatePicker } from "antd";
+import { useState, useEffect, useCallback } from "react";
+import { message, Select } from "antd";
 import UserHeader from "../../components/user/UserHeader";
 import AppPagination from "../../components/common/AppPagination";
 import OrderTable from "../../components/admin/OrderTable";
@@ -15,24 +15,21 @@ const pageSize = 5;
 const AdminOrder = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter] = useState("all");
+  const [paymentMethod, setPaymentMethod] = useState();
   const [editingRecord, setEditingRecord] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [minDate, setMinDate] = useState(null);
-  const [maxDate, setMaxDate] = useState(null);
+  const [minDate, setMinDate] = useState(() => dayjs().startOf("day"));
+  const [maxDate, setMaxDate] = useState(() => dayjs().startOf("day"));
 
   // ================= LIST =================
   const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);
 
-      const params = {
-        page,
-        size: pageSize,
-      };
+      const params = { page: 0, size: 100 };
 
       if (search.trim()) params.orderCode = search.trim();
       if (statusFilter && statusFilter !== "all") params.status = statusFilter;
@@ -41,9 +38,22 @@ const AdminOrder = () => {
 
       const res = await adminOrderService.getAllOrder(params);
       const data = res.data?.data || {};
+      const allOrders = [...(data.content || [])];
+
+      for (
+        let currentPage = 1;
+        currentPage < (data.totalPages || 1);
+        currentPage++
+      ) {
+        const pageRes = await adminOrderService.getAllOrder({
+          ...params,
+          page: currentPage,
+        });
+        allOrders.push(...(pageRes.data?.data?.content || []));
+      }
 
       setItems(
-        (data.content || []).map((item) => ({
+        allOrders.map((item) => ({
           id: item.orderId,
           orderCode: item.orderCode,
           customerName: item.customerName,
@@ -54,14 +64,20 @@ const AdminOrder = () => {
           type: getOrderType(item.orderCode),
         })),
       );
-
-      setTotal(data.totalElements || 0);
-    } catch (e) {
+    } catch {
       message.error("Không tải được danh sách đơn hàng");
     } finally {
       setLoading(false);
     }
-  }, [page, search, statusFilter, minDate, maxDate]);
+  }, [search, statusFilter, minDate, maxDate]);
+
+  const filteredItems = paymentMethod
+    ? items.filter((item) => item.paymentMethod === paymentMethod)
+    : items;
+  const visibleItems = filteredItems.slice(
+    page * pageSize,
+    (page + 1) * pageSize,
+  );
 
   // ================= DETAIL =================
   const fetchOrderDetail = async (id) => {
@@ -90,7 +106,7 @@ const AdminOrder = () => {
       });
 
       setModalOpen(true);
-    } catch (e) {
+    } catch {
       message.error("Không load được chi tiết đơn hàng");
     }
   };
@@ -103,20 +119,51 @@ const AdminOrder = () => {
   return (
     <>
       <UserHeader
-        title="Quản lý đơn hàng online"
-        description="Theo dõi và xử lý các đơn giao hàng"
+        title="Lịch sử các đơn hàng"
+        description="Xem các đơn hàng tại nhà hàng"
       />
 
       {/* FILTER */}
-      <ConsoleDateFilter search={search} onSearch={value=>{setPage(0);setSearch(value);}} placeholder="Tìm mã đơn..."
-        minDate={minDate} maxDate={maxDate} onMinDate={value=>{setPage(0);setMinDate(value);}} onMaxDate={value=>{setPage(0);setMaxDate(value);}}>
-
+      <ConsoleDateFilter
+        className="admin-order-payment-filter"
+        search={search}
+        onSearch={(value) => {
+          setPage(0);
+          setSearch(value);
+        }}
+        placeholder="Tìm mã đơn..."
+        minDate={minDate}
+        maxDate={maxDate}
+        onMinDate={(value) => {
+          setPage(0);
+          setMinDate(value);
+        }}
+        onMaxDate={(value) => {
+          setPage(0);
+          setMaxDate(value);
+        }}
+      >
+        <Select
+          aria-label="Lọc theo phương thức thanh toán"
+          placeholder="Tất cả phương thức thanh toán"
+          allowClear
+          value={paymentMethod}
+          options={[
+            { value: "CASH", label: "Tiền mặt tại bàn" },
+            { value: "COD", label: "Tiền mặt (COD)" },
+            { value: "ONLINE", label: "Thanh toán Online" },
+          ]}
+          onChange={(value) => {
+            setPage(0);
+            setPaymentMethod(value);
+          }}
+        />
       </ConsoleDateFilter>
 
       {/* TABLE */}
       <div className="admin-table-wrapper">
         <OrderTable
-          data={items}
+          data={visibleItems}
           loading={loading}
           onView={(record) => fetchOrderDetail(record.id)}
         />
@@ -126,7 +173,7 @@ const AdminOrder = () => {
       <AppPagination
         page={page}
         size={pageSize}
-        total={total}
+        total={filteredItems.length}
         onChange={setPage}
       />
 

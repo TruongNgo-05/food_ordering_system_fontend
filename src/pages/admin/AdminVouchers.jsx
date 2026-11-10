@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
+import { voucherPayload } from "../../utils/pricing";
 import { Form, Input, message } from "antd";
 import dayjs from "dayjs";
 import UserHeader from "../../components/user/UserHeader";
@@ -31,7 +32,7 @@ const AdminVouchers = () => {
   const [editForm] = Form.useForm();
 
   // ================= FETCH =================
-  const fetchVouchers = async () => {
+  const fetchVouchers = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -45,12 +46,12 @@ const AdminVouchers = () => {
 
       setItems(data?.content || []);
       setTotal(data?.totalElements || 0);
-    } catch (e) {
+    } catch {
       message.error("Load voucher thất bại");
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -58,20 +59,50 @@ const AdminVouchers = () => {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [page, search]);
+  }, [fetchVouchers, page, search]);
 
+  const [generating, setGenerating] = useState(false);
+  const generateCode = async () => {
+    setGenerating(true);
+    try {
+      const existing = new Set();
+      let page = 0;
+      let data;
+      do {
+        const res = await adminVoucherService.getAllVoucher({
+          page,
+          size: 100,
+          sort: "id,asc",
+        });
+        data = res.data?.data;
+        if (!data || !Array.isArray(data.content)) throw new Error();
+        data.content.forEach((v) =>
+          existing.add(String(v.voucherCode).toUpperCase()),
+        );
+        page++;
+      } while (page < data.totalPages);
+      let code;
+      do {
+        code =
+          "JLER" +
+          Array.from(
+            crypto.getRandomValues(new Uint8Array(8)),
+            (v) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[v % 32],
+          ).join("");
+      } while (existing.has(code));
+      createForm.setFieldValue("voucherCode", code);
+    } catch {
+      message.error("Không tải được các mã hiện có. Thử lại.");
+    } finally {
+      setGenerating(false);
+    }
+  };
   // ================= ADD =================
   const handleAdd = async () => {
     try {
       const values = await createForm.validateFields();
 
-      const payload = {
-        ...values,
-        discount: (values.discount || 0) * 1000,
-        minOrderValue: (values.minOrderValue || 0) * 1000,
-        startDate: values.startDate?.format("YYYY-MM-DDTHH:mm:ss"),
-        endDate: values.endDate?.format("YYYY-MM-DDTHH:mm:ss"),
-      };
+      const payload = voucherPayload(values);
 
       await adminVoucherService.createVoucher(payload);
 
@@ -91,13 +122,7 @@ const AdminVouchers = () => {
     try {
       const values = await editForm.validateFields();
 
-      const payload = {
-        ...values,
-        discount: (values.discount || 0) * 1000,
-        minOrderValue: (values.minOrderValue || 0) * 1000,
-        startDate: values.startDate?.format("YYYY-MM-DDTHH:mm:ss"),
-        endDate: values.endDate?.format("YYYY-MM-DDTHH:mm:ss"),
-      };
+      const payload = voucherPayload(values);
 
       await adminVoucherService.updateVoucher(editingRecord.id, payload);
 
@@ -129,7 +154,7 @@ const AdminVouchers = () => {
       {/* HEADER */}
       <UserHeader
         title="Quản lý voucher"
-        description="Quản lý mã giảm giá"
+        description="Quản lý Mã khuyến mãi"
         buttonText="Thêm voucher"
         handleAdd={() => {
           createForm.resetFields();
@@ -163,6 +188,7 @@ const AdminVouchers = () => {
       <div className="admin-table-wrapper">
         <VoucherTable
           data={items}
+          loading={loading}
           onView={async (record) => {
             try {
               const res = await adminVoucherService.getVoucherDetail(record.id);
@@ -170,7 +196,7 @@ const AdminVouchers = () => {
 
               setDetailRecord(data);
               setOpenDetail(true);
-            } catch (e) {
+            } catch {
               message.error("Không thể tải chi tiết voucher");
             }
           }}
@@ -178,7 +204,10 @@ const AdminVouchers = () => {
             setEditingRecord(record);
             editForm.setFieldsValue({
               ...record,
-              discount: record.discount / 1000,
+              discountType: record.discountType || "AMOUNT",
+              discount:
+                record.discount /
+                (record.discountType === "PERCENT" ? 1 : 1000),
               minOrderValue: record.minOrderValue / 1000,
               startDate: record.startDate ? dayjs(record.startDate) : null,
               endDate: record.endDate ? dayjs(record.endDate) : null,
@@ -207,6 +236,8 @@ const AdminVouchers = () => {
       />
       {/* CREATE */}
       <VoucherCreateModal
+        generating={generating}
+        onGenerateCode={generateCode}
         form={createForm}
         open={openAdd}
         onCancel={() => setOpenAdd(false)}
