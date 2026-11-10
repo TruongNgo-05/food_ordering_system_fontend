@@ -1634,20 +1634,49 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 8px;
     align-items: center;
+    min-width: 0;
   }
   .customer-orders-page .ord-card-right > :first-child {
     justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
   }
   .customer-orders-page .ord-card-payment {
     grid-column: 1;
     grid-row: 2;
     line-height: 1.4;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .customer-orders-page .ord-card-reorder-btn {
     grid-column: 2;
     grid-row: 1 / 3;
     min-height: 36px;
     padding: 6px 10px;
+  }
+  .customer-orders-page .ord-detail-card-top {
+    flex-direction: column;
+    min-width: 0;
+  }
+  .customer-orders-page .ord-detail-id-value {
+    font-size: 15px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .customer-orders-page .ord-detail-right {
+    align-items: flex-start;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .customer-orders-page .ord-detail-right .status-badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .customer-orders-page .ord-detail-payment {
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 }
 
