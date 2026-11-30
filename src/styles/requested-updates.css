@@ -488,8 +488,10 @@
   background: #c7a542 !important;
   border-color: #c7a542 !important;
 }
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
 .gallery-add-search .ant-input-search-button:hover {
   background: #ac8d35 !important;
+}
 }
 .table-order-unavailable {
   display: flex;
@@ -674,12 +676,6 @@
   min-height: 36px;
   margin-bottom: 8px;
 }
-.customer-table-order-page .table-order-greeting {
-  color: #e8e0d0;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
 .customer-table-order-page .table-order-header-row .brand-logo {
   width: fit-content;
 }
@@ -713,16 +709,6 @@
 .customer-menu-filters .customer-search {
   margin: 0;
 }
-.customer-menu-categories {
-  gap: 8px;
-  margin: 0;
-  padding: 9px 0 3px;
-  scrollbar-width: thin;
-}
-.customer-menu-categories .category-btn {
-  padding: 8px 14px;
-  font-size: 12px;
-}
 .customer-table-order-page .table-order-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 16px;
@@ -734,9 +720,6 @@
 }
 .customer-table-order-page .table-order-meta {
   min-width: 0;
-}
-.customer-table-order-page .table-order-meta .name {
-  overflow-wrap: anywhere;
 }
 @media (max-width: 767px) {
   .str-container .str-section-header .str-table-tools {
@@ -761,9 +744,6 @@
     margin-bottom: 6px;
     gap: 6px;
   }
-  .customer-table-order-page .table-order-greeting {
-    font-size: 10px;
-  }
   .customer-table-order-page .table-order-header-row .brand-logo__main {
     font-size: 1.1rem;
   }
@@ -773,23 +753,6 @@
   .customer-table-order-page .table-order-header-row .brand-logo__image {
     max-width: 116px;
     max-height: 28px;
-  }
-  .customer-table-order-page .table-order-header-row .brand-logo:hover {
-    transform: none;
-  }
-  .customer-table-order-page
-    .table-order-header-row
-    .brand-logo:hover
-    .brand-logo__main {
-    color: var(--gold);
-    letter-spacing: 0.1em;
-  }
-  .customer-table-order-page
-    .table-order-header-row
-    .brand-logo:hover
-    .brand-logo__sub {
-    letter-spacing: 0.28em;
-    opacity: 1;
   }
   .customer-table-order-page
     .table-order-sticky-context
@@ -805,14 +768,6 @@
   }
   .customer-table-order-page .table-order-table-value {
     font-size: 14px;
-  }
-  .customer-menu-categories {
-    gap: 6px;
-    padding: 7px 0 2px;
-  }
-  .customer-menu-categories .category-btn {
-    padding: 7px 11px;
-    font-size: 11px;
   }
   .customer-table-order-page .table-order-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

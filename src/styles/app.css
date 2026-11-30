@@ -32,19 +32,33 @@
   font-weight: 700 !important;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .layout.layout--dashboard .ant-btn-primary:hover {
   filter: brightness(1.06);
 }
 
+.user-header-add-btn:hover {
+  background: var(--gold) !important;
+  border-color: var(--gold) !important;
+  color: #fff !important;
+}
+}
+
 .user-header-add-btn,
-.user-header-add-btn:hover,
 .user-header-add-btn:focus {
   background: var(--gold) !important;
   border-color: var(--gold) !important;
   color: #fff !important;
 }
 
-.user-header-add-btn:hover,
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
+.user-header-add-btn:hover {
+  background: var(--gold-hover) !important;
+}
+}
+
 .user-header-add-btn:focus {
   background: var(--gold-hover) !important;
 }
@@ -58,8 +72,11 @@
   color: #0a0a0a !important;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .layout.layout--dashboard .ant-switch:hover {
   border-color: var(--gold) !important;
+}
 }
 .layout.layout--dashboard .ant-pagination-item-active {
   border-color: var(--gold) !important;
@@ -195,9 +212,12 @@
   font-weight: 700;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .layout.layout--customer .support-submit-btn:hover:not(:disabled) {
   filter: brightness(1.06);
   transform: translateY(-1px);
+}
 }
 
 .layout.layout--customer .dam-address-card {
@@ -250,10 +270,13 @@
   box-shadow: none !important;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .profile-update-modal .ant-btn-primary:hover,
 .profile-update-modal .profile-submit-btn:hover {
   filter: brightness(1.06) !important;
   transform: none !important;
+}
 }
 
 .profile-update-modal
@@ -268,11 +291,14 @@
   background: var(--gold) !important;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .profile-update-modal
   .profile-avatar-tabs
   .ant-tabs-tab:hover
   .ant-tabs-tab-btn {
   color: var(--gold-dark) !important;
+}
 }
 
 .profile-update-modal .profile-upload-label {
@@ -289,9 +315,12 @@
   transition: border-color 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .profile-update-modal .profile-upload-label:hover {
   border-color: var(--gold);
   color: var(--gold-dark);
+}
 }
 
 /* Global design tokens (modern / neutral) */
@@ -391,6 +420,8 @@ select {
   font-weight: 600;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .app-pagination .ant-pagination-item:hover,
 .app-pagination .ant-pagination-prev:hover,
 .app-pagination .ant-pagination-next:hover {
@@ -401,6 +432,7 @@ select {
 .app-pagination .ant-pagination-prev:hover button,
 .app-pagination .ant-pagination-next:hover button {
   color: var(--pagination-primary, #d39415);
+}
 }
 
 .app-pagination .ant-pagination-item-active {
@@ -451,9 +483,12 @@ select {
   color: #e8e0d0;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .category-btn:hover {
   transform: translateY(-1px);
   border-color: rgba(201, 168, 76, 0.5) !important;
+}
 }
 
 .category-btn.active {
@@ -593,9 +628,12 @@ select {
   animation-delay: var(--shake-delay, 0s);
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .floating-icon:hover {
   transform: scale(1.1);
   animation-play-state: paused;
+}
 }
 
 .floating-icon-zalo {
@@ -622,12 +660,15 @@ select {
   --ping-color: rgba(255, 94, 46, 0.3);
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .floating-icon-chat:hover,
 .staff-chat-button:hover {
   transform: translateY(-4px) scale(1.05);
   background: #ffd95a;
   box-shadow: 0 10px 24px rgba(244, 197, 66, 0.45);
   animation-play-state: paused;
+}
 }
 
 .floating-icon-chat:active,
@@ -675,9 +716,12 @@ select {
   transition: all 0.3s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .floating-icon:hover .floating-icon-label {
   opacity: 1;
   visibility: visible;
+}
 }
 
 .floating-icon-ping {
@@ -773,9 +817,12 @@ select {
   width: 100%;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .menu-item-card:hover {
   box-shadow: var(--menu-card-shadow);
   border-color: var(--menu-card-hover-border);
+}
 }
 
 .menu-item-thumbnail {
@@ -791,8 +838,11 @@ select {
   display: block;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .menu-item-card:hover .menu-item-thumbnail-img {
   transform: scale(1.06);
+}
 }
 
 .menu-item-fav-btn {
@@ -814,9 +864,12 @@ select {
     border-color 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .menu-item-fav-btn:hover {
   background: var(--menu-fav-hover-bg);
   border-color: var(--gold);
+}
 }
 
 .menu-item-info {
@@ -918,9 +971,12 @@ select {
   border: none;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .menu-item-action-btn.add:hover {
   filter: brightness(1.08);
   transform: translateY(-1px);
+}
 }
 
 .menu-item-action-btn.detail {
@@ -929,10 +985,13 @@ select {
   color: var(--text);
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .menu-item-action-btn.detail:hover {
   background: var(--menu-btn-hover-bg);
   border-color: var(--gold);
   color: var(--gold);
+}
 }
 
 .menu-item-card.compact {
@@ -1132,9 +1191,12 @@ select {
     transform 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .empty-state-btn:hover {
   filter: brightness(1.08);
   transform: translateY(-1px);
+}
 }
 
 @media (max-width: 480px) {

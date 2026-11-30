@@ -384,6 +384,7 @@ const Capnhatthongtin = ({
                     <button
                       type="button"
                       onClick={handleDeleteAvatar}
+                      className="profile-avatar-delete"
                       style={{
                         position: "absolute",
                         top: -8,
@@ -391,7 +392,6 @@ const Capnhatthongtin = ({
                         width: 28,
                         height: 28,
                         borderRadius: "50%",
-                        background: "#ef4444",
                         border: "none",
                         color: "#fff",
                         cursor: "pointer",
@@ -403,12 +403,6 @@ const Capnhatthongtin = ({
                         transition: "background-color 0.2s",
                         boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                         zIndex: 10,
-                      }}
-                      onMouseOver={(e) => {
-                        e.currentTarget.style.backgroundColor = "#dc2626";
-                      }}
-                      onMouseOut={(e) => {
-                        e.currentTarget.style.backgroundColor = "#ef4444";
                       }}
                       title="Xóa ảnh"
                     >

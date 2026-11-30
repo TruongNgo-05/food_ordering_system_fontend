@@ -11,7 +11,7 @@ const CustomerLayout = () => {
   return (
     <div className="layout layout--no-sider layout--customer">
       <div className="main-content">
-        {!isHomeRoute && <Header />}
+        {!isHomeRoute && <Header standardHeader />}
         <div className="content">
           <Outlet />
         </div>

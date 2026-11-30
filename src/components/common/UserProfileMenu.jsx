@@ -6,6 +6,7 @@ import {
   KeyOutlined,
   LogoutOutlined,
   UserOutlined,
+  DashboardOutlined,
 } from "@ant-design/icons";
 import { toast } from "react-toastify";
 import { AuthContext } from "../../context/authContext";
@@ -20,9 +21,10 @@ const UserProfileMenu = ({
   fallbackName = "User",
   className = "",
   dropdownPlacement = "bottomRight",
+  showAdminReturn = false,
 }) => {
   const navigate = useNavigate();
-  const { logout, userFullName, refreshUser, user } = useContext(AuthContext);
+  const { logout, userFullName, refreshUser, user, role, isLoggedIn } = useContext(AuthContext);
   const IMG_URL = import.meta.env.VITE_IMG_URL;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -88,6 +90,12 @@ const UserProfileMenu = ({
   };
 
   const menuItems = [
+    ...(showAdminReturn && isLoggedIn && role === "ADMIN" ? [{
+      key: "admin-return",
+      icon: <DashboardOutlined />,
+      label: "Quay về trang quản trị",
+      onClick: () => navigate("/admin"),
+    }, { type: "divider" }] : []),
     {
       key: "profile",
       icon: <UserOutlined />,

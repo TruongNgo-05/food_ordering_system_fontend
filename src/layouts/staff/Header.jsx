@@ -1,24 +1,5 @@
-import { MenuOutlined } from "@ant-design/icons";
-import UserProfileMenu from "../../components/common/UserProfileMenu";
+import DashboardHeader from "../common/DashboardHeader";
 
-const Header = ({ onMenuToggle }) => {
-  return (
-    <header className="header header--admin">
-      <div className="header-left">
-        <button
-          className="menu-toggle-btn"
-          onClick={onMenuToggle}
-          aria-label="Mở menu"
-        >
-          <MenuOutlined />
-        </button>
-      </div>
-
-      <div className="header-right">
-        <UserProfileMenu fallbackName="Nhân viên" />
-      </div>
-    </header>
-  );
-};
-
-export default Header;
+export default function Header({ onMenuToggle }) {
+  return <DashboardHeader onMenuToggle={onMenuToggle} fallbackName="Nhân viên" />;
+}

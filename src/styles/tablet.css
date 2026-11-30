@@ -1,0 +1,153 @@
+/* Tablet layout only. Phone and mouse-desktop styles stay in their original files. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .layout.layout--customer,
+  .layout--customer-page {
+    --jler-gutter: 24px;
+    --jler-header-height: 68px;
+  }
+  .layout--customer .customer-home-page.jler-smart-home {
+    --smart-full-height: 120px;
+    --smart-gutter: 24px;
+  }
+  .layout--customer .header.header--customer.jler-smart-header:not(.jler-standard-header):not(.jler-header-compact) {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    grid-template-areas: "burger logo actions" "filters filters filters";
+    grid-template-rows: 44px 46px;
+    gap: 10px;
+    padding: 9px var(--smart-gutter);
+  }
+  .layout--customer .jler-header-filters {
+    display: block;
+    width: 100%;
+  }
+  .layout--customer .jler-header-filters .customer-menu-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 38%);
+    grid-template-areas: "categories search";
+    align-items: center;
+    gap: 12px;
+  }
+  .layout--customer .jler-smart-header.jler-header-compact .jler-header-filters,
+  .layout--customer .jler-smart-header.jler-header-compact .customer-menu-filters {
+    display: contents;
+  }
+  .layout--customer .header.header--customer.jler-smart-header.jler-standard-header {
+    height: var(--jler-header-height);
+    min-height: var(--jler-header-height);
+    padding-inline: var(--jler-gutter);
+  }
+  .layout--customer .jler-smart-header .header-nav { top: 68px; }
+  .layout--customer .jler-smart-header .header-menu-backdrop { top: 68px; }
+  .layout--customer .jler-smart-header.header--menu-open .jler-header-account:has(.header-user-menu) { top: 80px; }
+  .layout--customer .customer-home-page .customer-hero { height: clamp(320px, 43vw, 470px); }
+  .layout--customer .customer-home-page .customer-hero-title { font-size: clamp(40px, 5vw, 58px) !important; }
+  .layout--customer :is(.customer-home-menu-grid, .customer-favorites-grid, .fd-related-grid) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+  .layout--customer .menu-item-card .menu-item-thumbnail { aspect-ratio: 4 / 3; }
+  .layout--customer .menu-item-info { padding: 12px !important; }
+  .layout--customer .menu-item-actions { flex-direction: row !important; gap: 6px !important; }
+  .layout--customer .menu-item-action-btn.add { flex: 0 0 44px; width: 44px !important; }
+  .layout--customer .menu-item-card.is-unavailable .add { flex: 1; width: auto !important; }
+  .layout--customer .menu-cart-label { display: none; }
+  .layout--customer .menu-item-action-btn.detail { flex: 1; min-width: 0; }
+  .layout--customer .menu-item-name { overflow-wrap: anywhere; }
+  .layout--customer .customer-home-content-wrap { padding: 20px var(--jler-gutter) 36px; }
+  .layout--customer .fd-main-card { gap: 20px; }
+  .layout--customer .cart-layout { flex-direction: column; align-items: stretch; }
+  .layout--customer .cart-layout :is(.cart-left, .cart-right) { width: 100%; min-width: 0; }
+
+  .customer-table-order-page .customer-table-order-container:has(.jler-qr-header) {
+    padding-top: calc(120px + env(safe-area-inset-top, 0px));
+  }
+  .customer-table-order-page .table-order-sticky-context.jler-qr-header {
+    grid-template-areas: ". brand cart" "filters filters filters";
+    padding-inline: 24px;
+    gap: 10px;
+  }
+  .customer-table-order-page .jler-qr-header .customer-menu-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 38%);
+    grid-template-areas: "categories search";
+    gap: 12px;
+  }
+  .customer-table-order-page .jler-qr-header.jler-qr-compact {
+    grid-template-areas: ". brand cart" "filters filters filters";
+  }
+  .customer-table-order-page .table-order-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    scroll-margin-top: calc(132px + env(safe-area-inset-top, 0px));
+  }
+  .customer-table-order-page .table-order-card { padding: 12px; }
+  .customer-table-order-page .table-order-card-top { flex-direction: column; align-items: stretch; gap: 10px; }
+  .customer-table-order-page .table-order-card-top > :is(img, span) {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 4 / 3;
+    flex: none;
+    object-fit: cover;
+  }
+  .customer-table-order-page .table-order-meta .name { font-size: 16px; }
+  .customer-table-order-page .table-order-actions button { min-width: 44px; min-height: 44px; }
+
+  /* Blog uses its original content and editor, without desktop scroll snapping on tablets. */
+  html:has(.blog-page) { scroll-snap-type: none; }
+  .blog-page :is(.blog_hero, section[id]) { scroll-snap-stop: normal; scroll-margin-top: 80px; }
+  .blog-page section[id] { min-height: 0; }
+  .blog-page :is(#blog_about-us, .blog_location-section) { gap: 32px; padding: 84px 32px 48px; }
+  .blog-page .blog_food-section { padding: 64px 0 40px; }
+  .blog-page .blog_food-card { width: 220px; height: 280px; }
+  .blog-page .blog_location-map { min-height: 320px; }
+  .blog-page .blog_location-map iframe { min-height: 320px; }
+  .blog-page #blog_navbar { padding-inline: 24px; }
+
+  .layout--dashboard .main-content { min-width: 0; }
+  .layout--dashboard .content { min-width: 0; padding: 18px; }
+  .layout--dashboard .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .layout--dashboard .ant-table-content { overflow-x: auto; }
+}
+
+/* The existing 1024px menu toggle now opens a real drawer on portrait tablets. */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .layout--dashboard .sider {
+    width: min(82vw, 18rem);
+    transform: translateX(-100%);
+    transition: transform .25s ease;
+    z-index: 200;
+  }
+  .layout--dashboard .sider.mobile-open { transform: translateX(0); }
+  .layout--dashboard .sider :is(.logo-text, .menu-text) { display: block; }
+  .layout--dashboard .sider-logo { justify-content: flex-start; padding: 1rem .875rem; }
+  .layout--dashboard .sider .menu-item { justify-content: flex-start; padding: .75rem .875rem; }
+  .layout--dashboard .main-content { margin-left: 0; width: 100%; }
+  .layout--dashboard .layout-overlay { position: fixed; inset: 0; background: #0006; border: none; z-index: 150; }
+}
+
+/* Larger tablets (e.g. iPad Pro landscape): retain desktop navigation, but no hover. */
+@media (min-width: 1101px) and (max-width: 1366px) and (pointer: coarse) {
+  .layout.layout--customer, .layout--customer-page { --jler-gutter: 28px; }
+  .layout--customer .menu-item-action-btn { min-height: 44px; }
+  .layout--customer .menu-item-action-btn.add { flex: 0 0 44px; width: 44px; }
+  .layout--customer .menu-item-card.is-unavailable .add { flex: 1; width: auto; }
+  .layout--customer .menu-cart-label { display: none; }
+  .customer-table-order-page .table-order-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .customer-table-order-page .table-order-card { padding: 12px; }
+  .customer-table-order-page .table-order-card-top { flex-direction: column; align-items: stretch; gap: 10px; }
+  .customer-table-order-page .table-order-card-top > :is(img, span) { width: 100% !important; height: auto !important; aspect-ratio: 4 / 3; flex: none; object-fit: cover; }
+  .customer-table-order-page .table-order-actions button { min-width: 44px; min-height: 44px; }
+  html:has(.blog-page) { scroll-snap-type: none; }
+  .blog-page section[id] { scroll-snap-stop: normal; min-height: 0; scroll-margin-top: 80px; }
+  .layout--dashboard .main-content, .layout--dashboard .content { min-width: 0; }
+  .layout--dashboard .ant-table-content { overflow-x: auto; }
+}
+
+/* Swipe through the original Blog cards on tablets; the animated desktop/phone loop stays intact. */
+@media (min-width: 768px) and (max-width: 1100px),
+       (min-width: 1101px) and (max-width: 1366px) and (pointer: coarse) {
+  .blog-page .blog_food-slider { overflow-x: auto; overflow-y: hidden; mask-image: none; -webkit-mask-image: none; overscroll-behavior-x: contain; scrollbar-width: thin; padding-inline: 24px; }
+  .blog-page .blog_food-track { animation: none; transform: none; gap: 16px; }
+  .blog-page .blog_food-card[data-carousel-copy="true"] { display: none; }
+  .blog-page .blog_food-overlay { transform: none; }
+}

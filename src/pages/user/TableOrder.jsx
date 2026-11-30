@@ -1,26 +1,26 @@
+import { getTimeGreeting } from "../../utils/timeGreeting";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import { ShoppingCartOutlined } from "@ant-design/icons";
+import useCompactHeader from "../../hooks/useCompactHeader";
 import FoodImage from "../../components/common/FoodImage";
 import BrandLogo from "../../components/common/BrandLogo";
 import CustomerMenuFilters from "../../components/common/CustomerMenuFilters";
+import CustomerMenuHeading from "../../components/customer/CustomerMenuHeading";
 import ConfirmOrderModal from "../../components/user/ConfirmOrderModal";
 import { T, fmt } from "../../constants/customerTheme";
 import { addTableOrderCode } from "../../data/detailOrderTable";
-import { getCategories } from "../../services/userService";
+import { getMenuCategories } from "../../services/menuService";
 import tableService from "../../services/user/tableService";
 
-const getTimeGreeting = (hour) => {
-  if (hour < 5 || hour >= 18) return "Chào buổi tối";
-  if (hour < 11) return "Chào buổi sáng";
-  if (hour < 13) return "Chào buổi trưa";
-  return "Chào buổi chiều";
-};
 
 const TableOrder = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const timeGreeting = getTimeGreeting(new Date().getHours());
+  const timeGreeting = getTimeGreeting();
+  const greetingName = localStorage.getItem("userFullName") || "Khách";
+  const { compact } = useCompactHeader();
 
   // TABLE
 
@@ -31,11 +31,12 @@ const TableOrder = () => {
   // MENU
 
   const [foods, setFoods] = useState([]);
+  const [foodCatalog, setFoodCatalog] = useState({});
   const [categories, setCategories] = useState([]);
 
   const [activeCategory, setActiveCategory] = useState(0);
+  const [loadedCategory, setLoadedCategory] = useState(0);
   const [search, setSearch] = useState("");
-  const [searchPlaceholder, setSearchPlaceholder] = useState("");
 
   const [qtyMap, setQtyMap] = useState({});
   const [showCart, setShowCart] = useState(false);
@@ -44,28 +45,8 @@ const TableOrder = () => {
   const flyingFoodId = useRef(0);
 
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const text = "Tìm món ăn...";
-    let index = 0;
-    let deleting = false;
-    let timeoutId;
-
-    const animatePlaceholder = () => {
-      index += deleting ? -1 : 1;
-      setSearchPlaceholder(text.slice(0, index));
-
-      if (index === text.length) deleting = true;
-      if (index === 0) deleting = false;
-
-      const delay =
-        index === text.length ? 900 : index === 0 ? 400 : deleting ? 65 : 105;
-      timeoutId = window.setTimeout(animatePlaceholder, delay);
-    };
-
-    timeoutId = window.setTimeout(animatePlaceholder, 400);
-    return () => window.clearTimeout(timeoutId);
-  }, []);
+  const [hasLoadedMenu, setHasLoadedMenu] = useState(false);
+  const menuRequestId = useRef(0);
 
   // ORDER MODAL
 
@@ -81,75 +62,78 @@ const TableOrder = () => {
 
   // LOAD CATEGORY
 
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     try {
-      const res = await getCategories();
-
-      const list = res.data?.data?.content || [];
-
-      setCategories([
-        {
-          id: 0,
-          name: "Tất cả",
-        },
-        ...list.map((cat) => ({
-          id: cat.id,
-          name: cat.name,
-        })),
-      ]);
+      setCategories(await getMenuCategories());
     } catch (err) {
       console.error("Lỗi load categories:", err);
 
       toast.error("Không tải được danh mục");
     }
-  };
+  }, []);
 
   // LOAD MENU
 
-  const loadMenuTable = useCallback(async () => {
+  const loadMenuTable = useCallback(async (categoryId = 0) => {
+    const requestId = ++menuRequestId.current;
     try {
       setLoading(true);
 
       const res = await tableService.menuTable({
         table: tableFromQr,
+        ...(categoryId !== 0 && { categoryId }),
       });
 
-      const fetchedFoods = res.data?.foods || [];
+      const fetchedFoods = (res.data?.foods || []).map((food) => ({
+        ...food,
+        name: food.name ?? food.foodName ?? food.food_name ?? "",
+      }));
 
-      setFoods(fetchedFoods);
+      if (requestId === menuRequestId.current) {
+        setFoods(fetchedFoods);
+        setFoodCatalog((current) => ({
+          ...current,
+          ...Object.fromEntries(fetchedFoods.map((food) => [food.id, food])),
+        }));
+        setLoadedCategory(categoryId);
 
-      if (res.data?.table?.tableNumber) {
-        setTableNumber(res.data.table.tableNumber);
+        if (res.data?.table?.tableNumber) {
+          setTableNumber(res.data.table.tableNumber);
+        }
       }
     } catch (error) {
-      console.error("Lỗi load menu:", error);
-
-      toast.error("Không tải được menu");
+      if (requestId === menuRequestId.current) {
+        console.error("Lỗi load menu:", error);
+        toast.error("Không tải được menu");
+      }
     } finally {
-      setLoading(false);
+      if (requestId === menuRequestId.current) {
+        setLoading(false);
+        setHasLoadedMenu(true);
+      }
     }
   }, [tableFromQr]);
-
-  // INITIAL LOAD
 
   useEffect(() => {
     if (!tableFromQr) {
       setLoading(false);
-
       toast.warning("Không tìm thấy thông tin bàn");
-
       return;
     }
 
-    loadMenuTable();
+    loadMenuTable(activeCategory);
+  }, [activeCategory, loadMenuTable, tableFromQr]);
+
+  useEffect(() => {
     fetchCategories();
-  }, [loadMenuTable, tableFromQr]);
+  }, [fetchCategories]);
 
   // NORMALIZE SEARCH
 
   const normalizeText = (text = "") => {
     return text
       .toString()
+      .replace(/đ/gi, "d")
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
@@ -168,25 +152,28 @@ const TableOrder = () => {
 
       const matchCategory =
         activeCategory === 0 ||
-        food.categoryId === activeCategory ||
-        food.category_id === activeCategory;
+        loadedCategory === activeCategory ||
+        String(food.categoryId ?? food.category_id ?? food.category?.id) === String(activeCategory);
 
       const matchSearch = !keyword || foodName.includes(keyword);
 
       return matchCategory && matchSearch;
     });
-  }, [foods, activeCategory, search]);
+  }, [foods, activeCategory, loadedCategory, search]);
 
   // SELECTED ITEMS
 
   const selectedItems = useMemo(() => {
-    return foods
-      .filter((food) => (qtyMap[food.id] || 0) > 0)
-      .map((food) => ({
-        ...food,
-        qty: qtyMap[food.id],
-      }));
-  }, [foods, qtyMap]);
+    return Object.entries(qtyMap)
+      .filter(([, qty]) => qty > 0)
+      .map(([foodId, qty]) => foodCatalog[foodId] && ({
+        ...foodCatalog[foodId],
+        qty,
+      }))
+      .filter(Boolean);
+  }, [foodCatalog, qtyMap]);
+
+  const cartCount = selectedItems.reduce((sum, item) => sum + item.qty, 0);
 
   // SUBTOTAL
 
@@ -234,7 +221,6 @@ const TableOrder = () => {
     setFlyingFood({
       id: ++flyingFoodId.current,
       image: food.image,
-      name: food.name,
       startX,
       startY,
       deltaX: target.left + target.width / 2 - (startX + 22),
@@ -340,7 +326,7 @@ const TableOrder = () => {
       toast.success("Gọi món thành công");
 
       // Load lại menu / trạng thái bàn
-      await loadMenuTable();
+      await loadMenuTable(activeCategory);
 
       // Giữ nguyên QR bàn
       navigate(`/table-order?table=${tableNumber}`, {
@@ -356,9 +342,16 @@ const TableOrder = () => {
     }
   };
 
+  const tableIdentifier = (
+    <div className="table-order-table-input-wrap">
+      <span className="table-order-table-label">Bàn</span>
+      <span className="table-order-table-value">{tableNumber}</span>
+    </div>
+  );
+
   // LOADING
 
-  if (loading) {
+  if (loading && !hasLoadedMenu) {
     return (
       <div
         className="layout--customer-page customer-table-order-page"
@@ -387,43 +380,50 @@ const TableOrder = () => {
             HEADER
         ================================================= */}
 
-        <div className="table-order-sticky-context">
+        <div className={`table-order-sticky-context jler-qr-header${compact ? " jler-qr-compact" : ""}`}>
           <div className="table-order-header-row">
             <BrandLogo
               as="button"
+              className="header-logo-text"
               ariaLabel="Cuộn lên đầu trang"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             />
-            <span className="table-order-greeting">{timeGreeting}</span>
-            <div className="table-order-table-input-wrap">
-              <label>Số bàn</label>
-              <span className="table-order-table-value">{tableNumber}</span>
-            </div>
+            <button type="button" className="jler-qr-cart" aria-label="Mở giỏ hàng tại bàn" onClick={() => setShowCart(true)} disabled={!cartCount}>
+              <ShoppingCartOutlined />
+              {cartCount > 0 && <span>{cartCount}</span>}
+            </button>
           </div>
 
           <CustomerMenuFilters
+            localFoods={filteredFoods}
+            onSearchSubmit={() => document.getElementById("table-order-menu-results")?.scrollIntoView?.({ behavior: "smooth", block: "start" })}
             keyword={search}
             onKeywordChange={setSearch}
-            placeholder={searchPlaceholder}
+            placeholder="Tìm tên món ăn..."
             categories={categories}
             activeCategoryId={activeCategory}
             resultsTargetId="table-order-menu-results"
-            onCategoryChange={(id) => setActiveCategory(id)}
+            onCategoryChange={setActiveCategory}
+            searchRightAddon={compact ? tableIdentifier : null}
           />
         </div>
+        <CustomerMenuHeading
+          timeGreeting={timeGreeting}
+          greetingName={greetingName}
+          className="jler-qr-menu-heading"
+          titleExtra={compact ? null : tableIdentifier}
+        />
         {/* =================================================
             FOOD GRID
         ================================================= */}
 
         <div id="table-order-menu-results" className="table-order-grid">
-          {filteredFoods.length === 0 ? (
-            <div
-              style={{
-                width: "100%",
-                textAlign: "center",
-                padding: "40px 0",
-              }}
-            >
+          {loading ? (
+            <div className="table-order-empty">
+              <p>Đang tải món ăn...</p>
+            </div>
+          ) : filteredFoods.length === 0 ? (
+            <div className="table-order-empty">
               <p>Không tìm thấy món ăn</p>
             </div>
           ) : (
@@ -470,10 +470,9 @@ const TableOrder = () => {
                       <span>{qty}</span>
 
                       <button
-                        disabled={food.status === false}
                         onClick={(event) => addFoodToCart(food, event)}
                       >
-                        {food.status === false ? "Tạm hết" : "+"}
+                        +
                       </button>
                     </div>
                   )}
@@ -494,7 +493,7 @@ const TableOrder = () => {
             onClick={() => setShowCart(true)}
             disabled={selectedItems.length === 0}
           >
-            Giỏ hàng ({selectedItems.reduce((sum, item) => sum + item.qty, 0)})
+            Giỏ hàng ({cartCount})
           </button>
         </div>
 

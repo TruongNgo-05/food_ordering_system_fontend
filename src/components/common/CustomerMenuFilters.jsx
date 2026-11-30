@@ -1,5 +1,5 @@
 import Categories from "./Categories";
-import CustomerSearch from "./CustomerSearch";
+import SmartMenuSearch from "./SmartMenuSearch";
 
 export default function CustomerMenuFilters({
   keyword,
@@ -9,6 +9,9 @@ export default function CustomerMenuFilters({
   activeCategoryId,
   onCategoryChange,
   resultsTargetId,
+  localFoods,
+  onSearchSubmit,
+  searchRightAddon = null,
 }) {
   const handleCategoryChange = (id) => {
     if (id === activeCategoryId) return;
@@ -17,7 +20,7 @@ export default function CustomerMenuFilters({
 
     if (resultsTargetId) {
       window.requestAnimationFrame(() => {
-        document.getElementById(resultsTargetId)?.scrollIntoView({
+        document.getElementById(resultsTargetId)?.scrollIntoView?.({
           behavior: "smooth",
           block: "start",
         });
@@ -26,12 +29,15 @@ export default function CustomerMenuFilters({
   };
 
   return (
-    <div className="customer-menu-filters">
-      <CustomerSearch
+    <div className="customer-menu-filters" role="group" aria-label="Tìm kiếm và lọc món ăn">
+      <SmartMenuSearch
         keyword={keyword}
         onKeywordChange={onKeywordChange}
+        onSearchSubmit={onSearchSubmit}
+        activeCategoryId={activeCategoryId}
         placeholder={placeholder}
-        ariaLabel="Tìm món ăn"
+        localFoods={localFoods}
+        rightAddon={searchRightAddon}
       />
       <Categories
         categories={categories}

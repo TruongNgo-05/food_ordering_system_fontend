@@ -13,6 +13,7 @@
     "format:check": "prettier --check src tests *.js *.json"
   },
   "dependencies": {
+    "@ant-design/cssinjs": "2.1.2",
     "@ant-design/icons": "^6.3.4",
     "@stomp/stompjs": "^7.3.0",
     "antd": "^6.3.2",

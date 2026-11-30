@@ -8,7 +8,8 @@ import BrandLogo from "../../components/common/BrandLogo";
 import UserHeader from "../../components/user/UserHeader";
 import Footer from "../../layouts/Footer";
 import { useNavigate } from "react-router-dom";
-import { getBanner, getFoods } from "../../services/userService";
+import { getFoods } from "../../services/userService";
+import { getMenuBanners } from "../../services/menuService";
 
 const Blog = () => {
   const embedded =
@@ -95,12 +96,11 @@ const Blog = () => {
   /* ── nav ── */
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
 
   /* ── hero slider ── */
   const [slides, setSlides] = useState([]);
   const [foods, setFoods] = useState([]);
-
-  /* ── gallery lightbox ── */
 
   /* ── modals ── */
   const [showBookingModal, setShowBookingModal] = useState(false);
@@ -119,23 +119,29 @@ const Blog = () => {
     return () => window.removeEventListener("scroll", fn);
   }, []);
 
-  // useEffect(() => {
-  //   const aboutSection = document.getElementById("blog_about-us");
-  //   if (!aboutSection) return;
+  useEffect(() => {
+    const sections = ["blog_about-us", "blog_food", "blog_location"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
 
-  //   const observer = new IntersectionObserver(
-  //     ([entry]) => {
-  //       if (entry.isIntersecting) {
-  //         aboutSection.classList.add("blog-about-visible");
-  //         observer.disconnect();
-  //       }
-  //     },
-  //     { threshold: 0.15 },
-  //   );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (first, second) =>
+              first.boundingClientRect.top - second.boundingClientRect.top,
+          )[0];
 
-  //   observer.observe(aboutSection);
-  //   return () => observer.disconnect();
-  // }, []);
+        if (current) setActiveSection(current.target.id);
+      },
+      { rootMargin: "-20% 0px -60% 0px" },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const sections = ["blog_about-us", "blog_food", "blog_location"]
       .map((id) => document.getElementById(id))
@@ -160,16 +166,7 @@ const Blog = () => {
   useEffect(() => {
     const loadBanners = async () => {
       try {
-        const res = await getBanner();
-
-        const banners = (res.data?.data || []).map((item) => ({
-          id: item.id,
-          title: item.title,
-          desc: item.description,
-          image: item.imageUrl,
-        }));
-
-        setSlides(banners);
+        setSlides(await getMenuBanners());
       } catch (error) {
         console.error("Load banner failed:", error);
       }
@@ -202,7 +199,7 @@ const Blog = () => {
         if (
           embedded &&
           !event.target.closest(
-            '[contenteditable], .customer-hero-dot, .header-burger, a[href^="#"]',
+            '[contenteditable], .customer-hero-dot, .header-burger, .header-menu-backdrop, a[href^="#"]',
           )
         ) {
           event.preventDefault();
@@ -213,7 +210,7 @@ const Blog = () => {
       {/* ══ NAVBAR ══ */}
       <header
         id="blog_navbar"
-        className={`header header--customer ${scrolled ? "header--scrolled" : ""}`}
+        className={`header header--customer ${scrolled ? "header--scrolled" : ""} ${menuOpen ? "header--menu-open" : ""}`}
       >
         <div className="header-brand">
           <BrandLogo
@@ -226,52 +223,75 @@ const Blog = () => {
           />
         </div>
 
-        <ul className={`header-nav ${menuOpen ? "header-nav--open" : ""}`}>
+        {menuOpen && (
+          <button
+            type="button"
+            className="header-menu-backdrop"
+            aria-label="Đóng menu điều hướng"
+            onClick={() => setMenuOpen(false)}
+          />
+        )}
+
+        <ul
+          id="blog-navigation"
+          aria-label="Điều hướng chính"
+          className={`header-nav ${menuOpen ? "header-nav--open" : ""}`}
+        >
           <li>
             <a
-              className="header-nav-link"
+              className={`header-nav-link ${activeSection === "blog_about-us" ? "header-nav-link--active" : ""}`}
               href="#blog_about-us"
-              onClick={() => setMenuOpen(false)}
+              onClick={() => {
+                setActiveSection("blog_about-us");
+                setMenuOpen(false);
+              }}
             >
               {text("nav.about", "Về Chúng Tôi")}
             </a>
           </li>
           <li>
             <a
-              className="header-nav-link"
+              className={`header-nav-link ${activeSection === "blog_food" ? "header-nav-link--active" : ""}`}
               href="#blog_food"
-              onClick={() => setMenuOpen(false)}
+              onClick={() => {
+                setActiveSection("blog_food");
+                setMenuOpen(false);
+              }}
             >
               {text("nav.menu", "Thực Đơn")}
             </a>
           </li>
           <li>
             <a
-              className="header-nav-link"
+              className={`header-nav-link ${activeSection === "blog_location" ? "header-nav-link--active" : ""}`}
               href="#blog_location"
-              onClick={() => setMenuOpen(false)}
+              onClick={() => {
+                setActiveSection("blog_location");
+                setMenuOpen(false);
+              }}
             >
               {text("nav.location", "Địa Điểm")}
             </a>
           </li>
 
-          <li>
-            <button
-              className="customer-banner-btn-primary"
-              onClick={() => {
-                setShowBookingModal(true);
-                setMenuOpen(false);
-              }}
-            >
-              {text("book.short", "Đặt Bàn")}
-            </button>
-          </li>
         </ul>
 
         <button
+          type="button"
+          className="blog-header-booking customer-banner-btn-primary"
+          onClick={() => {
+            setShowBookingModal(true);
+            setMenuOpen(false);
+          }}
+        >
+          {text("book.short", "Đặt Bàn")}
+        </button>
+        <button
           className={`header-burger ${menuOpen ? "header-burger--open" : ""}`}
           onClick={() => setMenuOpen((v) => !v)}
-          aria-label="menu"
+          aria-label={menuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+          aria-expanded={menuOpen}
+          aria-controls="blog-navigation"
         >
           <span />
           <span />
@@ -332,7 +352,7 @@ const Blog = () => {
               {text("about.tag3", "#Best_Bar_in_Hanoi_Stunning_View")}
             </span>
           </div>
-          <div style={{ display: "flex", gap: "14px", flexWrap: "wrap" }}>
+          <div className="blog_about-actions">
             <button
               className="customer-banner-btn-primary"
               onClick={() => setShowBookingModal(true)}
@@ -394,7 +414,7 @@ const Blog = () => {
         <div className="blog_food-slider">
           <div className="blog_food-track">
             {[...foods, ...foods].map((food, index) => (
-              <div className="blog_food-card" key={`${food.id}-${index}`}>
+              <div className="blog_food-card" key={`${food.id}-${index}`} data-carousel-copy={index >= foods.length ? "true" : undefined} aria-hidden={index >= foods.length ? true : undefined}>
                 <img src={food.image} alt={food.name} loading="lazy" />
 
                 <div className="blog_food-overlay">
@@ -404,7 +424,7 @@ const Blog = () => {
             ))}
           </div>
         </div>
-        <div style={{ textAlign: "center", marginTop: "32px" }}>
+        <div className="blog_full-menu-action">
           <a
             href="https://drive.google.com/file/d/1qpwItu_BH9yMxfeptIN0U2LPbvqX7Vqh/view?usp=sharing"
             target="_blank"

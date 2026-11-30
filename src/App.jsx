@@ -1,6 +1,7 @@
-import { useContext } from "react";
+import { useContext, useSyncExternalStore } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
+import { getDesktopHover, subscribeDesktopHover } from "./utils/desktopHover";
 import { AuthContext } from "./context/authContext";
 import Login from "./pages/login/Login";
 import ResetPassword from "./pages/login/ResetPassword";
@@ -44,26 +45,10 @@ import MySupport from "./pages/customer/MySupport";
 import CustomerTableOrder from "./pages/user/TableOrder";
 import TableQrSamples from "./pages/user/TableQrSamples";
 
-// AUTH CONTEXT
-
-// LOGIN
-
-// ROUTER
-
-// ERROR
-
-// ADMIN
-
-// STAFF
-
-// CUSTOMER
-
 // TRANG CHỦ THEO ROLE
 
 const HomeRedirect = () => {
-  const { isLoggedIn, authLoading } = useContext(AuthContext);
-
-  const role = localStorage.getItem("role");
+  const { isLoggedIn, authLoading, role } = useContext(AuthContext);
   if (authLoading) return <div className="customer-loading">Đang tải...</div>;
 
   // ADMIN -> Trang quản trị
@@ -80,9 +65,8 @@ const HomeRedirect = () => {
   return <CustomerLayout />;
 };
 
-// APP
-
 const App = () => {
+  const desktopHover = useSyncExternalStore(subscribeDesktopHover, getDesktopHover, () => false);
   return (
     <>
       <Routes>
@@ -93,8 +77,9 @@ const App = () => {
           <Route index element={<CustomerHome />} />
         </Route>
 
-        {/* Link cũ /home chuyển về / */}
-        <Route path="/home" element={<Navigate to="/" replace />} />
+        <Route path="/home" element={<CustomerLayout />}>
+          <Route index element={<CustomerHome />} />
+        </Route>
 
         {/* =========================
             CUSTOMER
@@ -242,7 +227,7 @@ const App = () => {
         autoClose={3000}
         newestOnTop
         closeOnClick
-        pauseOnHover
+        pauseOnHover={desktopHover}
       />
     </>
   );

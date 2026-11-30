@@ -13,7 +13,7 @@ const Categories = ({
   }
 
   return (
-    <div className={className}>
+    <div className={className} role="group" aria-label="Danh mục món ăn" tabIndex={0}>
       {categories.map((cat) => {
         const isActive = activeCategoryId === cat.id;
 
@@ -21,6 +21,7 @@ const Categories = ({
           <button
             key={`cat-${cat.id}`}
             type="button"
+            aria-pressed={isActive}
             className={`${buttonClassName} ${isActive ? activeButtonClassName : ""}`}
             style={
               isActive ? { ...buttonStyle, ...activeButtonStyle } : buttonStyle

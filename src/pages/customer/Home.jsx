@@ -1,3 +1,4 @@
+import { getTimeGreeting } from "../../utils/timeGreeting";
 import NotificationPopup from "../../components/customer/NotificationPopup";
 import {
   useState,
@@ -13,12 +14,13 @@ import { EmptyState } from "../../components/customer/SharedUI";
 import MenuItemCard from "../../components/customer/MenuItemCard";
 import FoodImage from "../../components/common/FoodImage";
 import Banner from "../../components/customer/Banner";
-import UserHeader from "../../components/user/UserHeader";
 import CustomerMenuFilters from "../../components/common/CustomerMenuFilters";
+import CustomerMenuHeading from "../../components/customer/CustomerMenuHeading";
 import CustomerLoadingModal from "../../components/common/CustomerLoadingModal";
 import Header from "../../layouts/customer/Header";
 import AppPagination from "../../components/common/AppPagination";
-import { getBanner, getCategories, getFoods } from "../../services/userService";
+import { getFoods } from "../../services/userService";
+import { getMenuBanners, getMenuCategories } from "../../services/menuService";
 import { useCustomerData } from "../../hooks/useCustomerData";
 import { confirmLoginWithModal } from "../../utils/authGuards";
 import { useAuth } from "../../hooks/useAuth";
@@ -26,12 +28,6 @@ import Footer from "../../layouts/Footer";
 
 let cachedHomeView = null;
 
-const getTimeGreeting = (hour) => {
-  if (hour < 5 || hour >= 18) return "Chào buổi tối";
-  if (hour < 11) return "Chào buổi sáng";
-  if (hour < 13) return "Chào buổi trưa";
-  return "Chào buổi chiều";
-};
 
 const Home = () => {
   const navigate = useNavigate();
@@ -68,14 +64,12 @@ const Home = () => {
   );
   const [loadingCategoryId, setLoadingCategoryId] = useState(null);
   const [flyingFoods, setFlyingFoods] = useState([]);
-  const [homeHeaderHidden, setHomeHeaderHidden] = useState(false);
   const foodRequestId = useRef(0);
   const categoryLoadRef = useRef(null);
   const categoryLoadTimerRef = useRef(null);
   const categoryLoadIdRef = useRef(0);
 
   const [search, setSearch] = useState(restoredView?.search ?? "");
-  const [searchPlaceholder, setSearchPlaceholder] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState(
     restoredView?.debouncedSearch ?? "",
   );
@@ -87,83 +81,16 @@ const Home = () => {
   const [greetingName, setGreetingName] = useState(
     () => localStorage.getItem("userFullName") || "Khách",
   );
-  const timeGreeting = getTimeGreeting(new Date().getHours());
+  const timeGreeting = getTimeGreeting();
   const requireLoginAction = useCallback(() => {
     confirmLoginWithModal(navigate);
   }, [navigate]);
 
   useEffect(() => {
-    let previousScrollY = window.scrollY;
-    const mobileViewport = window.matchMedia("(max-width: 768px)");
-
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      const scrollDelta = currentScrollY - previousScrollY;
-      const filters = document.querySelector(".customer-home-sticky-filters");
-
-      if (!mobileViewport.matches || currentScrollY < 80) {
-        setHomeHeaderHidden(false);
-      } else if (scrollDelta > 3 && filters) {
-        const filtersTop = filters.getBoundingClientRect().top;
-        const stickyTop = Number.parseFloat(
-          window.getComputedStyle(filters).top,
-        );
-        setHomeHeaderHidden(filtersTop <= stickyTop + 1);
-      } else if (scrollDelta < -3) {
-        setHomeHeaderHidden(false);
-      }
-
-      previousScrollY = currentScrollY;
-    };
-
-    const handleViewportChange = () => {
-      if (!mobileViewport.matches) setHomeHeaderHidden(false);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    mobileViewport.addEventListener("change", handleViewportChange);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      mobileViewport.removeEventListener("change", handleViewportChange);
-    };
-  }, []);
-
-  useEffect(() => {
-    const text = "Tìm món ăn...";
-    let index = 0;
-    let deleting = false;
-    let timeoutId;
-
-    const animatePlaceholder = () => {
-      index += deleting ? -1 : 1;
-      setSearchPlaceholder(text.slice(0, index));
-
-      if (index === text.length) deleting = true;
-      if (index === 0) deleting = false;
-
-      const delay =
-        index === text.length ? 900 : index === 0 ? 400 : deleting ? 65 : 105;
-      timeoutId = window.setTimeout(animatePlaceholder, delay);
-    };
-
-    timeoutId = window.setTimeout(animatePlaceholder, 400);
-    return () => window.clearTimeout(timeoutId);
-  }, []);
-
-  useEffect(() => {
     if (restoredView) return;
     const fetchBanners = async () => {
       try {
-        const res = await getBanner();
-
-        const mapped = (res.data.data || []).map((b) => ({
-          id: b.id,
-          title: b.title,
-          desc: b.description,
-          image: b.imageUrl,
-        }));
-
-        setBanners(mapped);
+        setBanners(await getMenuBanners());
       } catch (err) {
         console.error("Lỗi load banner:", err);
       } finally {
@@ -178,17 +105,7 @@ const Home = () => {
     if (restoredView) return;
     const fetchCategories = async () => {
       try {
-        const res = await getCategories();
-
-        const list = res.data?.data?.content || [];
-
-        setCategories([
-          { id: 0, name: "Tất cả" },
-          ...list.map((c) => ({
-            id: c.id,
-            name: c.name,
-          })),
-        ]);
+        setCategories(await getMenuCategories());
       } catch (err) {
         console.error("Lỗi load categories:", err);
       } finally {
@@ -434,38 +351,21 @@ const Home = () => {
   }, []);
 
   const scrollToMenu = () => {
-    const bannerEl = document.querySelector(".customer-hero");
-
-    if (!bannerEl) return;
-
-    const bottom = bannerEl.getBoundingClientRect().bottom + window.scrollY;
-
-    window.scrollTo({
-      top: Math.max(0, bottom - 35),
-      behavior: "smooth",
-    });
+    document.getElementById("customer-menu-header")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   };
 
   return (
     <div
-      className={`customer-home-page ${homeHeaderHidden ? "customer-home-page--header-hidden" : ""}`}
+      className="customer-home-page jler-smart-home"
       style={{ background: T.bg }}
     >
       <NotificationPopup isLoggedIn={isLoggedIn} />
-      <Banner data={banners} onViewMenu={scrollToMenu} header={<Header />} />
-
-      <div id="customer-menu-header" className="customer-home-header-wrap">
-        <UserHeader
-          title="Thực đơn"
-          description={`${timeGreeting}, ${greetingName} 👋`}
-        />
-      </div>
-
-      <div className="customer-home-sticky-filters">
+      <Header menuFilters={
         <CustomerMenuFilters
+          onSearchSubmit={() => document.getElementById("customer-menu-section")?.scrollIntoView?.({ behavior: "smooth", block: "start" })}
           keyword={search}
           onKeywordChange={setSearch}
-          placeholder={searchPlaceholder}
+          placeholder="Tìm tên món ăn..."
           categories={categories}
           activeCategoryId={activeCat}
           resultsTargetId="customer-menu-section"
@@ -480,7 +380,16 @@ const Home = () => {
             setPage(0);
           }}
         />
-      </div>
+      } />
+      <Banner data={banners} onViewMenu={scrollToMenu} />
+
+      <CustomerMenuHeading
+        id="customer-menu-header"
+        timeGreeting={timeGreeting}
+        greetingName={greetingName}
+        count={hasLoadedFoods ? totalFoods : null}
+      />
+
 
       <CustomerLoadingModal open={loadingCategoryId !== null} />
 
@@ -513,11 +422,11 @@ const Home = () => {
 
       <div id="customer-menu-section" className="customer-home-content-wrap">
         {loadingFoods ? (
-          <div className="customer-loading" style={{ color: T.textSub }}>
+          <div className="customer-loading" style={{ color: T.muted }}>
             Đang tải...
           </div>
         ) : foods.length === 0 ? (
-          <EmptyState title="Không có món" desc="Thử lại nhé" />
+          <EmptyState title="Không tìm thấy món ăn" desc="Thử từ khóa khác hoặc chọn danh mục khác." />
         ) : (
           <div className="customer-home-menu-grid">
             {foods.map((item) => (
@@ -545,7 +454,7 @@ const Home = () => {
               setPage(newPage);
               document
                 .getElementById("customer-menu-section")
-                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                ?.scrollIntoView?.({ behavior: "smooth", block: "start" });
             }}
           />
         )}

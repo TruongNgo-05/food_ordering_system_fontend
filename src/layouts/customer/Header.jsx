@@ -7,12 +7,15 @@ import {
   ShoppingCartOutlined,
   UnorderedListOutlined,
   CustomerServiceOutlined,
+  UserOutlined,
+  UserAddOutlined,
 } from "@ant-design/icons";
 import { AuthContext } from "../../context/authContext";
 import { useCustomerData } from "../../hooks/useCustomerData";
 import CartModal from "../../components/user/CartModal";
 import BrandLogo from "../../components/common/BrandLogo";
 import UserProfileMenu from "../../components/common/UserProfileMenu";
+import useCompactHeader from "../../hooks/useCompactHeader";
 import { confirmLoginWithModal } from "../../utils/authGuards";
 
 const navItems = [
@@ -49,11 +52,11 @@ const navItems = [
   },
 ];
 
-const Header = () => {
+const Header = ({ menuFilters = null, standardHeader = false }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const isHome = pathname === "/home" || pathname === "/home/";
+  const isHome = pathname === "/" || pathname === "/home" || pathname === "/home/";
 
   const { isLoggedIn } = useContext(AuthContext);
 
@@ -66,27 +69,30 @@ const Header = () => {
     removeItem,
   } = useCustomerData();
 
-  const [scrolled, setScrolled] = useState(false);
+  const { scrolled, compact } = useCompactHeader();
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 60);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
 
     return () => {
       document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 1101px)");
+    const onResize = () => { if (desktop.matches) setMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onResize);
     };
   }, [menuOpen]);
 
@@ -114,6 +120,9 @@ const Header = () => {
           header--customer
           ${scrolled || !isHome ? "header--scrolled" : ""}
           ${menuOpen ? "header--menu-open" : ""}
+          ${menuFilters ? "jler-smart-header" : ""}
+          ${standardHeader && !menuFilters ? "jler-smart-header jler-standard-header" : ""}
+          ${menuFilters && compact && !menuOpen ? "jler-header-compact" : ""}
         `}
       >
         {/* Logo */}
@@ -134,6 +143,8 @@ const Header = () => {
 
         {/* Navigation */}
         <ul
+          id="customer-navigation"
+          aria-label="Điều hướng chính"
           className={`
             header-nav
             ${menuOpen ? "header-nav--open" : ""}
@@ -160,7 +171,7 @@ const Header = () => {
                   className={({ isActive }) =>
                     `
                     header-nav-link
-                    ${isActive ? "header-nav-link--active" : ""}
+                    ${isActive || (item.to === "/home" && isHome) ? "header-nav-link--active" : ""}
                     `
                   }
                   onClick={(e) => handleNavClick(e, item.to)}
@@ -176,6 +187,16 @@ const Header = () => {
               )}
             </li>
           ))}
+          {!isLoggedIn && (
+            <li className="header-mobile-register">
+              <NavLink to="/login" className="header-nav-link" onClick={() => setMenuOpen(false)}>
+                <UserOutlined /> Đăng nhập
+              </NavLink>
+              <NavLink to="/register" className="header-nav-link" onClick={() => setMenuOpen(false)}>
+                <UserAddOutlined /> Đăng ký tài khoản
+              </NavLink>
+            </li>
+          )}
         </ul>
 
         {/* Actions */}
@@ -196,9 +217,11 @@ const Header = () => {
           </button>
 
           {/* User */}
+          <div className="jler-header-account">
           {isLoggedIn ? (
             <UserProfileMenu
               fallbackName="Khách hàng"
+              showAdminReturn
               className="header-user-menu"
             />
           ) : (
@@ -206,9 +229,10 @@ const Header = () => {
               <button
                 type="button"
                 className="user-login-btn"
+                aria-label="Đăng nhập"
                 onClick={() => navigate("/login")}
               >
-                Đăng nhập
+                <UserOutlined /> <span>Đăng nhập</span>
               </button>
 
               <button
@@ -220,6 +244,7 @@ const Header = () => {
               </button>
             </div>
           )}
+          </div>
         </div>
 
         {/* Mobile menu */}
@@ -230,12 +255,16 @@ const Header = () => {
             ${menuOpen ? "header-burger--open" : ""}
           `}
           onClick={() => setMenuOpen((value) => !value)}
-          aria-label="menu"
+          aria-label={menuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+          aria-expanded={menuOpen}
+          aria-controls="customer-navigation"
         >
           <span />
           <span />
           <span />
         </button>
+
+        {menuFilters && <div className="jler-header-filters">{menuFilters}</div>}
 
         {/* Cart Modal */}
         <CartModal

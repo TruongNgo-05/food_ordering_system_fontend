@@ -7,7 +7,7 @@ const Footer = ({ renderText = (_key, value) => value }) => {
         <div className="app-footer-top">
           {/* Logo */}
           <div className="app-footer-brand">
-            <BrandLogo fixed as="a" href="/" className="footer-logo" />
+            <BrandLogo fixed as="a" href="/home" className="footer-logo" />
 
             <p className="app-footer-desc">
               {renderText(

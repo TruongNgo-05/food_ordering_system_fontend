@@ -66,9 +66,12 @@
   transition: 0.25s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .bktm-close:hover {
   background: var(--gold);
   color: var(--bg);
+}
 }
 
 /* Filter */
@@ -103,9 +106,12 @@
   font-family: "Montserrat", sans-serif;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .bktm-people-btn:hover {
   border-color: var(--gold);
   background: var(--primary-light);
+}
 }
 
 .bktm-people-btn-icon {
@@ -157,10 +163,13 @@
     transform 0.2s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .bktm-table-card:hover {
   border-color: #65ae8c;
   box-shadow: 0 4px 12px rgba(32, 88, 65, 0.12);
   transform: translateY(-2px);
+}
 }
 
 .bktm-table-card-selected {
@@ -278,9 +287,12 @@
   transition: 0.25s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .bktm-close-btn:hover {
   background: var(--gold);
   color: var(--bg);
+}
 }
 
 /* ===== Vòng quay chọn số người (Wheel Picker) ===== */
@@ -459,8 +471,11 @@
   color: #666;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .bktm-wheel-cancel:hover {
   background: #e6e6e6;
+}
 }
 
 .bktm-wheel-confirm {
@@ -469,8 +484,11 @@
   font-weight: 600;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .bktm-wheel-confirm:hover {
   background: #b8974a;
+}
 }
 
 @media (max-width: 600px) {
@@ -617,9 +635,12 @@
     color 0.25s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .bm__choose-btn:hover {
   background: #c9a84c;
   color: #111;
+}
 }
 
 /* ─── Captcha ─── */
@@ -668,8 +689,11 @@
   transition: color 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .bm__refresh-btn:hover {
   color: #c9a84c;
+}
 }
 
 .bm__captcha-input {
@@ -713,9 +737,12 @@
     transform 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .bm__submit-btn:hover {
   background: #e8c96e;
   transform: translateY(-2px);
+}
 }
 .bm__error {
   display: block;
@@ -843,47 +870,6 @@
   }
 }
 
-@media (hover: none) {
-  .bktm-close:hover,
-  .bktm-close-btn:hover {
-    background: transparent;
-    color: var(--gold);
-  }
-
-  .bktm-people-btn:hover {
-    border-color: var(--border);
-    background: var(--surface-2);
-  }
-
-  .bktm-table-card:not(.bktm-table-card-selected):hover {
-    border-color: #b0dcca;
-    box-shadow: none;
-    transform: none;
-  }
-
-  .bktm-wheel-cancel:hover {
-    background: #f2f2f2;
-  }
-
-  .bktm-wheel-confirm:hover {
-    background: #c9a84c;
-  }
-
-  .bm__choose-btn:hover {
-    background: transparent;
-    color: #c9a84c;
-  }
-
-  .bm__refresh-btn:hover {
-    color: #888;
-  }
-
-  .bm__submit-btn:hover {
-    background: #c9a84c;
-    transform: none;
-  }
-}
-
 /* Source: assets/styles/pages/CustomerDetail.css */
 .customer-detail-page {
   min-height: 100%;
@@ -911,8 +897,11 @@
   transition: color 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .fd-back-btn:hover {
   color: var(--gold);
+}
 }
 
 /* Main card grid */
@@ -976,8 +965,11 @@
   transition: border-color 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .fd-thumb-btn:hover {
   border-color: var(--gold);
+}
 }
 
 .fd-thumb-btn img,
@@ -1023,8 +1015,11 @@
   transition: border-color 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .fd-fav-btn:hover {
   border-color: var(--gold);
+}
 }
 
 .fd-item-title {
@@ -1092,8 +1087,11 @@
   transition: border-color 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .fd-qty-dec:hover {
   border-color: var(--gold);
+}
 }
 
 .fd-qty-value {
@@ -1151,9 +1149,12 @@
     transform 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .fd-add-btn:hover {
   filter: brightness(1.08);
   transform: translateY(-1px);
+}
 }
 
 .fd-toggle-reviews-btn {
@@ -1171,9 +1172,12 @@
     color 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .fd-toggle-reviews-btn:hover {
   border-color: var(--gold);
   color: var(--gold);
+}
 }
 
 .fd-reviews-section {
@@ -1309,8 +1313,11 @@
   transition: all 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .fd-sort-btn:hover {
   border-color: var(--gold);
+}
 }
 
 .fd-no-reviews {
@@ -1468,8 +1475,10 @@
 }
 
 /* Hover */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
 .my-support-card .ant-table-tbody > tr:hover > td {
   background: var(--primary-100, rgba(214, 179, 106, 0.08)) !important;
+}
 }
 
 /* Mã hỗ trợ */
@@ -1493,10 +1502,13 @@
   transition: all 0.25s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .btn-view:hover {
   background: var(--primary, #d6b36a) !important;
   color: var(--bg, #111) !important;
   border-color: var(--primary, #d6b36a) !important;
+}
 }
 
 /* ================= STATUS TAG ================= */
@@ -1645,9 +1657,12 @@
     transform 0.3s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .customer-table-order-page .table-order-card:hover {
   border-color: rgba(201, 168, 76, 0.5);
   transform: translateY(-4px);
+}
 }
 
 .customer-table-order-page .table-order-card-top {
@@ -1692,9 +1707,12 @@
   width: 32px;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .customer-table-order-page .table-order-actions button:hover:not(:disabled) {
   background: var(--gold);
   color: var(--dark);
+}
 }
 
 .customer-table-order-page .table-order-actions button:disabled {
@@ -1731,8 +1749,11 @@
   transition: background 0.3s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .customer-table-order-page .table-order-cart-button:hover:not(:disabled) {
   background: var(--gold-light);
+}
 }
 
 .customer-table-order-page .table-order-cart-button:disabled {
@@ -1800,8 +1821,11 @@
   padding: 4px 8px;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .customer-table-order-page .table-order-cart-close:hover {
   color: var(--gold-light);
+}
 }
 
 .customer-table-order-page .table-order-cart-list {
@@ -1852,9 +1876,12 @@
   width: 28px;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .customer-table-order-page .table-order-cart-actions button:hover {
   background: var(--gold);
   color: var(--dark);
+}
 }
 
 .customer-table-order-page .table-order-cart-actions span {
@@ -1878,8 +1905,11 @@
   padding: 6px;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .customer-table-order-page .table-order-cart-remove:hover {
   color: #ef7777;
+}
 }
 
 .customer-table-order-page .table-order-cart-total {
@@ -1946,9 +1976,12 @@
   color: var(--dark);
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .customer-table-order-page .table-order-cart-footer button:hover {
   background: var(--gold-light);
   color: var(--dark);
+}
 }
 
 @media (max-width: 640px) {
@@ -1995,8 +2028,11 @@
   transition: background 0.3s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .customer-table-order-page .cart-qr-confirm-btn:hover {
   background: var(--gold-light);
+}
 }
 @media (max-width: 640px) {
   .customer-table-order-page .customer-table-order-container {

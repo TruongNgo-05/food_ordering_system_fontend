@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import DashboardSider from "../common/DashboardSider";
 import {
   BarChartOutlined,
   CalendarOutlined,
@@ -6,7 +6,6 @@ import {
   ShopOutlined,
   TableOutlined,
 } from "@ant-design/icons";
-import BrandLogo from "../../components/common/BrandLogo";
 
 const staffMenuItems = [
   {
@@ -42,41 +41,10 @@ const staffMenuItems = [
   },
 ];
 
-const Sider = ({ mobileOpen = false, onCloseMobile }) => {
-  const location = useLocation();
+const Sider = ({ mobileOpen = false, onCloseMobile }) => (
+  <DashboardSider mobileOpen={mobileOpen} onCloseMobile={onCloseMobile} homePath="/staff" items={staffMenuItems} ariaLabel="JLER Sky Restaurant">
 
-  return (
-    <aside className={`sider ${mobileOpen ? "mobile-open" : ""}`}>
-      <div className="sider-content">
-        <div className="sider-logo">
-          <BrandLogo
-            as={Link}
-            to="/staff"
-            className="sider-brand-logo"
-            ariaLabel="JLER Sky Restaurant"
-          />
-        </div>
-
-        <nav className="sider-menu">
-          {staffMenuItems.map((item) => (
-            <Link
-              key={item.id}
-              to={item.path}
-              className={`menu-item ${location.pathname === item.path ? "active" : ""}`}
-              onClick={() => {
-                if (window.innerWidth <= 1024) onCloseMobile?.();
-              }}
-            >
-              <span className="menu-icon">
-                <item.icon />
-              </span>
-              <span className="menu-text">{item.title}</span>
-            </Link>
-          ))}
-        </nav>
-      </div>
-    </aside>
-  );
-};
+  </DashboardSider>
+);
 
 export default Sider;

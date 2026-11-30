@@ -326,7 +326,7 @@ const FoodDetail = () => {
             title="Không tìm thấy món"
             desc="Món ăn không tồn tại hoặc đã bị xóa."
             btnLabel="Quay lại thực đơn"
-            onBtn={() => navigate("/")}
+            onBtn={() => navigate("/home")}
           />
         </div>
       </div>

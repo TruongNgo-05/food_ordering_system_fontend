@@ -69,8 +69,11 @@
   cursor: pointer;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .back-customer-link a:hover {
   color: var(--login-gold-dark);
+}
 }
 
 .brand-logo-login {
@@ -136,9 +139,12 @@
   box-shadow: none !important;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .login-form .ant-input:hover,
 .login-form .ant-input-affix-wrapper:hover {
   border-color: var(--login-border-strong);
+}
 }
 
 .login-form .ant-input:focus,
@@ -179,8 +185,11 @@
   transition: 0.3s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .login-form .ant-input-password-icon:hover {
   color: var(--login-gold-dark);
+}
 }
 
 .login-form .ant-form-item-explain-error {
@@ -204,9 +213,12 @@
   cursor: pointer;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .forgot-password:hover {
   color: var(--login-gold);
   text-decoration: none;
+}
 }
 
 .login-form .ant-btn-primary {
@@ -226,10 +238,13 @@
   margin-top: 6px;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .login-form .ant-btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 24px rgba(201, 168, 76, 0.28);
   filter: brightness(1.04);
+}
 }
 
 .social-divider {
@@ -280,10 +295,13 @@
   transition: all 0.2s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .social-login-btn:hover {
   transform: translateY(-1px);
   border-color: var(--login-gold);
   background: rgba(201, 168, 76, 0.08);
+}
 }
 
 .social-login-icon {
@@ -437,10 +455,13 @@
   transition: all 0.25s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .forgot-modal .ant-btn-primary:hover {
   transform: translateY(-1px);
   box-shadow: 0 10px 20px rgba(201, 168, 76, 0.22);
   filter: brightness(1.04);
+}
 }
 
 .forgot-method-options {
@@ -503,8 +524,11 @@
   transition: transform 0.3s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .brand-logo:hover {
   transform: translateY(-1px);
+}
 }
 
 .brand-logo__main {
@@ -518,9 +542,12 @@
     letter-spacing 0.3s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .brand-logo:hover .brand-logo__main {
   color: var(--muted-gold);
   letter-spacing: 0.14em;
+}
 }
 
 .brand-logo__sub {
@@ -533,9 +560,12 @@
     opacity 0.3s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .brand-logo:hover .brand-logo__sub {
   letter-spacing: 0.34em;
   opacity: 0.85;
+}
 }
 
 /* Source: assets/styles/auth/ResetPassword.css */
@@ -606,9 +636,12 @@
   transition: all 0.2s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .close-btn:hover {
   color: var(--gold-dark);
   background: rgba(201, 168, 76, 0.1);
+}
 }
 
 /* ===== Form chung ===== */
@@ -641,9 +674,12 @@
   box-shadow: none !important;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .reset-password-form .ant-input:hover,
 .reset-password-form .ant-input-affix-wrapper:hover {
   border-color: var(--border-2);
+}
 }
 
 .reset-password-form .ant-input:focus,
@@ -689,10 +725,13 @@
   margin-top: 8px;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .reset-password-form .ant-btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 24px rgba(201, 168, 76, 0.22);
   filter: brightness(1.04);
+}
 }
 
 .reset-password-form .ant-btn-primary:disabled {
@@ -764,9 +803,12 @@
   }
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .reset-password-form .otp-input:hover {
   border-color: var(--gold-dark) !important;
   background: rgba(201, 168, 76, 0.12) !important;
+}
 }
 
 .reset-password-form .otp-input:focus {
@@ -835,9 +877,12 @@
   transition: color 0.2s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .resend-otp-link:hover {
   color: var(--gold);
   text-decoration: underline;
+}
 }
 
 /* Source: assets/styles/auth/NotFound.css */
@@ -939,10 +984,13 @@
   gap: 8px;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .notfound-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
   background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
 }
 
 /* Responsive */
@@ -1039,8 +1087,11 @@
   justify-content: center;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .header-cart-btn:hover {
   background: var(--surface-2);
+}
 }
 
 .header-cart-badge {
@@ -1073,10 +1124,13 @@
   border: 1px solid var(--border);
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .user-info:hover {
   background: var(--primary-light);
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
+}
 }
 
 .user-avatar {
@@ -1111,8 +1165,11 @@
   object-fit: cover;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .user-info:hover .user-avatar {
   transform: scale(1.1);
+}
 }
 
 .user-name {
@@ -1128,9 +1185,12 @@
   transition: transform 0.3s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .user-info:hover .dropdown-icon {
   transform: rotate(90deg);
   color: var(--text);
+}
 }
 
 .user-login-btn {
@@ -1143,8 +1203,11 @@
   cursor: pointer;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .user-login-btn:hover {
   background: var(--surface-2);
+}
 }
 
 .user-register-btn {
@@ -1157,8 +1220,11 @@
   cursor: pointer;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .user-register-btn:hover {
   background: rgba(var(--primary-rgb), 0.16);
+}
 }
 
 @media (max-width: 768px) {
@@ -1244,21 +1310,6 @@
   color: inherit;
 }
 
-.header--customer .header-logo-main {
-  font-family: "Cormorant Garamond", serif;
-  font-size: 1.7rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--gold);
-}
-
-.header--customer .header-logo-sub {
-  font-size: 0.55rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--muted-gold);
-}
-
 .header--customer .header-nav {
   display: flex;
   align-items: center;
@@ -1297,12 +1348,24 @@
   transition: width 0.3s;
 }
 
-.header--customer .header-nav-link:hover,
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
+.header--customer .header-nav-link:hover {
+  color: var(--gold-light);
+}
+}
+
 .header--customer .header-nav-link--active {
   color: var(--gold-light);
 }
 
-.header--customer .header-nav-link:hover::after,
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
+.header--customer .header-nav-link:hover::after {
+  width: 100%;
+}
+}
+
 .header--customer .header-nav-link--active::after {
   width: 100%;
 }
@@ -1340,9 +1403,12 @@
     border-color 0.3s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .header--customer .header-cart-btn:hover {
   background: rgba(201, 168, 76, 0.12);
   border-color: rgba(201, 168, 76, 0.35);
+}
 }
 
 .header--customer .header-cart-badge {
@@ -1361,10 +1427,13 @@
   gap: 10px;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .header--customer .user-info:hover {
   background: rgba(201, 168, 76, 0.12);
   border-color: rgba(201, 168, 76, 0.25);
   box-shadow: none;
+}
 }
 
 .header--customer .user-avatar {
@@ -1388,8 +1457,11 @@
   color: var(--muted-gold);
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .header--customer .user-info:hover .dropdown-icon {
   color: var(--gold-light);
+}
 }
 
 .header--customer .header-auth-actions {
@@ -1412,10 +1484,13 @@
     color 0.3s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .header--customer .user-login-btn:hover {
   border-color: var(--gold);
   color: var(--gold);
   background: transparent;
+}
 }
 
 .header--customer .user-register-btn {
@@ -1432,8 +1507,11 @@
   transition: background 0.3s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .header--customer .user-register-btn:hover {
   background: var(--gold-light);
+}
 }
 
 .header--customer .header-burger {
@@ -1559,10 +1637,6 @@
   .header--customer.header--scrolled {
     padding: 10px 4%;
   }
-
-  .header--customer .header-logo-main {
-    font-size: 1.4rem;
-  }
 }
 
 /* Source: assets/styles/auth/ChangePassword.css */
@@ -1595,8 +1669,11 @@
   transition: all 0.3s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .change-password-modal .ant-input-password:hover {
   border-color: var(--border-2);
+}
 }
 
 .change-password-modal .ant-input-password-focused {
@@ -1629,8 +1706,11 @@
   transition: 0.3s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .change-password-modal .ant-input-password-icon:hover {
   color: var(--gold);
+}
 }
 
 .change-password-modal .ant-input::placeholder {
@@ -1650,8 +1730,11 @@
   height: 44px !important;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .change-password-modal .ant-btn-primary:hover {
   filter: brightness(1.06);
+}
 }
 
 @media (max-width: 576px) {
@@ -1753,6 +1836,8 @@
   transition: transform 0.5s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .menu-item:hover::before {
   transform: translateX(100%);
 }
@@ -1762,6 +1847,7 @@
   color: var(--text);
   transform: translateX(6px);
   box-shadow: var(--shadow-md);
+}
 }
 
 .menu-item.active {
@@ -1795,9 +1881,12 @@
   transition: transform 0.3s ease;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .menu-item:hover .menu-icon {
   transform: scale(1.2);
   color: var(--primary-600);
+}
 }
 
 .menu-item.active .menu-icon {
@@ -2160,8 +2249,11 @@
   background: var(--surface-2);
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .admin-table tr:hover td {
   background: rgba(var(--primary-rgb), 0.03);
+}
 }
 
 .admin-status {
@@ -2204,9 +2296,12 @@
   cursor: pointer;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .admin-action-btn:hover {
   border-color: var(--border-2);
   color: var(--text);
+}
 }
 
 .admin-revenue-chart {
@@ -2426,7 +2521,14 @@ STATS CARD .ant-card {
   color: var(--text);
 }
 
-.filter-bar .ant-input:hover,
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
+.filter-bar .ant-input:hover {
+  border-color: var(--border-2) !important;
+  box-shadow: none !important;
+}
+}
+
 .filter-bar .ant-input:focus {
   border-color: var(--border-2) !important;
   box-shadow: none !important;
@@ -2438,8 +2540,11 @@ STATS CARD .ant-card {
   color: var(--text) !important;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .filter-bar .ant-select-selector:hover {
   border-color: var(--border-2) !important;
+}
 }
 
 .admin-table-wrapper {
@@ -2496,9 +2601,12 @@ STATS CARD .ant-card {
   font-weight: 700;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .ant-table .ant-btn:hover {
   border-color: var(--border-2) !important;
   color: var(--text) !important;
+}
 }
 
 .ant-tag {
@@ -2556,12 +2664,15 @@ STATS CARD .ant-card {
   font-weight: 700 !important;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .ant-btn-primary:hover {
   filter: brightness(1.03);
 }
 
 .ant-table-tbody > tr:hover > td {
   background: rgba(var(--primary-rgb), 0.03) !important;
+}
 }
 
 @media (max-width: 768px) {
@@ -2781,9 +2892,12 @@ STATS CARD .ant-card {
   color: var(--muted, #666);
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .review-detail-delete-btn:hover {
   border-color: var(--gold, #f59e0b);
   color: var(--gold-dark, #b45309);
+}
 }
 
 .review-detail-stars {
@@ -3007,8 +3121,11 @@ STATS CARD .ant-card {
   cursor: pointer;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .staff-button:hover {
   opacity: 0.9;
+}
 }
 
 /* =========================
@@ -3024,9 +3141,12 @@ STATS CARD .ant-card {
   gap: 6px;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .staff-print-button:hover {
   border-color: var(--primary) !important;
   color: var(--primary) !important;
+}
 }
 
 /* =========================
@@ -3082,8 +3202,11 @@ STATS CARD .ant-card {
   background: var(--surface-2);
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .staff-table tr:hover td {
   background: rgba(var(--primary-rgb), 0.03);
+}
 }
 
 /* =========================
@@ -3134,9 +3257,12 @@ STATS CARD .ant-card {
   cursor: pointer;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .staff-action-btn:hover {
   border-color: var(--border-2);
   color: var(--text);
+}
 }
 
 /* =========================
@@ -3624,8 +3750,11 @@ STATS CARD .ant-card {
   font-size: 18px;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .staff-chat-close:hover {
   color: #444;
+}
 }
 
 /* ===========================
@@ -3656,8 +3785,11 @@ STATS CARD .ant-card {
   transition: 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .staff-chat-item:hover {
   background: #fafafa;
+}
 }
 
 /* ===========================
@@ -3785,8 +3917,11 @@ STATS CARD .ant-card {
   transition: 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .staff-chat-detail-header button:hover {
   background: #f5f5f5;
+}
 }
 
 .staff-chat-detail-user {
@@ -3948,9 +4083,12 @@ STATS CARD .ant-card {
   transition: 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .staff-chat-detail-input button:hover {
   background: #ffd95a;
   transform: scale(1.05);
+}
 }
 
 .staff-chat-detail-input button:active {
@@ -4046,8 +4184,11 @@ STATS CARD .ant-card {
   width: 100%;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .sroh-order-card:hover {
   border-color: var(--gold, #d4af37);
+}
 }
 
 .sroh-order-header {
@@ -4535,8 +4676,10 @@ STATS CARD .ant-card {
   padding: 10px 12px;
   border-bottom: 1px solid #f5f5f4;
 }
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
 .str-table tr:hover td {
   background: #fafaf9;
+}
 }
 
 .str-modal-overlay {
@@ -4652,7 +4795,15 @@ STATS CARD .ant-card {
   font-weight: 700;
 }
 
-.staff-order-modal__categories .ant-btn:hover,
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
+.staff-order-modal__categories .ant-btn:hover {
+  color: #fff;
+  background: var(--gold, #d4af37);
+  border-color: var(--gold, #d4af37);
+}
+}
+
 .staff-order-modal__categories .ant-btn-primary {
   color: #fff;
   background: var(--gold, #d4af37);
@@ -4683,10 +4834,13 @@ STATS CARD .ant-card {
     transform 0.2s;
 }
 
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+
 .staff-order-modal__food:hover {
   border-color: var(--gold, #d4af37);
   box-shadow: 0 4px 12px rgba(180, 140, 30, 0.12);
   transform: translateY(-1px);
+}
 }
 
 .staff-order-modal__food-info {
@@ -4770,4 +4924,40 @@ STATS CARD .ant-card {
     align-items: stretch;
     flex-direction: column;
   }
+}
+
+/* Storefront shortcut pinned below the scrolling admin menu. */
+.admin-sider-footer {
+  flex: 0 0 auto;
+  padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+}
+.admin-view-website {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  border: 1px solid #c9a84c;
+  border-radius: 10px;
+  background: rgba(201, 168, 76, .1);
+  color: #c9a84c;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+.admin-view-website:hover {
+  background: #c9a84c;
+  color: #111;
+}
+}
+.admin-view-website:focus-visible {
+  background: #c9a84c;
+  color: #111;
+}
+
+.profile-avatar-delete { background: #ef4444; }
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .profile-avatar-delete:hover { background: #dc2626; }
 }

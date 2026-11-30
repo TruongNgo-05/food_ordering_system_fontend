@@ -1,4 +1,4 @@
-import { ShoppingCartOutlined } from "@ant-design/icons";
+import { ShoppingCartOutlined, HeartOutlined, HeartFilled } from "@ant-design/icons";
 import { T, fmt } from "../../constants/customerTheme";
 import FoodImage from "../common/FoodImage";
 
@@ -26,19 +26,24 @@ export default function MenuItemCard({
         <div className="menu-item-thumbnail-img">
           <FoodImage
             src={item.image}
+            alt={item.name}
+            bg="#201e19"
             size="100%"
             radius={0}
             textSize={compact ? 62 : 72}
           />
         </div>
         <button
+          type="button"
+          aria-label={isFav ? "Bỏ yêu thích" : "Thêm vào yêu thích"}
+          aria-pressed={isFav}
           onClick={(e) => {
             e.stopPropagation();
             onToggleFav(item.id, e);
           }}
-          className="menu-item-fav-btn"
+          className={`menu-item-fav-btn ${isFav ? "is-favorite" : ""}`}
         >
-          {isFav ? "❤️" : "🤍"}
+          {isFav ? <HeartFilled /> : <HeartOutlined />}
         </button>
       </div>
 
@@ -75,6 +80,7 @@ export default function MenuItemCard({
 
         <div className="menu-item-actions">
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onAdd(item, e);
@@ -89,11 +95,12 @@ export default function MenuItemCard({
             ) : (
               <>
                 <ShoppingCartOutlined className="menu-cart-icon" />
-                <span className="menu-cart-label">Thêm vào giỏ hàng</span>
+                <span className="menu-cart-label">Thêm vào giỏ</span>
               </>
             )}
           </button>
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onClick?.();

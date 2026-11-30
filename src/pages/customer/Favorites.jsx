@@ -246,7 +246,7 @@ const Favorites = () => {
             title="Chưa có món yêu thích"
             desc="Nhấn ♡ để lưu món"
             btnLabel="Khám phá"
-            onBtn={() => navigate("/")}
+            onBtn={() => navigate("/home")}
           />
         ) : (
           <div className="customer-favorites-grid">

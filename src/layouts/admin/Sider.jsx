@@ -1,4 +1,5 @@
-import { Link, useLocation } from "react-router-dom";
+import DashboardSider from "../common/DashboardSider";
+import { Link } from "react-router-dom";
 import {
   AppstoreOutlined,
   BarChartOutlined,
@@ -13,8 +14,8 @@ import {
   TeamOutlined,
   CoffeeOutlined,
   BellOutlined,
+  GlobalOutlined,
 } from "@ant-design/icons";
-import BrandLogo from "../../components/common/BrandLogo";
 
 const adminMenuItems = [
   {
@@ -103,36 +104,14 @@ const adminMenuItems = [
   },
 ];
 
-const Sider = ({ mobileOpen = false, onCloseMobile }) => {
-  const location = useLocation();
-
-  return (
-    <aside className={`sider ${mobileOpen ? "mobile-open" : ""}`}>
-      <div className="sider-content">
-        <div className="sider-logo">
-          <BrandLogo as={Link} to="/admin" className="sider-brand-logo" />
-        </div>
-
-        <nav className="sider-menu">
-          {adminMenuItems.map((item) => (
-            <Link
-              key={item.id}
-              to={item.path}
-              className={`menu-item ${location.pathname === item.path ? "active" : ""}`}
-              onClick={() => {
-                if (window.innerWidth <= 1024) onCloseMobile?.();
-              }}
-            >
-              <span className="menu-icon">
-                <item.icon />
-              </span>
-              <span className="menu-text">{item.title}</span>
-            </Link>
-          ))}
-        </nav>
+const Sider = ({ mobileOpen = false, onCloseMobile }) => (
+  <DashboardSider mobileOpen={mobileOpen} onCloseMobile={onCloseMobile} homePath="/admin" items={adminMenuItems}>
+      <div className="admin-sider-footer">
+        <Link to="/home" className="admin-view-website" onClick={onCloseMobile}>
+          <GlobalOutlined /> <span>Xem website</span>
+        </Link>
       </div>
-    </aside>
-  );
-};
+  </DashboardSider>
+);
 
 export default Sider;

@@ -182,26 +182,23 @@
   visibility: visible;
 }
 @media (hover: hover) and (pointer: fine) {
+  @media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
   .floating-contact-widget .floating-icon:hover,
-  .customer-back-to-top-btn:hover {
+.customer-back-to-top-btn:hover {
     background: #29251a;
     transform: none;
   }
   .floating-contact-widget .floating-icon:hover .floating-icon-label,
-  .customer-back-to-top-btn:hover .contact-tooltip {
+.customer-back-to-top-btn:hover .contact-tooltip {
     opacity: 1;
     visibility: visible;
+  }
   }
 }
 @media (hover: none), (pointer: coarse) {
   .floating-contact-widget .floating-icon-label,
   .contact-tooltip {
     display: none !important;
-  }
-  .floating-contact-widget .floating-icon:hover,
-  .customer-back-to-top-btn:hover {
-    background: #161613;
-    box-shadow: 0 5px 20px #0004;
   }
 }
 .floating-contact-widget.has-order-bar {
@@ -993,11 +990,6 @@
 .floating-contact-widget .floating-icon {
   animation: floatingIconShake 2s infinite;
 }
-@media (hover: none), (pointer: coarse) {
-  .floating-contact-widget .floating-icon:hover {
-    animation-play-state: running;
-  }
-}
 
 @media (max-width: 640px) {
   .customer-date-popup {
@@ -1549,8 +1541,6 @@
   .admin-filter-refresh-label {
     display: none;
   }
-}
-@media (max-width: 768px) {
   .filter-bar.admin-inline-filter > .ant-input-search {
     width: 100% !important;
     max-width: 100%;
